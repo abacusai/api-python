@@ -3,11 +3,11 @@ from .return_class import AbstractApiClass
 
 class CloudflareOauthUrl(AbstractApiClass):
     """
-        Cloudflare OAuth authorization URL
+    Cloudflare OAuth authorization URL
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            url (str): Cloudflare's consent page for the Abacus.AI OAuth client
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        url (str): Cloudflare's consent page for the Abacus.AI OAuth client
     """
 
     def __init__(self, client, url=None):
@@ -18,8 +18,13 @@ class CloudflareOauthUrl(AbstractApiClass):
     def __repr__(self):
         repr_dict = {f'url': repr(self.url)}
         class_name = "CloudflareOauthUrl"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):

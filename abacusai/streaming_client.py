@@ -15,7 +15,9 @@ class StreamingClient(BaseApiClient):
         if client_options and client_options.server:
             self.prediction_endpoint = client_options.server
 
-    def upsert_item_embeddings(self, streaming_token: str, model_id: str, item_id: str, vector: list, catalog_id: str = None):
+    def upsert_item_embeddings(
+        self, streaming_token: str, model_id: str, item_id: str, vector: list, catalog_id: str = None
+    ):
         """Upserts an embedding vector for an item id for a model_id.
 
         Args:
@@ -24,9 +26,14 @@ class StreamingClient(BaseApiClient):
             item_id (str): The item id for which its embeddings will be upserted.
             vector (list): The embedding vector.
             catalog_id (str): The name of the catalog in the model to update."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, model_id=model_id)
-        return self._call_api('upsertItemEmbeddings', 'POST', query_params={'streamingToken': streaming_token}, body={'modelId': model_id, 'itemId': item_id, 'vector': vector, 'catalogId': catalog_id}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, model_id=model_id)
+        return self._call_api(
+            'upsertItemEmbeddings',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'modelId': model_id, 'itemId': item_id, 'vector': vector, 'catalogId': catalog_id},
+            server_override=prediction_url,
+        )
 
     def delete_item_embeddings(self, streaming_token: str, model_id: str, item_ids: list, catalog_id: str = None):
         """Deletes KNN embeddings for a list of item IDs for a given model ID.
@@ -36,9 +43,14 @@ class StreamingClient(BaseApiClient):
             model_id (str): A unique string identifier for the model from which to delete item embeddings.
             item_ids (list): A list of item IDs whose embeddings will be deleted.
             catalog_id (str): An optional name to specify which catalog in a model to update."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, model_id=model_id)
-        return self._call_api('deleteItemEmbeddings', 'POST', query_params={'streamingToken': streaming_token}, body={'modelId': model_id, 'itemIds': item_ids, 'catalogId': catalog_id}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, model_id=model_id)
+        return self._call_api(
+            'deleteItemEmbeddings',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'modelId': model_id, 'itemIds': item_ids, 'catalogId': catalog_id},
+            server_override=prediction_url,
+        )
 
     def upsert_multiple_item_embeddings(self, streaming_token: str, model_id: str, upserts: list, catalog_id: str = None):
         """Upserts a knn embedding for multiple item ids for a model_id.
@@ -48,9 +60,14 @@ class StreamingClient(BaseApiClient):
             model_id (str): The unique string identifier of the model to upsert item embeddings to.
             upserts (list): A list of dictionaries of the form {'itemId': ..., 'vector': [...]} for each upsert.
             catalog_id (str): Name of the catalog in the model to update."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, model_id=model_id)
-        return self._call_api('upsertMultipleItemEmbeddings', 'POST', query_params={'streamingToken': streaming_token}, body={'modelId': model_id, 'upserts': upserts, 'catalogId': catalog_id}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, model_id=model_id)
+        return self._call_api(
+            'upsertMultipleItemEmbeddings',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'modelId': model_id, 'upserts': upserts, 'catalogId': catalog_id},
+            server_override=prediction_url,
+        )
 
     def append_data(self, feature_group_id: str, streaming_token: str, data: dict):
         """Appends new data into the feature group for a given lookup key recordId. For online feature groups, a value is generated for the primary key if the data does not include one.
@@ -59,9 +76,14 @@ class StreamingClient(BaseApiClient):
             feature_group_id (str): Unique string identifier for the streaming or online feature group to record data to.
             streaming_token (str): The streaming token for authenticating requests.
             data (dict): The data to record as a JSON object."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, feature_group_id=feature_group_id)
-        return self._call_api('appendData', 'POST', query_params={'streamingToken': streaming_token}, body={'featureGroupId': feature_group_id, 'data': data}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, feature_group_id=feature_group_id)
+        return self._call_api(
+            'appendData',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'featureGroupId': feature_group_id, 'data': data},
+            server_override=prediction_url,
+        )
 
     def append_multiple_data(self, feature_group_id: str, streaming_token: str, data: list):
         """Appends new data into the feature group for a given lookup key recordId. For online feature groups, a value is generated for the primary key if a row does not include one.
@@ -70,6 +92,11 @@ class StreamingClient(BaseApiClient):
             feature_group_id (str): Unique string identifier of the streaming or online feature group to record data to.
             streaming_token (str): Streaming token for authenticating requests.
             data (list): Data to record, as a list of JSON objects."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, feature_group_id=feature_group_id)
-        return self._call_api('appendMultipleData', 'POST', query_params={'streamingToken': streaming_token}, body={'featureGroupId': feature_group_id, 'data': data}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, feature_group_id=feature_group_id)
+        return self._call_api(
+            'appendMultipleData',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'featureGroupId': feature_group_id, 'data': data},
+            server_override=prediction_url,
+        )

@@ -3,19 +3,28 @@ from .return_class import AbstractApiClass
 
 class OrganizationGroup(AbstractApiClass):
     """
-        An Organization Group. Defines the permissions available to the users who are members of the group.
+    An Organization Group. Defines the permissions available to the users who are members of the group.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            organizationGroupId (str): The unique identifier of the Organization Group.
-            permissions (list of enum string): The list of permissions (VIEW, MODIFY, ADMIN, BILLING, API_KEY, INVITE_USER) the group has.
-            groupName (str): The name of the Organization Group.
-            defaultGroup (bool): If true, all new users will be added to this group automatically.
-            admin (bool): If true, this group contains all permissions available to the organization and cannot be modified or deleted.
-            createdAt (str): When the Organization Group was created.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        organizationGroupId (str): The unique identifier of the Organization Group.
+        permissions (list of enum string): The list of permissions (VIEW, MODIFY, ADMIN, BILLING, API_KEY, INVITE_USER) the group has.
+        groupName (str): The name of the Organization Group.
+        defaultGroup (bool): If true, all new users will be added to this group automatically.
+        admin (bool): If true, this group contains all permissions available to the organization and cannot be modified or deleted.
+        createdAt (str): When the Organization Group was created.
     """
 
-    def __init__(self, client, organizationGroupId=None, permissions=None, groupName=None, defaultGroup=None, admin=None, createdAt=None):
+    def __init__(
+        self,
+        client,
+        organizationGroupId=None,
+        permissions=None,
+        groupName=None,
+        defaultGroup=None,
+        admin=None,
+        createdAt=None,
+    ):
         super().__init__(client, organizationGroupId)
         self.organization_group_id = organizationGroupId
         self.permissions = permissions
@@ -26,11 +35,22 @@ class OrganizationGroup(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'organization_group_id': repr(self.organization_group_id), f'permissions': repr(self.permissions), f'group_name': repr(
-            self.group_name), f'default_group': repr(self.default_group), f'admin': repr(self.admin), f'created_at': repr(self.created_at)}
+        repr_dict = {
+            f'organization_group_id': repr(self.organization_group_id),
+            f'permissions': repr(self.permissions),
+            f'group_name': repr(self.group_name),
+            f'default_group': repr(self.default_group),
+            f'admin': repr(self.admin),
+            f'created_at': repr(self.created_at),
+        }
         class_name = "OrganizationGroup"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -40,8 +60,14 @@ class OrganizationGroup(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'organization_group_id': self.organization_group_id, 'permissions': self.permissions,
-                'group_name': self.group_name, 'default_group': self.default_group, 'admin': self.admin, 'created_at': self.created_at}
+        resp = {
+            'organization_group_id': self.organization_group_id,
+            'permissions': self.permissions,
+            'group_name': self.group_name,
+            'default_group': self.default_group,
+            'admin': self.admin,
+            'created_at': self.created_at,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def refresh(self):

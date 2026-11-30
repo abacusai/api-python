@@ -5,23 +5,36 @@ from .return_class import AbstractApiClass
 
 class Eda(AbstractApiClass):
     """
-        A exploratory data analysis object
+    A exploratory data analysis object
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            edaId (str): The unique identifier of the eda object.
-            name (str): The user-friendly name for the eda object.
-            createdAt (str): Date and time at which the eda object was created.
-            projectId (str): The project this eda object belongs to.
-            featureGroupId (str): Feature group ID for which eda analysis is being done.
-            referenceFeatureGroupVersion (str): Reference Feature group version for data consistency analysis, will be latest feature group version for collinearity analysis.
-            testFeatureGroupVersion (str): Test Feature group version for data consistency analysis, will be latest feature group version for collinearity analysis.
-            edaConfigs (dict): Configurations for eda object.
-            latestEdaVersion (EdaVersion): The latest eda object version.
-            refreshSchedules (RefreshSchedule): List of refresh schedules that indicate when the next model version will be trained.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        edaId (str): The unique identifier of the eda object.
+        name (str): The user-friendly name for the eda object.
+        createdAt (str): Date and time at which the eda object was created.
+        projectId (str): The project this eda object belongs to.
+        featureGroupId (str): Feature group ID for which eda analysis is being done.
+        referenceFeatureGroupVersion (str): Reference Feature group version for data consistency analysis, will be latest feature group version for collinearity analysis.
+        testFeatureGroupVersion (str): Test Feature group version for data consistency analysis, will be latest feature group version for collinearity analysis.
+        edaConfigs (dict): Configurations for eda object.
+        latestEdaVersion (EdaVersion): The latest eda object version.
+        refreshSchedules (RefreshSchedule): List of refresh schedules that indicate when the next model version will be trained.
     """
 
-    def __init__(self, client, edaId=None, name=None, createdAt=None, projectId=None, featureGroupId=None, referenceFeatureGroupVersion=None, testFeatureGroupVersion=None, edaConfigs=None, latestEdaVersion={}, refreshSchedules={}):
+    def __init__(
+        self,
+        client,
+        edaId=None,
+        name=None,
+        createdAt=None,
+        projectId=None,
+        featureGroupId=None,
+        referenceFeatureGroupVersion=None,
+        testFeatureGroupVersion=None,
+        edaConfigs=None,
+        latestEdaVersion={},
+        refreshSchedules={},
+    ):
         super().__init__(client, edaId)
         self.eda_id = edaId
         self.name = name
@@ -31,18 +44,31 @@ class Eda(AbstractApiClass):
         self.reference_feature_group_version = referenceFeatureGroupVersion
         self.test_feature_group_version = testFeatureGroupVersion
         self.eda_configs = edaConfigs
-        self.latest_eda_version = client._build_class(
-            EdaVersion, latestEdaVersion)
-        self.refresh_schedules = client._build_class(
-            RefreshSchedule, refreshSchedules)
+        self.latest_eda_version = client._build_class(EdaVersion, latestEdaVersion)
+        self.refresh_schedules = client._build_class(RefreshSchedule, refreshSchedules)
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'eda_id': repr(self.eda_id), f'name': repr(self.name), f'created_at': repr(self.created_at), f'project_id': repr(self.project_id), f'feature_group_id': repr(self.feature_group_id), f'reference_feature_group_version': repr(
-            self.reference_feature_group_version), f'test_feature_group_version': repr(self.test_feature_group_version), f'eda_configs': repr(self.eda_configs), f'latest_eda_version': repr(self.latest_eda_version), f'refresh_schedules': repr(self.refresh_schedules)}
+        repr_dict = {
+            f'eda_id': repr(self.eda_id),
+            f'name': repr(self.name),
+            f'created_at': repr(self.created_at),
+            f'project_id': repr(self.project_id),
+            f'feature_group_id': repr(self.feature_group_id),
+            f'reference_feature_group_version': repr(self.reference_feature_group_version),
+            f'test_feature_group_version': repr(self.test_feature_group_version),
+            f'eda_configs': repr(self.eda_configs),
+            f'latest_eda_version': repr(self.latest_eda_version),
+            f'refresh_schedules': repr(self.refresh_schedules),
+        }
         class_name = "Eda"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -52,8 +78,18 @@ class Eda(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'eda_id': self.eda_id, 'name': self.name, 'created_at': self.created_at, 'project_id': self.project_id, 'feature_group_id': self.feature_group_id, 'reference_feature_group_version': self.reference_feature_group_version,
-                'test_feature_group_version': self.test_feature_group_version, 'eda_configs': self.eda_configs, 'latest_eda_version': self._get_attribute_as_dict(self.latest_eda_version), 'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules)}
+        resp = {
+            'eda_id': self.eda_id,
+            'name': self.name,
+            'created_at': self.created_at,
+            'project_id': self.project_id,
+            'feature_group_id': self.feature_group_id,
+            'reference_feature_group_version': self.reference_feature_group_version,
+            'test_feature_group_version': self.test_feature_group_version,
+            'eda_configs': self.eda_configs,
+            'latest_eda_version': self._get_attribute_as_dict(self.latest_eda_version),
+            'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def rerun(self):

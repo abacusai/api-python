@@ -161,7 +161,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../cowork_paired_desktop_folders/index.html">abacusai.cowork_paired_desktop_folders</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../cowork_pairing_challenge/index.html">abacusai.cowork_pairing_challenge</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../cpu_gpu_memory_specs/index.html">abacusai.cpu_gpu_memory_specs</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../cryptography/index.html">abacusai.cryptography</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../custom_chat_instructions/index.html">abacusai.custom_chat_instructions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../custom_domain/index.html">abacusai.custom_domain</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../custom_loss_function/index.html">abacusai.custom_loss_function</a></li>
@@ -626,16 +625,13 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#abacusai.client._requests_retry_session" title="abacusai.client._requests_retry_session"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_requests_retry_session</span></code></a>([retries, backoff_factor, ...])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#abacusai.client._discover_service_url" title="abacusai.client._discover_service_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_discover_service_url</span></code></a>(service_discovery_url, ...)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#abacusai.client.get_source_code_info" title="abacusai.client.get_source_code_info"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_source_code_info</span></code></a>(train_function[, ...])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#abacusai.client.get_source_code_info" title="abacusai.client.get_source_code_info"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_source_code_info</span></code></a>(train_function[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#abacusai.client.get_module_code_from_notebook" title="abacusai.client.get_module_code_from_notebook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_module_code_from_notebook</span></code></a>(file_path)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#abacusai.client.get_module_code_from_notebook" title="abacusai.client.get_module_code_from_notebook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_module_code_from_notebook</span></code></a>(file_path)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#abacusai.client.include_modules" title="abacusai.client.include_modules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">include_modules</span></code></a>(source_code, included_modules)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#abacusai.client.include_modules" title="abacusai.client.include_modules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">include_modules</span></code></a>(source_code, included_modules)</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -716,16 +712,16 @@ covers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>pool_connections</strong> – The number of urllib3 connection pools to cache.</p></li>
-<li><p><strong>pool_maxsize</strong> – The maximum number of connections to save in the pool.</p></li>
-<li><p><strong>max_retries</strong> – The maximum number of retries each connection
+<li><p><strong>pool_connections</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The number of urllib3 connection pools to cache.</p></li>
+<li><p><strong>pool_maxsize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The maximum number of connections to save in the pool.</p></li>
+<li><p><strong>max_retries</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>urllib3.util.retry.Retry</em>) – The maximum number of retries each connection
 should attempt. Note, this applies only to failed DNS lookups, socket
 connections and connection timeouts, never to requests where data has
 made it to the server. By default, Requests does not retry failed
 connections. If you need granular control over the conditions under
 which we retry a request, import urllib3’s <code class="docutils literal notranslate"><span class="pre">Retry</span></code> class and pass
 that instead.</p></li>
-<li><p><strong>pool_block</strong> – Whether the connection pool should block for connections.</p></li>
+<li><p><strong>pool_block</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the connection pool should block for connections.</p></li>
 </ul>
 </dd>
 </dl>
@@ -733,7 +729,7 @@ that instead.</p></li>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">s</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">adapters</span><span class="o">.</span><span class="n">HTTPAdapter</span><span class="p">(</span><span class="n">max_retries</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">s</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s1">&#39;http://&#39;</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s1">'http://'</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
 </pre></div>
 </div>
 <dl class="py method">
@@ -753,11 +749,6 @@ that instead.</p></li>
 </dd>
 </dl>
 </dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="abacusai.client._discover_service_url">
-<span class="sig-prename descclassname"><span class="pre">abacusai.client.</span></span><span class="sig-name descname"><span class="pre">_discover_service_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">service_discovery_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_version</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deployment_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deployment_token</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#abacusai.client._discover_service_url" title="Link to this definition"></a></dt>
-<dd></dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="abacusai.client._cached_endpoints">
@@ -1276,7 +1267,7 @@ and avoids execution of the further workflow.</p>
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="abacusai.client.BaseApiClient.client_version">
-<span class="sig-name descname"><span class="pre">client_version</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'1.4.123'</span></span><a class="headerlink" href="#abacusai.client.BaseApiClient.client_version" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">client_version</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'1.4.124'</span></span><a class="headerlink" href="#abacusai.client.BaseApiClient.client_version" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -1332,11 +1323,6 @@ and avoids execution of the further workflow.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="abacusai.client.BaseApiClient._cache">
 <span class="sig-name descname"><span class="pre">_cache</span></span><a class="headerlink" href="#abacusai.client.BaseApiClient._cache" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="abacusai.client.BaseApiClient.service_discovery_url">
-<span class="sig-name descname"><span class="pre">service_discovery_url</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#abacusai.client.BaseApiClient.service_discovery_url" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -2352,7 +2338,7 @@ and avoids execution of the further workflow.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="abacusai.client.ReadOnlyClient.list_database_connectors">
 <span class="sig-name descname"><span class="pre">list_database_connectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#abacusai.client.ReadOnlyClient.list_database_connectors" title="Link to this definition"></a></dt>
-<dd><p>Retrieves a list of all database connectors along with their associated attributes.</p>
+<dd><p>Retrieves the database connectors of the organization that the caller may use, along with their associated attributes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>An object containing the database connector and its attributes.</p>
@@ -2471,7 +2457,7 @@ and avoids execution of the further workflow.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="abacusai.client.ReadOnlyClient.list_application_connectors">
 <span class="sig-name descname"><span class="pre">list_application_connectors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#abacusai.client.ReadOnlyClient.list_application_connectors" title="Link to this definition"></a></dt>
-<dd><p>Retrieves a list of all application connectors along with their associated attributes.</p>
+<dd><p>Retrieves the application connectors that the caller may use, along with their associated attributes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>A list of application connectors.</p>

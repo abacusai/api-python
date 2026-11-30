@@ -21,62 +21,114 @@ from .return_class import AbstractApiClass
 
 class FeatureGroup(AbstractApiClass):
     """
-        A feature group.
+    A feature group.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            featureGroupId (str): Unique identifier for this feature group.
-            modificationLock (bool): If feature group is locked against a change or not.
-            name (str): 
-            featureGroupSourceType (str): The source type of the feature group
-            tableName (str): Unique table name of this feature group.
-            sql (str): SQL definition creating this feature group.
-            datasetId (str): Dataset ID the feature group is sourced from.
-            functionSourceCode (str): Source definition creating this feature group.
-            functionName (str): Function name to execute from the source code.
-            sourceTables (list[str]): Source tables for this feature group.
-            createdAt (str): Timestamp at which the feature group was created.
-            description (str): Description of the feature group.
-            sqlError (str): Error message with this feature group.
-            latestVersionOutdated (bool): Is latest materialized feature group version outdated.
-            referencedFeatureGroups (list[str]): Feature groups this feature group is used in.
-            tags (list[str]): Tags added to this feature group.
-            primaryKey (str): Primary index feature.
-            updateTimestampKey (str): Primary timestamp feature.
-            lookupKeys (list[str]): Additional indexed features for this feature group.
-            streamingEnabled (bool): If true, the feature group can have data streamed to it.
-            incremental (bool): If feature group corresponds to an incremental dataset.
-            mergeConfig (dict): Merge configuration settings for the feature group.
-            samplingConfig (dict): Sampling configuration for the feature group.
-            cpuSize (str): CPU size specified for the Python feature group.
-            memory (int): Memory in GB specified for the Python feature group.
-            streamingReady (bool): If true, the feature group is ready to receive streaming data.
-            featureTags (dict): Tags for features in this feature group
-            moduleName (str): Path to the file with the feature group function.
-            templateBindings (dict): Config specifying variable names and values to use when resolving a feature group template.
-            featureExpression (str): If the dataset feature group has custom features, the SQL select expression creating those features.
-            useOriginalCsvNames (bool): If true, the feature group will use the original column names in the source dataset.
-            pythonFunctionBindings (dict): Config specifying variable names, types, and values to use when resolving a Python feature group.
-            pythonFunctionName (str): Name of the Python function the feature group was built from.
-            useGpu (bool): Whether this feature group is using gpu
-            versionLimit (int): Version limit for the feature group.
-            exportOnMaterialization (bool): Whether to export the feature group on materialization.
-            features (Feature): List of resolved features.
-            duplicateFeatures (Feature): List of duplicate features.
-            pointInTimeGroups (PointInTimeGroup): List of Point In Time Groups.
-            annotationConfig (AnnotationConfig): Annotation config for this feature
-            latestFeatureGroupVersion (FeatureGroupVersion): Latest feature group version.
-            concatenationConfig (ConcatenationConfig): Feature group ID whose data will be concatenated into this feature group.
-            indexingConfig (IndexingConfig): Indexing config for the feature group for feature store
-            codeSource (CodeSource): If a Python feature group, information on the source code.
-            featureGroupTemplate (FeatureGroupTemplate): FeatureGroupTemplate to use when this feature group is attached to a template.
-            explanation (NaturalLanguageExplanation): Natural language explanation of the feature group
-            refreshSchedules (RefreshSchedule): List of schedules that determines when the next version of the feature group will be created.
-            exportConnectorConfig (FeatureGroupRefreshExportConfig): The export config (file connector or database connector information) for feature group exports.
-            operatorConfig (OperatorConfig): Operator configuration settings for the feature group.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        featureGroupId (str): Unique identifier for this feature group.
+        modificationLock (bool): If feature group is locked against a change or not.
+        name (str):
+        featureGroupSourceType (str): The source type of the feature group
+        tableName (str): Unique table name of this feature group.
+        sql (str): SQL definition creating this feature group.
+        datasetId (str): Dataset ID the feature group is sourced from.
+        functionSourceCode (str): Source definition creating this feature group.
+        functionName (str): Function name to execute from the source code.
+        sourceTables (list[str]): Source tables for this feature group.
+        createdAt (str): Timestamp at which the feature group was created.
+        description (str): Description of the feature group.
+        sqlError (str): Error message with this feature group.
+        latestVersionOutdated (bool): Is latest materialized feature group version outdated.
+        referencedFeatureGroups (list[str]): Feature groups this feature group is used in.
+        tags (list[str]): Tags added to this feature group.
+        primaryKey (str): Primary index feature.
+        updateTimestampKey (str): Primary timestamp feature.
+        lookupKeys (list[str]): Additional indexed features for this feature group.
+        streamingEnabled (bool): If true, the feature group can have data streamed to it.
+        incremental (bool): If feature group corresponds to an incremental dataset.
+        mergeConfig (dict): Merge configuration settings for the feature group.
+        samplingConfig (dict): Sampling configuration for the feature group.
+        cpuSize (str): CPU size specified for the Python feature group.
+        memory (int): Memory in GB specified for the Python feature group.
+        streamingReady (bool): If true, the feature group is ready to receive streaming data.
+        featureTags (dict): Tags for features in this feature group
+        moduleName (str): Path to the file with the feature group function.
+        templateBindings (dict): Config specifying variable names and values to use when resolving a feature group template.
+        featureExpression (str): If the dataset feature group has custom features, the SQL select expression creating those features.
+        useOriginalCsvNames (bool): If true, the feature group will use the original column names in the source dataset.
+        pythonFunctionBindings (dict): Config specifying variable names, types, and values to use when resolving a Python feature group.
+        pythonFunctionName (str): Name of the Python function the feature group was built from.
+        useGpu (bool): Whether this feature group is using gpu
+        versionLimit (int): Version limit for the feature group.
+        exportOnMaterialization (bool): Whether to export the feature group on materialization.
+        features (Feature): List of resolved features.
+        duplicateFeatures (Feature): List of duplicate features.
+        pointInTimeGroups (PointInTimeGroup): List of Point In Time Groups.
+        annotationConfig (AnnotationConfig): Annotation config for this feature
+        latestFeatureGroupVersion (FeatureGroupVersion): Latest feature group version.
+        concatenationConfig (ConcatenationConfig): Feature group ID whose data will be concatenated into this feature group.
+        indexingConfig (IndexingConfig): Indexing config for the feature group for feature store
+        codeSource (CodeSource): If a Python feature group, information on the source code.
+        featureGroupTemplate (FeatureGroupTemplate): FeatureGroupTemplate to use when this feature group is attached to a template.
+        explanation (NaturalLanguageExplanation): Natural language explanation of the feature group
+        refreshSchedules (RefreshSchedule): List of schedules that determines when the next version of the feature group will be created.
+        exportConnectorConfig (FeatureGroupRefreshExportConfig): The export config (file connector or database connector information) for feature group exports.
+        operatorConfig (OperatorConfig): Operator configuration settings for the feature group.
     """
 
-    def __init__(self, client, featureGroupId=None, modificationLock=None, name=None, featureGroupSourceType=None, tableName=None, sql=None, datasetId=None, functionSourceCode=None, functionName=None, sourceTables=None, createdAt=None, description=None, sqlError=None, latestVersionOutdated=None, referencedFeatureGroups=None, tags=None, primaryKey=None, updateTimestampKey=None, lookupKeys=None, streamingEnabled=None, incremental=None, mergeConfig=None, samplingConfig=None, cpuSize=None, memory=None, streamingReady=None, featureTags=None, moduleName=None, templateBindings=None, featureExpression=None, useOriginalCsvNames=None, pythonFunctionBindings=None, pythonFunctionName=None, useGpu=None, versionLimit=None, exportOnMaterialization=None, features={}, duplicateFeatures={}, pointInTimeGroups={}, annotationConfig={}, concatenationConfig={}, indexingConfig={}, codeSource={}, featureGroupTemplate={}, explanation={}, refreshSchedules={}, exportConnectorConfig={}, latestFeatureGroupVersion={}, operatorConfig={}):
+    def __init__(
+        self,
+        client,
+        featureGroupId=None,
+        modificationLock=None,
+        name=None,
+        featureGroupSourceType=None,
+        tableName=None,
+        sql=None,
+        datasetId=None,
+        functionSourceCode=None,
+        functionName=None,
+        sourceTables=None,
+        createdAt=None,
+        description=None,
+        sqlError=None,
+        latestVersionOutdated=None,
+        referencedFeatureGroups=None,
+        tags=None,
+        primaryKey=None,
+        updateTimestampKey=None,
+        lookupKeys=None,
+        streamingEnabled=None,
+        incremental=None,
+        mergeConfig=None,
+        samplingConfig=None,
+        cpuSize=None,
+        memory=None,
+        streamingReady=None,
+        featureTags=None,
+        moduleName=None,
+        templateBindings=None,
+        featureExpression=None,
+        useOriginalCsvNames=None,
+        pythonFunctionBindings=None,
+        pythonFunctionName=None,
+        useGpu=None,
+        versionLimit=None,
+        exportOnMaterialization=None,
+        features={},
+        duplicateFeatures={},
+        pointInTimeGroups={},
+        annotationConfig={},
+        concatenationConfig={},
+        indexingConfig={},
+        codeSource={},
+        featureGroupTemplate={},
+        explanation={},
+        refreshSchedules={},
+        exportConnectorConfig={},
+        latestFeatureGroupVersion={},
+        operatorConfig={},
+    ):
         super().__init__(client, featureGroupId)
         self.feature_group_id = featureGroupId
         self.modification_lock = modificationLock
@@ -115,37 +167,80 @@ class FeatureGroup(AbstractApiClass):
         self.version_limit = versionLimit
         self.export_on_materialization = exportOnMaterialization
         self.features = client._build_class(Feature, features)
-        self.duplicate_features = client._build_class(
-            Feature, duplicateFeatures)
-        self.point_in_time_groups = client._build_class(
-            PointInTimeGroup, pointInTimeGroups)
-        self.annotation_config = client._build_class(
-            AnnotationConfig, annotationConfig)
-        self.concatenation_config = client._build_class(
-            ConcatenationConfig, concatenationConfig)
-        self.indexing_config = client._build_class(
-            IndexingConfig, indexingConfig)
+        self.duplicate_features = client._build_class(Feature, duplicateFeatures)
+        self.point_in_time_groups = client._build_class(PointInTimeGroup, pointInTimeGroups)
+        self.annotation_config = client._build_class(AnnotationConfig, annotationConfig)
+        self.concatenation_config = client._build_class(ConcatenationConfig, concatenationConfig)
+        self.indexing_config = client._build_class(IndexingConfig, indexingConfig)
         self.code_source = client._build_class(CodeSource, codeSource)
-        self.feature_group_template = client._build_class(
-            FeatureGroupTemplate, featureGroupTemplate)
-        self.explanation = client._build_class(
-            NaturalLanguageExplanation, explanation)
-        self.refresh_schedules = client._build_class(
-            RefreshSchedule, refreshSchedules)
-        self.export_connector_config = client._build_class(
-            FeatureGroupRefreshExportConfig, exportConnectorConfig)
-        self.latest_feature_group_version = client._build_class(
-            FeatureGroupVersion, latestFeatureGroupVersion)
-        self.operator_config = client._build_class(
-            OperatorConfig, operatorConfig)
+        self.feature_group_template = client._build_class(FeatureGroupTemplate, featureGroupTemplate)
+        self.explanation = client._build_class(NaturalLanguageExplanation, explanation)
+        self.refresh_schedules = client._build_class(RefreshSchedule, refreshSchedules)
+        self.export_connector_config = client._build_class(FeatureGroupRefreshExportConfig, exportConnectorConfig)
+        self.latest_feature_group_version = client._build_class(FeatureGroupVersion, latestFeatureGroupVersion)
+        self.operator_config = client._build_class(OperatorConfig, operatorConfig)
         self.deprecated_keys = {'name'}
 
     def __repr__(self):
-        repr_dict = {f'feature_group_id': repr(self.feature_group_id), f'modification_lock': repr(self.modification_lock), f'name': repr(self.name), f'feature_group_source_type': repr(self.feature_group_source_type), f'table_name': repr(self.table_name), f'sql': repr(self.sql), f'dataset_id': repr(self.dataset_id), f'function_source_code': repr(self.function_source_code), f'function_name': repr(self.function_name), f'source_tables': repr(self.source_tables), f'created_at': repr(self.created_at), f'description': repr(self.description), f'sql_error': repr(self.sql_error), f'latest_version_outdated': repr(self.latest_version_outdated), f'referenced_feature_groups': repr(self.referenced_feature_groups), f'tags': repr(self.tags), f'primary_key': repr(self.primary_key), f'update_timestamp_key': repr(self.update_timestamp_key), f'lookup_keys': repr(self.lookup_keys), f'streaming_enabled': repr(self.streaming_enabled), f'incremental': repr(self.incremental), f'merge_config': repr(self.merge_config), f'sampling_config': repr(self.sampling_config), f'cpu_size': repr(self.cpu_size), f'memory': repr(self.memory), f'streaming_ready': repr(self.streaming_ready), f'feature_tags': repr(
-            self.feature_tags), f'module_name': repr(self.module_name), f'template_bindings': repr(self.template_bindings), f'feature_expression': repr(self.feature_expression), f'use_original_csv_names': repr(self.use_original_csv_names), f'python_function_bindings': repr(self.python_function_bindings), f'python_function_name': repr(self.python_function_name), f'use_gpu': repr(self.use_gpu), f'version_limit': repr(self.version_limit), f'export_on_materialization': repr(self.export_on_materialization), f'features': repr(self.features), f'duplicate_features': repr(self.duplicate_features), f'point_in_time_groups': repr(self.point_in_time_groups), f'annotation_config': repr(self.annotation_config), f'concatenation_config': repr(self.concatenation_config), f'indexing_config': repr(self.indexing_config), f'code_source': repr(self.code_source), f'feature_group_template': repr(self.feature_group_template), f'explanation': repr(self.explanation), f'refresh_schedules': repr(self.refresh_schedules), f'export_connector_config': repr(self.export_connector_config), f'latest_feature_group_version': repr(self.latest_feature_group_version), f'operator_config': repr(self.operator_config)}
+        repr_dict = {
+            f'feature_group_id': repr(self.feature_group_id),
+            f'modification_lock': repr(self.modification_lock),
+            f'name': repr(self.name),
+            f'feature_group_source_type': repr(self.feature_group_source_type),
+            f'table_name': repr(self.table_name),
+            f'sql': repr(self.sql),
+            f'dataset_id': repr(self.dataset_id),
+            f'function_source_code': repr(self.function_source_code),
+            f'function_name': repr(self.function_name),
+            f'source_tables': repr(self.source_tables),
+            f'created_at': repr(self.created_at),
+            f'description': repr(self.description),
+            f'sql_error': repr(self.sql_error),
+            f'latest_version_outdated': repr(self.latest_version_outdated),
+            f'referenced_feature_groups': repr(self.referenced_feature_groups),
+            f'tags': repr(self.tags),
+            f'primary_key': repr(self.primary_key),
+            f'update_timestamp_key': repr(self.update_timestamp_key),
+            f'lookup_keys': repr(self.lookup_keys),
+            f'streaming_enabled': repr(self.streaming_enabled),
+            f'incremental': repr(self.incremental),
+            f'merge_config': repr(self.merge_config),
+            f'sampling_config': repr(self.sampling_config),
+            f'cpu_size': repr(self.cpu_size),
+            f'memory': repr(self.memory),
+            f'streaming_ready': repr(self.streaming_ready),
+            f'feature_tags': repr(self.feature_tags),
+            f'module_name': repr(self.module_name),
+            f'template_bindings': repr(self.template_bindings),
+            f'feature_expression': repr(self.feature_expression),
+            f'use_original_csv_names': repr(self.use_original_csv_names),
+            f'python_function_bindings': repr(self.python_function_bindings),
+            f'python_function_name': repr(self.python_function_name),
+            f'use_gpu': repr(self.use_gpu),
+            f'version_limit': repr(self.version_limit),
+            f'export_on_materialization': repr(self.export_on_materialization),
+            f'features': repr(self.features),
+            f'duplicate_features': repr(self.duplicate_features),
+            f'point_in_time_groups': repr(self.point_in_time_groups),
+            f'annotation_config': repr(self.annotation_config),
+            f'concatenation_config': repr(self.concatenation_config),
+            f'indexing_config': repr(self.indexing_config),
+            f'code_source': repr(self.code_source),
+            f'feature_group_template': repr(self.feature_group_template),
+            f'explanation': repr(self.explanation),
+            f'refresh_schedules': repr(self.refresh_schedules),
+            f'export_connector_config': repr(self.export_connector_config),
+            f'latest_feature_group_version': repr(self.latest_feature_group_version),
+            f'operator_config': repr(self.operator_config),
+        }
         class_name = "FeatureGroup"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -155,8 +250,57 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'feature_group_id': self.feature_group_id, 'modification_lock': self.modification_lock, 'name': self.name, 'feature_group_source_type': self.feature_group_source_type, 'table_name': self.table_name, 'sql': self.sql, 'dataset_id': self.dataset_id, 'function_source_code': self.function_source_code, 'function_name': self.function_name, 'source_tables': self.source_tables, 'created_at': self.created_at, 'description': self.description, 'sql_error': self.sql_error, 'latest_version_outdated': self.latest_version_outdated, 'referenced_feature_groups': self.referenced_feature_groups, 'tags': self.tags, 'primary_key': self.primary_key, 'update_timestamp_key': self.update_timestamp_key, 'lookup_keys': self.lookup_keys, 'streaming_enabled': self.streaming_enabled, 'incremental': self.incremental, 'merge_config': self.merge_config, 'sampling_config': self.sampling_config, 'cpu_size': self.cpu_size, 'memory': self.memory, 'streaming_ready': self.streaming_ready, 'feature_tags': self.feature_tags, 'module_name': self.module_name, 'template_bindings': self.template_bindings, 'feature_expression': self.feature_expression, 'use_original_csv_names': self.use_original_csv_names,
-                'python_function_bindings': self.python_function_bindings, 'python_function_name': self.python_function_name, 'use_gpu': self.use_gpu, 'version_limit': self.version_limit, 'export_on_materialization': self.export_on_materialization, 'features': self._get_attribute_as_dict(self.features), 'duplicate_features': self._get_attribute_as_dict(self.duplicate_features), 'point_in_time_groups': self._get_attribute_as_dict(self.point_in_time_groups), 'annotation_config': self._get_attribute_as_dict(self.annotation_config), 'concatenation_config': self._get_attribute_as_dict(self.concatenation_config), 'indexing_config': self._get_attribute_as_dict(self.indexing_config), 'code_source': self._get_attribute_as_dict(self.code_source), 'feature_group_template': self._get_attribute_as_dict(self.feature_group_template), 'explanation': self._get_attribute_as_dict(self.explanation), 'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules), 'export_connector_config': self._get_attribute_as_dict(self.export_connector_config), 'latest_feature_group_version': self._get_attribute_as_dict(self.latest_feature_group_version), 'operator_config': self._get_attribute_as_dict(self.operator_config)}
+        resp = {
+            'feature_group_id': self.feature_group_id,
+            'modification_lock': self.modification_lock,
+            'name': self.name,
+            'feature_group_source_type': self.feature_group_source_type,
+            'table_name': self.table_name,
+            'sql': self.sql,
+            'dataset_id': self.dataset_id,
+            'function_source_code': self.function_source_code,
+            'function_name': self.function_name,
+            'source_tables': self.source_tables,
+            'created_at': self.created_at,
+            'description': self.description,
+            'sql_error': self.sql_error,
+            'latest_version_outdated': self.latest_version_outdated,
+            'referenced_feature_groups': self.referenced_feature_groups,
+            'tags': self.tags,
+            'primary_key': self.primary_key,
+            'update_timestamp_key': self.update_timestamp_key,
+            'lookup_keys': self.lookup_keys,
+            'streaming_enabled': self.streaming_enabled,
+            'incremental': self.incremental,
+            'merge_config': self.merge_config,
+            'sampling_config': self.sampling_config,
+            'cpu_size': self.cpu_size,
+            'memory': self.memory,
+            'streaming_ready': self.streaming_ready,
+            'feature_tags': self.feature_tags,
+            'module_name': self.module_name,
+            'template_bindings': self.template_bindings,
+            'feature_expression': self.feature_expression,
+            'use_original_csv_names': self.use_original_csv_names,
+            'python_function_bindings': self.python_function_bindings,
+            'python_function_name': self.python_function_name,
+            'use_gpu': self.use_gpu,
+            'version_limit': self.version_limit,
+            'export_on_materialization': self.export_on_materialization,
+            'features': self._get_attribute_as_dict(self.features),
+            'duplicate_features': self._get_attribute_as_dict(self.duplicate_features),
+            'point_in_time_groups': self._get_attribute_as_dict(self.point_in_time_groups),
+            'annotation_config': self._get_attribute_as_dict(self.annotation_config),
+            'concatenation_config': self._get_attribute_as_dict(self.concatenation_config),
+            'indexing_config': self._get_attribute_as_dict(self.indexing_config),
+            'code_source': self._get_attribute_as_dict(self.code_source),
+            'feature_group_template': self._get_attribute_as_dict(self.feature_group_template),
+            'explanation': self._get_attribute_as_dict(self.explanation),
+            'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules),
+            'export_connector_config': self._get_attribute_as_dict(self.export_connector_config),
+            'latest_feature_group_version': self._get_attribute_as_dict(self.latest_feature_group_version),
+            'operator_config': self._get_attribute_as_dict(self.operator_config),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def add_to_project(self, project_id: str, feature_group_type: str = 'CUSTOM_TABLE'):
@@ -224,7 +368,9 @@ class FeatureGroup(AbstractApiClass):
         """
         return self.client.describe_annotation(self.feature_group_id, feature_name, doc_id, feature_group_row_identifier)
 
-    def verify_and_describe_annotation(self, feature_name: str = None, doc_id: str = None, feature_group_row_identifier: str = None):
+    def verify_and_describe_annotation(
+        self, feature_name: str = None, doc_id: str = None, feature_group_row_identifier: str = None
+    ):
         """
         Get the latest annotation entry for a given feature group, feature, and document along with verification information.
 
@@ -236,9 +382,18 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             AnnotationEntry: The latest annotation entry for the given feature group, feature, document, and/or annotation key value. Includes the verification information.
         """
-        return self.client.verify_and_describe_annotation(self.feature_group_id, feature_name, doc_id, feature_group_row_identifier)
+        return self.client.verify_and_describe_annotation(
+            self.feature_group_id, feature_name, doc_id, feature_group_row_identifier
+        )
 
-    def update_annotation_status(self, feature_name: str, status: str, doc_id: str = None, feature_group_row_identifier: str = None, save_metadata: bool = False):
+    def update_annotation_status(
+        self,
+        feature_name: str,
+        status: str,
+        doc_id: str = None,
+        feature_group_row_identifier: str = None,
+        save_metadata: bool = False,
+    ):
         """
         Update the status of an annotation entry.
 
@@ -252,9 +407,13 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             AnnotationEntry: The updated annotation entry.
         """
-        return self.client.update_annotation_status(self.feature_group_id, feature_name, status, doc_id, feature_group_row_identifier, save_metadata)
+        return self.client.update_annotation_status(
+            self.feature_group_id, feature_name, status, doc_id, feature_group_row_identifier, save_metadata
+        )
 
-    def get_document_to_annotate(self, project_id: str, feature_name: str, feature_group_row_identifier: str = None, get_previous: bool = False):
+    def get_document_to_annotate(
+        self, project_id: str, feature_name: str, feature_group_row_identifier: str = None, get_previous: bool = False
+    ):
         """
         Get an available document that needs to be annotated for a annotation feature group.
 
@@ -267,7 +426,9 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             AnnotationDocument: The document to annotate.
         """
-        return self.client.get_document_to_annotate(self.feature_group_id, project_id, feature_name, feature_group_row_identifier, get_previous)
+        return self.client.get_document_to_annotate(
+            self.feature_group_id, project_id, feature_name, feature_group_row_identifier, get_previous
+        )
 
     def get_annotations_status(self, feature_name: str = None, check_for_materialization: bool = False):
         """
@@ -413,7 +574,13 @@ class FeatureGroup(AbstractApiClass):
         """
         return self.client.add_annotatable_feature(self.feature_group_id, name, annotation_type)
 
-    def set_feature_as_annotatable_feature(self, feature_name: str, annotation_type: str, feature_group_row_identifier_feature: str = None, doc_id_feature: str = None):
+    def set_feature_as_annotatable_feature(
+        self,
+        feature_name: str,
+        annotation_type: str,
+        feature_group_row_identifier_feature: str = None,
+        doc_id_feature: str = None,
+    ):
         """
         Sets an existing feature as an annotatable feature (Feature that can be annotated).
 
@@ -426,7 +593,9 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroup: A feature group object with the newly added annotatable feature.
         """
-        return self.client.set_feature_as_annotatable_feature(self.feature_group_id, feature_name, annotation_type, feature_group_row_identifier_feature, doc_id_feature)
+        return self.client.set_feature_as_annotatable_feature(
+            self.feature_group_id, feature_name, annotation_type, feature_group_row_identifier_feature, doc_id_feature
+        )
 
     def set_annotation_status_feature(self, feature_name: str):
         """
@@ -464,7 +633,9 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroup: The feature group after adding the annotation label
         """
-        return self.client.add_feature_group_annotation_label(self.feature_group_id, label_name, annotation_type, label_definition)
+        return self.client.add_feature_group_annotation_label(
+            self.feature_group_id, label_name, annotation_type, label_definition
+        )
 
     def remove_annotation_label(self, label_name: str):
         """
@@ -498,7 +669,14 @@ class FeatureGroup(AbstractApiClass):
         """
         return self.client.remove_feature_tag(self.feature_group_id, feature, tag)
 
-    def create_nested_feature(self, nested_feature_name: str, table_name: str, using_clause: str, where_clause: str = None, order_clause: str = None):
+    def create_nested_feature(
+        self,
+        nested_feature_name: str,
+        table_name: str,
+        using_clause: str,
+        where_clause: str = None,
+        order_clause: str = None,
+    ):
         """
         Creates a new nested feature in a feature group from a SQL statement.
 
@@ -512,9 +690,19 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroup: A feature group object with the newly added nested feature.
         """
-        return self.client.create_nested_feature(self.feature_group_id, nested_feature_name, table_name, using_clause, where_clause, order_clause)
+        return self.client.create_nested_feature(
+            self.feature_group_id, nested_feature_name, table_name, using_clause, where_clause, order_clause
+        )
 
-    def update_nested_feature(self, nested_feature_name: str, table_name: str = None, using_clause: str = None, where_clause: str = None, order_clause: str = None, new_nested_feature_name: str = None):
+    def update_nested_feature(
+        self,
+        nested_feature_name: str,
+        table_name: str = None,
+        using_clause: str = None,
+        where_clause: str = None,
+        order_clause: str = None,
+        new_nested_feature_name: str = None,
+    ):
         """
         Updates a previously existing nested feature in a feature group.
 
@@ -529,7 +717,15 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroup: A feature group object with the updated nested feature.
         """
-        return self.client.update_nested_feature(self.feature_group_id, nested_feature_name, table_name, using_clause, where_clause, order_clause, new_nested_feature_name)
+        return self.client.update_nested_feature(
+            self.feature_group_id,
+            nested_feature_name,
+            table_name,
+            using_clause,
+            where_clause,
+            order_clause,
+            new_nested_feature_name,
+        )
 
     def delete_nested_feature(self, nested_feature_name: str):
         """
@@ -543,7 +739,19 @@ class FeatureGroup(AbstractApiClass):
         """
         return self.client.delete_nested_feature(self.feature_group_id, nested_feature_name)
 
-    def create_point_in_time_feature(self, feature_name: str, history_table_name: str, aggregation_keys: list, timestamp_key: str, historical_timestamp_key: str, expression: str, lookback_window_seconds: float = None, lookback_window_lag_seconds: float = 0, lookback_count: int = None, lookback_until_position: int = 0):
+    def create_point_in_time_feature(
+        self,
+        feature_name: str,
+        history_table_name: str,
+        aggregation_keys: list,
+        timestamp_key: str,
+        historical_timestamp_key: str,
+        expression: str,
+        lookback_window_seconds: float = None,
+        lookback_window_lag_seconds: float = 0,
+        lookback_count: int = None,
+        lookback_until_position: int = 0,
+    ):
         """
         Creates a new point in time feature in a feature group using another historical feature group, window spec, and aggregate expression.
 
@@ -567,9 +775,34 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroup: A feature group object with the newly added nested feature.
         """
-        return self.client.create_point_in_time_feature(self.feature_group_id, feature_name, history_table_name, aggregation_keys, timestamp_key, historical_timestamp_key, expression, lookback_window_seconds, lookback_window_lag_seconds, lookback_count, lookback_until_position)
+        return self.client.create_point_in_time_feature(
+            self.feature_group_id,
+            feature_name,
+            history_table_name,
+            aggregation_keys,
+            timestamp_key,
+            historical_timestamp_key,
+            expression,
+            lookback_window_seconds,
+            lookback_window_lag_seconds,
+            lookback_count,
+            lookback_until_position,
+        )
 
-    def update_point_in_time_feature(self, feature_name: str, history_table_name: str = None, aggregation_keys: list = None, timestamp_key: str = None, historical_timestamp_key: str = None, expression: str = None, lookback_window_seconds: float = None, lookback_window_lag_seconds: float = None, lookback_count: int = None, lookback_until_position: int = None, new_feature_name: str = None):
+    def update_point_in_time_feature(
+        self,
+        feature_name: str,
+        history_table_name: str = None,
+        aggregation_keys: list = None,
+        timestamp_key: str = None,
+        historical_timestamp_key: str = None,
+        expression: str = None,
+        lookback_window_seconds: float = None,
+        lookback_window_lag_seconds: float = None,
+        lookback_count: int = None,
+        lookback_until_position: int = None,
+        new_feature_name: str = None,
+    ):
         """
         Updates an existing Point-in-Time (PiT) feature in a feature group. See `createPointInTimeFeature` for detailed semantics.
 
@@ -589,9 +822,34 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroup: A feature group object with the newly added nested feature.
         """
-        return self.client.update_point_in_time_feature(self.feature_group_id, feature_name, history_table_name, aggregation_keys, timestamp_key, historical_timestamp_key, expression, lookback_window_seconds, lookback_window_lag_seconds, lookback_count, lookback_until_position, new_feature_name)
+        return self.client.update_point_in_time_feature(
+            self.feature_group_id,
+            feature_name,
+            history_table_name,
+            aggregation_keys,
+            timestamp_key,
+            historical_timestamp_key,
+            expression,
+            lookback_window_seconds,
+            lookback_window_lag_seconds,
+            lookback_count,
+            lookback_until_position,
+            new_feature_name,
+        )
 
-    def create_point_in_time_group(self, group_name: str, window_key: str, aggregation_keys: list, history_table_name: str = None, history_window_key: str = None, history_aggregation_keys: list = None, lookback_window: float = None, lookback_window_lag: float = 0, lookback_count: int = None, lookback_until_position: int = 0):
+    def create_point_in_time_group(
+        self,
+        group_name: str,
+        window_key: str,
+        aggregation_keys: list,
+        history_table_name: str = None,
+        history_window_key: str = None,
+        history_aggregation_keys: list = None,
+        lookback_window: float = None,
+        lookback_window_lag: float = 0,
+        lookback_count: int = None,
+        lookback_until_position: int = 0,
+    ):
         """
         Create a Point-in-Time Group
 
@@ -610,7 +868,19 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroup: The feature group after the point in time group has been created.
         """
-        return self.client.create_point_in_time_group(self.feature_group_id, group_name, window_key, aggregation_keys, history_table_name, history_window_key, history_aggregation_keys, lookback_window, lookback_window_lag, lookback_count, lookback_until_position)
+        return self.client.create_point_in_time_group(
+            self.feature_group_id,
+            group_name,
+            window_key,
+            aggregation_keys,
+            history_table_name,
+            history_window_key,
+            history_aggregation_keys,
+            lookback_window,
+            lookback_window_lag,
+            lookback_count,
+            lookback_until_position,
+        )
 
     def generate_point_in_time_features(self, group_name: str, columns: list, window_functions: list, prefix: str = None):
         """
@@ -625,9 +895,23 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroup: Feature group object with newly added point-in-time features.
         """
-        return self.client.generate_point_in_time_features(self.feature_group_id, group_name, columns, window_functions, prefix)
+        return self.client.generate_point_in_time_features(
+            self.feature_group_id, group_name, columns, window_functions, prefix
+        )
 
-    def update_point_in_time_group(self, group_name: str, window_key: str = None, aggregation_keys: list = None, history_table_name: str = None, history_window_key: str = None, history_aggregation_keys: list = None, lookback_window: float = None, lookback_window_lag: float = None, lookback_count: int = None, lookback_until_position: int = None):
+    def update_point_in_time_group(
+        self,
+        group_name: str,
+        window_key: str = None,
+        aggregation_keys: list = None,
+        history_table_name: str = None,
+        history_window_key: str = None,
+        history_aggregation_keys: list = None,
+        lookback_window: float = None,
+        lookback_window_lag: float = None,
+        lookback_count: int = None,
+        lookback_until_position: int = None,
+    ):
         """
         Update Point-in-Time Group
 
@@ -646,7 +930,19 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroup: The feature group after the update has been applied.
         """
-        return self.client.update_point_in_time_group(self.feature_group_id, group_name, window_key, aggregation_keys, history_table_name, history_window_key, history_aggregation_keys, lookback_window, lookback_window_lag, lookback_count, lookback_until_position)
+        return self.client.update_point_in_time_group(
+            self.feature_group_id,
+            group_name,
+            window_key,
+            aggregation_keys,
+            history_table_name,
+            history_window_key,
+            history_aggregation_keys,
+            lookback_window,
+            lookback_window_lag,
+            lookback_count,
+            lookback_until_position,
+        )
 
     def delete_point_in_time_group(self, group_name: str):
         """
@@ -702,7 +998,13 @@ class FeatureGroup(AbstractApiClass):
         """
         return self.client.set_feature_type(self.feature_group_id, feature, feature_type, project_id)
 
-    def concatenate_data(self, source_feature_group_id: str, merge_type: str = 'UNION', replace_until_timestamp: int = None, skip_materialize: bool = False):
+    def concatenate_data(
+        self,
+        source_feature_group_id: str,
+        merge_type: str = 'UNION',
+        replace_until_timestamp: int = None,
+        skip_materialize: bool = False,
+    ):
         """
         Concatenates data from one Feature Group to another. Feature Groups can be merged if their schemas are compatible, they have the special `updateTimestampKey` column, and (if set) the `primaryKey` column. The second operand in the concatenate operation will be appended to the first operand (merge target).
 
@@ -712,7 +1014,9 @@ class FeatureGroup(AbstractApiClass):
             replace_until_timestamp (int): The UNIX timestamp to specify the point until which we will replace data from the source Feature Group.
             skip_materialize (bool): If `True`, will not materialize the concatenated Feature Group.
         """
-        return self.client.concatenate_feature_group_data(self.feature_group_id, source_feature_group_id, merge_type, replace_until_timestamp, skip_materialize)
+        return self.client.concatenate_feature_group_data(
+            self.feature_group_id, source_feature_group_id, merge_type, replace_until_timestamp, skip_materialize
+        )
 
     def remove_concatenation_config(self):
         """
@@ -754,7 +1058,9 @@ class FeatureGroup(AbstractApiClass):
             update_timestamp_key (str): Name of the feature which defines the update timestamp of the feature group. Used in concatenation and primary key deduplication.
             lookup_keys (list): List of feature names which can be used in the lookup API to restrict the computation to a set of dataset rows. These feature names have to correspond to underlying dataset columns.
         """
-        return self.client.set_feature_group_indexing_config(self.feature_group_id, primary_key, update_timestamp_key, lookup_keys)
+        return self.client.set_feature_group_indexing_config(
+            self.feature_group_id, primary_key, update_timestamp_key, lookup_keys
+        )
 
     def update(self, description: str = None):
         """
@@ -801,7 +1107,15 @@ class FeatureGroup(AbstractApiClass):
         """
         return self.client.update_feature_group_python_function_bindings(self.feature_group_id, python_function_bindings)
 
-    def update_python_function(self, python_function_name: str, python_function_bindings: List = None, cpu_size: Union[dict, CPUSize] = None, memory: Union[dict, MemorySize] = None, use_gpu: bool = None, use_original_csv_names: bool = None):
+    def update_python_function(
+        self,
+        python_function_name: str,
+        python_function_bindings: List = None,
+        cpu_size: Union[dict, CPUSize] = None,
+        memory: Union[dict, MemorySize] = None,
+        use_gpu: bool = None,
+        use_original_csv_names: bool = None,
+    ):
         """
         Updates an existing Feature Group's python function from a user provided Python Function. If a list of feature groups are supplied within the python function
 
@@ -817,7 +1131,15 @@ class FeatureGroup(AbstractApiClass):
             use_gpu (bool): Whether the feature group needs a gpu or not. Otherwise default to CPU.
             use_original_csv_names (bool): If enabled, it uses the original column names for input feature groups from CSV datasets.
         """
-        return self.client.update_feature_group_python_function(self.feature_group_id, python_function_name, python_function_bindings, cpu_size, memory, use_gpu, use_original_csv_names)
+        return self.client.update_feature_group_python_function(
+            self.feature_group_id,
+            python_function_name,
+            python_function_bindings,
+            cpu_size,
+            memory,
+            use_gpu,
+            use_original_csv_names,
+        )
 
     def update_sql_definition(self, sql: str):
         """
@@ -936,7 +1258,9 @@ class FeatureGroup(AbstractApiClass):
         Args:
             organization_group_id (str): The unique ID associated with the organization group.
         """
-        return self.client.remove_organization_group_from_feature_group_modifiers(self.feature_group_id, organization_group_id)
+        return self.client.remove_organization_group_from_feature_group_modifiers(
+            self.feature_group_id, organization_group_id
+        )
 
     def delete_feature(self, name: str):
         """
@@ -1002,7 +1326,15 @@ class FeatureGroup(AbstractApiClass):
         """
         return self.client.set_export_on_materialization(self.feature_group_id, enable)
 
-    def create_template(self, name: str, template_sql: str, template_variables: list, description: str = None, template_bindings: list = None, should_attach_feature_group_to_template: bool = False):
+    def create_template(
+        self,
+        name: str,
+        template_sql: str,
+        template_variables: list,
+        description: str = None,
+        template_bindings: list = None,
+        should_attach_feature_group_to_template: bool = False,
+    ):
         """
         Create a feature group template.
 
@@ -1017,7 +1349,15 @@ class FeatureGroup(AbstractApiClass):
         Returns:
             FeatureGroupTemplate: The created feature group template.
         """
-        return self.client.create_feature_group_template(self.feature_group_id, name, template_sql, template_variables, description, template_bindings, should_attach_feature_group_to_template)
+        return self.client.create_feature_group_template(
+            self.feature_group_id,
+            name,
+            template_sql,
+            template_variables,
+            description,
+            template_bindings,
+            should_attach_feature_group_to_template,
+        )
 
     def suggest_template_for(self):
         """
@@ -1160,10 +1500,9 @@ class FeatureGroup(AbstractApiClass):
         latest_feature_group_version = self.describe().latest_feature_group_version
         if not latest_feature_group_version:
             from .client import ApiException
-            raise ApiException(
-                409, 'This feature group does not have any versions')
-        self.latest_feature_group_version = latest_feature_group_version.wait_for_materialization(
-            timeout=timeout)
+
+            raise ApiException(409, 'This feature group does not have any versions')
+        self.latest_feature_group_version = latest_feature_group_version.wait_for_materialization(timeout=timeout)
         return self
 
     def wait_for_streaming_ready(self, timeout: int = 600):
@@ -1175,6 +1514,7 @@ class FeatureGroup(AbstractApiClass):
         """
         if not self.streaming_enabled:
             from .client import ApiException
+
             raise ApiException(409, 'Feature group is not streaming enabled')
         return self.client._poll(self, {False}, poll_args={'streaming_status': True}, timeout=timeout)
 

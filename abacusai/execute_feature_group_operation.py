@@ -5,14 +5,14 @@ from .return_class import AbstractApiClass
 
 class ExecuteFeatureGroupOperation(AbstractApiClass):
     """
-        The result of executing a SQL query
+    The result of executing a SQL query
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            featureGroupOperationRunId (str): The run id of the operation
-            status (str): The status of the operation
-            error (str): The error message if the operation failed
-            query (str): The SQL query of the operation
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        featureGroupOperationRunId (str): The run id of the operation
+        status (str): The status of the operation
+        error (str): The error message if the operation failed
+        query (str): The SQL query of the operation
     """
 
     def __init__(self, client, featureGroupOperationRunId=None, status=None, error=None, query=None):
@@ -24,11 +24,20 @@ class ExecuteFeatureGroupOperation(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'feature_group_operation_run_id': repr(self.feature_group_operation_run_id), f'status': repr(
-            self.status), f'error': repr(self.error), f'query': repr(self.query)}
+        repr_dict = {
+            f'feature_group_operation_run_id': repr(self.feature_group_operation_run_id),
+            f'status': repr(self.status),
+            f'error': repr(self.error),
+            f'query': repr(self.query),
+        }
         class_name = "ExecuteFeatureGroupOperation"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -38,8 +47,12 @@ class ExecuteFeatureGroupOperation(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'feature_group_operation_run_id': self.feature_group_operation_run_id,
-                'status': self.status, 'error': self.error, 'query': self.query}
+        resp = {
+            'feature_group_operation_run_id': self.feature_group_operation_run_id,
+            'status': self.status,
+            'error': self.error,
+            'query': self.query,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def wait_for_results(self, timeout=3600, delay=2):
@@ -100,7 +113,16 @@ class ExecuteFeatureGroupOperation(AbstractApiClass):
         offset = 0
         with open(part_path, 'wb') as file:
             while True:
-                with self.client._call_api('downloadExecuteFeatureGroupOperationResultPartChunk', 'GET', query_params={'featureGroupOperationRunId': self.feature_group_operation_run_id, 'part': part_index, 'offset': offset}, streamable_response=True) as chunk:
+                with self.client._call_api(
+                    'downloadExecuteFeatureGroupOperationResultPartChunk',
+                    'GET',
+                    query_params={
+                        'featureGroupOperationRunId': self.feature_group_operation_run_id,
+                        'part': part_index,
+                        'offset': offset,
+                    },
+                    streamable_response=True,
+                ) as chunk:
                     bytes_written = file.write(chunk.read())
                 if not bytes_written:
                     break
@@ -121,5 +143,8 @@ class ExecuteFeatureGroupOperation(AbstractApiClass):
         from .api_client_utils import load_as_pandas_from_avro_files
 
         file_parts = self.client._call_api(
-            '_getExecuteFeatureGroupOperationResultParts', 'POST', query_params={'featureGroupOperationRunId': self.feature_group_operation_run_id})
+            '_getExecuteFeatureGroupOperationResultParts',
+            'POST',
+            query_params={'featureGroupOperationRunId': self.feature_group_operation_run_id},
+        )
         return load_as_pandas_from_avro_files(file_parts, self._download_avro_file, max_workers=max_workers)

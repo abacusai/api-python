@@ -3,12 +3,12 @@ from .return_class import AbstractApiClass
 
 class DataUploadResult(AbstractApiClass):
     """
-        Results of uploading data to agent.
+    Results of uploading data to agent.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            docInfos (list[agentdatadocumentinfo]): A list of dict for information on the documents uploaded to agent.
-            maxCount (int): The maximum number of documents
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        docInfos (list[agentdatadocumentinfo]): A list of dict for information on the documents uploaded to agent.
+        maxCount (int): The maximum number of documents
     """
 
     def __init__(self, client, docInfos=None, maxCount=None):
@@ -18,11 +18,15 @@ class DataUploadResult(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'doc_infos': repr(
-            self.doc_infos), f'max_count': repr(self.max_count)}
+        repr_dict = {f'doc_infos': repr(self.doc_infos), f'max_count': repr(self.max_count)}
         class_name = "DataUploadResult"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):

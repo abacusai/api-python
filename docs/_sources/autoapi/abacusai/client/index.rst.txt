@@ -68,7 +68,6 @@ Functions
    abacusai.client.sse_asynchronous_generator
    abacusai.client.sse_asynchronous_generator_with_files
    abacusai.client._requests_retry_session
-   abacusai.client._discover_service_url
    abacusai.client.get_source_code_info
    abacusai.client.get_module_code_from_notebook
    abacusai.client.include_modules
@@ -104,7 +103,7 @@ Module Contents
 
 .. py:data:: _TCP_KEEPALIVE_SOCKET_OPTIONS
 
-.. py:class:: _KeepAliveHTTPAdapter(pool_connections=DEFAULT_POOLSIZE, pool_maxsize=DEFAULT_POOLSIZE, max_retries=DEFAULT_RETRIES, pool_block=DEFAULT_POOLBLOCK)
+.. py:class:: _KeepAliveHTTPAdapter(pool_connections = DEFAULT_POOLSIZE, pool_maxsize = DEFAULT_POOLSIZE, max_retries = DEFAULT_RETRIES, pool_block = DEFAULT_POOLBLOCK)
 
    Bases: :py:obj:`requests.adapters.HTTPAdapter`
 
@@ -142,8 +141,6 @@ Module Contents
 
 
 .. py:function:: _requests_retry_session(retries=5, backoff_factor=0.1, status_forcelist=(502, 503, 504), session=None, retry_500 = False)
-
-.. py:function:: _discover_service_url(service_discovery_url, client_version, deployment_id, deployment_token)
 
 .. py:data:: _cached_endpoints
 
@@ -639,7 +636,7 @@ Module Contents
 
 
    .. py:attribute:: client_version
-      :value: '1.4.123'
+      :value: '1.4.124'
 
 
 
@@ -688,11 +685,6 @@ Module Contents
 
 
    .. py:attribute:: _cache
-
-
-   .. py:attribute:: service_discovery_url
-      :value: None
-
 
 
    .. py:method:: _get_prediction_endpoint(deployment_id, deployment_token)
@@ -1380,7 +1372,7 @@ Module Contents
 
    .. py:method:: list_database_connectors()
 
-      Retrieves a list of all database connectors along with their associated attributes.
+      Retrieves the database connectors of the organization that the caller may use, along with their associated attributes.
 
       :returns: An object containing the database connector and its attributes.
       :rtype: list[DatabaseConnector]
@@ -1464,7 +1456,7 @@ Module Contents
 
    .. py:method:: list_application_connectors()
 
-      Retrieves a list of all application connectors along with their associated attributes.
+      Retrieves the application connectors that the caller may use, along with their associated attributes.
 
       :returns: A list of application connectors.
       :rtype: list[ApplicationConnector]

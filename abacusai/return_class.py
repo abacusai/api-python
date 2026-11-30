@@ -22,7 +22,5 @@ class AbstractApiClass:
         try:
             return super().__getattribute__(__name)
         except AttributeError as e:
-            attributes = {f"'{attr}'" for attr in self.__dict__.keys() if attr not in {
-                'client', 'deprecated_keys'}}
-            raise AttributeError(
-                f'{e}. Did you mean one of {", ".join(attributes)}?') from None
+            attributes = {f"'{attr}'" for attr in self.__dict__.keys() if attr not in {'client', 'deprecated_keys'}}
+            raise AttributeError(f'{e}. Did you mean one of {", ".join(attributes)}?') from None

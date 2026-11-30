@@ -5,41 +5,72 @@ from .return_class import AbstractApiClass
 
 class ModelMonitor(AbstractApiClass):
     """
-        A model monitor
+    A model monitor
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            modelMonitorId (str): The unique identifier of the model monitor.
-            name (str): The user-friendly name for the model monitor.
-            createdAt (str): Date and time at which the model was created.
-            projectId (str): The project this model belongs to.
-            trainingFeatureGroupId (list[str]): Feature group IDs that this model monitor is monitoring.
-            predictionFeatureGroupId (list[str]): Feature group IDs that this model monitor is monitoring.
-            predictionFeatureGroupVersion (list[str]): Feature group versions that this model monitor is monitoring.
-            trainingFeatureGroupVersion (list[str]): Feature group versions that this model monitor is monitoring.
-            alertConfig (dict): Alerting configuration for this model monitor.
-            biasMetricId (str): The bias metric ID
-            metricConfigs (dict): Configurations for model monitor
-            featureGroupMonitorConfigs (dict): Configurations for feature group monitor
-            metricTypes (dict): List of metric types
-            modelId (str): Model ID that this model monitor is monitoring.
-            starred (bool): Whether this model monitor is starred.
-            batchPredictionId (str): The batch prediction ID this model monitor monitors
-            monitorType (str): The type of the monitor, one of MODEL_MONITOR, or FEATURE_GROUP_MONITOR
-            edaConfigs (dict): The configs for EDA
-            trainingForecastConfig (dict): The tarining config for forecast monitors
-            predictionForecastConfig (dict): The prediction config for forecast monitors
-            forecastFrequency (str): The frequency of the forecast
-            trainingFeatureGroupSampling (bool): Whether or not we sample from training feature group
-            predictionFeatureGroupSampling (bool): Whether or not we sample from prediction feature group
-            monitorDriftConfig (dict): The monitor drift config for the monitor
-            predictionDataUseMappings (dict): The data_use mapping of the prediction features
-            trainingDataUseMappings (dict): The data_use mapping of the training features
-            latestMonitorModelVersion (ModelMonitorVersion): The latest model monitor version.
-            refreshSchedules (RefreshSchedule): List of refresh schedules that indicate when the next model version will be trained.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        modelMonitorId (str): The unique identifier of the model monitor.
+        name (str): The user-friendly name for the model monitor.
+        createdAt (str): Date and time at which the model was created.
+        projectId (str): The project this model belongs to.
+        trainingFeatureGroupId (list[str]): Feature group IDs that this model monitor is monitoring.
+        predictionFeatureGroupId (list[str]): Feature group IDs that this model monitor is monitoring.
+        predictionFeatureGroupVersion (list[str]): Feature group versions that this model monitor is monitoring.
+        trainingFeatureGroupVersion (list[str]): Feature group versions that this model monitor is monitoring.
+        alertConfig (dict): Alerting configuration for this model monitor.
+        biasMetricId (str): The bias metric ID
+        metricConfigs (dict): Configurations for model monitor
+        featureGroupMonitorConfigs (dict): Configurations for feature group monitor
+        metricTypes (dict): List of metric types
+        modelId (str): Model ID that this model monitor is monitoring.
+        starred (bool): Whether this model monitor is starred.
+        batchPredictionId (str): The batch prediction ID this model monitor monitors
+        monitorType (str): The type of the monitor, one of MODEL_MONITOR, or FEATURE_GROUP_MONITOR
+        edaConfigs (dict): The configs for EDA
+        trainingForecastConfig (dict): The tarining config for forecast monitors
+        predictionForecastConfig (dict): The prediction config for forecast monitors
+        forecastFrequency (str): The frequency of the forecast
+        trainingFeatureGroupSampling (bool): Whether or not we sample from training feature group
+        predictionFeatureGroupSampling (bool): Whether or not we sample from prediction feature group
+        monitorDriftConfig (dict): The monitor drift config for the monitor
+        predictionDataUseMappings (dict): The data_use mapping of the prediction features
+        trainingDataUseMappings (dict): The data_use mapping of the training features
+        latestMonitorModelVersion (ModelMonitorVersion): The latest model monitor version.
+        refreshSchedules (RefreshSchedule): List of refresh schedules that indicate when the next model version will be trained.
     """
 
-    def __init__(self, client, modelMonitorId=None, name=None, createdAt=None, projectId=None, trainingFeatureGroupId=None, predictionFeatureGroupId=None, predictionFeatureGroupVersion=None, trainingFeatureGroupVersion=None, alertConfig=None, biasMetricId=None, metricConfigs=None, featureGroupMonitorConfigs=None, metricTypes=None, modelId=None, starred=None, batchPredictionId=None, monitorType=None, edaConfigs=None, trainingForecastConfig=None, predictionForecastConfig=None, forecastFrequency=None, trainingFeatureGroupSampling=None, predictionFeatureGroupSampling=None, monitorDriftConfig=None, predictionDataUseMappings=None, trainingDataUseMappings=None, refreshSchedules={}, latestMonitorModelVersion={}):
+    def __init__(
+        self,
+        client,
+        modelMonitorId=None,
+        name=None,
+        createdAt=None,
+        projectId=None,
+        trainingFeatureGroupId=None,
+        predictionFeatureGroupId=None,
+        predictionFeatureGroupVersion=None,
+        trainingFeatureGroupVersion=None,
+        alertConfig=None,
+        biasMetricId=None,
+        metricConfigs=None,
+        featureGroupMonitorConfigs=None,
+        metricTypes=None,
+        modelId=None,
+        starred=None,
+        batchPredictionId=None,
+        monitorType=None,
+        edaConfigs=None,
+        trainingForecastConfig=None,
+        predictionForecastConfig=None,
+        forecastFrequency=None,
+        trainingFeatureGroupSampling=None,
+        predictionFeatureGroupSampling=None,
+        monitorDriftConfig=None,
+        predictionDataUseMappings=None,
+        trainingDataUseMappings=None,
+        refreshSchedules={},
+        latestMonitorModelVersion={},
+    ):
         super().__init__(client, modelMonitorId)
         self.model_monitor_id = modelMonitorId
         self.name = name
@@ -67,18 +98,49 @@ class ModelMonitor(AbstractApiClass):
         self.monitor_drift_config = monitorDriftConfig
         self.prediction_data_use_mappings = predictionDataUseMappings
         self.training_data_use_mappings = trainingDataUseMappings
-        self.refresh_schedules = client._build_class(
-            RefreshSchedule, refreshSchedules)
-        self.latest_monitor_model_version = client._build_class(
-            ModelMonitorVersion, latestMonitorModelVersion)
+        self.refresh_schedules = client._build_class(RefreshSchedule, refreshSchedules)
+        self.latest_monitor_model_version = client._build_class(ModelMonitorVersion, latestMonitorModelVersion)
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'model_monitor_id': repr(self.model_monitor_id), f'name': repr(self.name), f'created_at': repr(self.created_at), f'project_id': repr(self.project_id), f'training_feature_group_id': repr(self.training_feature_group_id), f'prediction_feature_group_id': repr(self.prediction_feature_group_id), f'prediction_feature_group_version': repr(self.prediction_feature_group_version), f'training_feature_group_version': repr(self.training_feature_group_version), f'alert_config': repr(self.alert_config), f'bias_metric_id': repr(self.bias_metric_id), f'metric_configs': repr(self.metric_configs), f'feature_group_monitor_configs': repr(self.feature_group_monitor_configs), f'metric_types': repr(self.metric_types), f'model_id': repr(self.model_id), f'starred': repr(self.starred), f'batch_prediction_id': repr(
-            self.batch_prediction_id), f'monitor_type': repr(self.monitor_type), f'eda_configs': repr(self.eda_configs), f'training_forecast_config': repr(self.training_forecast_config), f'prediction_forecast_config': repr(self.prediction_forecast_config), f'forecast_frequency': repr(self.forecast_frequency), f'training_feature_group_sampling': repr(self.training_feature_group_sampling), f'prediction_feature_group_sampling': repr(self.prediction_feature_group_sampling), f'monitor_drift_config': repr(self.monitor_drift_config), f'prediction_data_use_mappings': repr(self.prediction_data_use_mappings), f'training_data_use_mappings': repr(self.training_data_use_mappings), f'refresh_schedules': repr(self.refresh_schedules), f'latest_monitor_model_version': repr(self.latest_monitor_model_version)}
+        repr_dict = {
+            f'model_monitor_id': repr(self.model_monitor_id),
+            f'name': repr(self.name),
+            f'created_at': repr(self.created_at),
+            f'project_id': repr(self.project_id),
+            f'training_feature_group_id': repr(self.training_feature_group_id),
+            f'prediction_feature_group_id': repr(self.prediction_feature_group_id),
+            f'prediction_feature_group_version': repr(self.prediction_feature_group_version),
+            f'training_feature_group_version': repr(self.training_feature_group_version),
+            f'alert_config': repr(self.alert_config),
+            f'bias_metric_id': repr(self.bias_metric_id),
+            f'metric_configs': repr(self.metric_configs),
+            f'feature_group_monitor_configs': repr(self.feature_group_monitor_configs),
+            f'metric_types': repr(self.metric_types),
+            f'model_id': repr(self.model_id),
+            f'starred': repr(self.starred),
+            f'batch_prediction_id': repr(self.batch_prediction_id),
+            f'monitor_type': repr(self.monitor_type),
+            f'eda_configs': repr(self.eda_configs),
+            f'training_forecast_config': repr(self.training_forecast_config),
+            f'prediction_forecast_config': repr(self.prediction_forecast_config),
+            f'forecast_frequency': repr(self.forecast_frequency),
+            f'training_feature_group_sampling': repr(self.training_feature_group_sampling),
+            f'prediction_feature_group_sampling': repr(self.prediction_feature_group_sampling),
+            f'monitor_drift_config': repr(self.monitor_drift_config),
+            f'prediction_data_use_mappings': repr(self.prediction_data_use_mappings),
+            f'training_data_use_mappings': repr(self.training_data_use_mappings),
+            f'refresh_schedules': repr(self.refresh_schedules),
+            f'latest_monitor_model_version': repr(self.latest_monitor_model_version),
+        }
         class_name = "ModelMonitor"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -88,8 +150,36 @@ class ModelMonitor(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'model_monitor_id': self.model_monitor_id, 'name': self.name, 'created_at': self.created_at, 'project_id': self.project_id, 'training_feature_group_id': self.training_feature_group_id, 'prediction_feature_group_id': self.prediction_feature_group_id, 'prediction_feature_group_version': self.prediction_feature_group_version, 'training_feature_group_version': self.training_feature_group_version, 'alert_config': self.alert_config, 'bias_metric_id': self.bias_metric_id, 'metric_configs': self.metric_configs, 'feature_group_monitor_configs': self.feature_group_monitor_configs, 'metric_types': self.metric_types, 'model_id': self.model_id, 'starred': self.starred, 'batch_prediction_id': self.batch_prediction_id,
-                'monitor_type': self.monitor_type, 'eda_configs': self.eda_configs, 'training_forecast_config': self.training_forecast_config, 'prediction_forecast_config': self.prediction_forecast_config, 'forecast_frequency': self.forecast_frequency, 'training_feature_group_sampling': self.training_feature_group_sampling, 'prediction_feature_group_sampling': self.prediction_feature_group_sampling, 'monitor_drift_config': self.monitor_drift_config, 'prediction_data_use_mappings': self.prediction_data_use_mappings, 'training_data_use_mappings': self.training_data_use_mappings, 'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules), 'latest_monitor_model_version': self._get_attribute_as_dict(self.latest_monitor_model_version)}
+        resp = {
+            'model_monitor_id': self.model_monitor_id,
+            'name': self.name,
+            'created_at': self.created_at,
+            'project_id': self.project_id,
+            'training_feature_group_id': self.training_feature_group_id,
+            'prediction_feature_group_id': self.prediction_feature_group_id,
+            'prediction_feature_group_version': self.prediction_feature_group_version,
+            'training_feature_group_version': self.training_feature_group_version,
+            'alert_config': self.alert_config,
+            'bias_metric_id': self.bias_metric_id,
+            'metric_configs': self.metric_configs,
+            'feature_group_monitor_configs': self.feature_group_monitor_configs,
+            'metric_types': self.metric_types,
+            'model_id': self.model_id,
+            'starred': self.starred,
+            'batch_prediction_id': self.batch_prediction_id,
+            'monitor_type': self.monitor_type,
+            'eda_configs': self.eda_configs,
+            'training_forecast_config': self.training_forecast_config,
+            'prediction_forecast_config': self.prediction_forecast_config,
+            'forecast_frequency': self.forecast_frequency,
+            'training_feature_group_sampling': self.training_feature_group_sampling,
+            'prediction_feature_group_sampling': self.prediction_feature_group_sampling,
+            'monitor_drift_config': self.monitor_drift_config,
+            'prediction_data_use_mappings': self.prediction_data_use_mappings,
+            'training_data_use_mappings': self.training_data_use_mappings,
+            'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules),
+            'latest_monitor_model_version': self._get_attribute_as_dict(self.latest_monitor_model_version),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def rerun(self):

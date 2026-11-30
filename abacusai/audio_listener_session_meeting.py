@@ -4,12 +4,12 @@ from .return_class import AbstractApiClass
 
 class AudioListenerSessionMeeting(AbstractApiClass):
     """
-        The calendar event a Listener session is attached to, and the brief of its previous meeting.
+    The calendar event a Listener session is attached to, and the brief of its previous meeting.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            meeting (dict): The event as the session keeps it (event_ref, provider, title, start_ms, end_ms, recurring); null when detached.
-            brief (AudioListenerMeetingBrief): The previous session of the same meeting and what it left open.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        meeting (dict): The event as the session keeps it (event_ref, provider, title, start_ms, end_ms, recurring); null when detached.
+        brief (AudioListenerMeetingBrief): The previous session of the same meeting and what it left open.
     """
 
     def __init__(self, client, meeting=None, brief={}):
@@ -19,11 +19,15 @@ class AudioListenerSessionMeeting(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'meeting': repr(
-            self.meeting), f'brief': repr(self.brief)}
+        repr_dict = {f'meeting': repr(self.meeting), f'brief': repr(self.brief)}
         class_name = "AudioListenerSessionMeeting"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -33,6 +37,5 @@ class AudioListenerSessionMeeting(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'meeting': self.meeting,
-                'brief': self._get_attribute_as_dict(self.brief)}
+        resp = {'meeting': self.meeting, 'brief': self._get_attribute_as_dict(self.brief)}
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

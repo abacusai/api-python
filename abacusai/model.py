@@ -12,45 +12,80 @@ from .return_class import AbstractApiClass
 
 class Model(AbstractApiClass):
     """
-        A model
+    A model
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            name (str): The user-friendly name for the model.
-            modelId (str): The unique identifier of the model.
-            modelConfigType (str): Name of the TrainingConfig class of the model_config.
-            modelPredictionConfig (dict): The prediction config options for the model.
-            createdAt (str): Date and time at which the model was created.
-            projectId (str): The project this model belongs to.
-            trainFunctionName (str): Name of the function found in the source code that will be executed to train the model. It is not executed when this function is run.
-            predictFunctionName (str): Name of the function found in the source code that will be executed run predictions through model. It is not executed when this function is run.
-            predictManyFunctionName (str): Name of the function found in the source code that will be executed to run batch predictions trhough the model.
-            initializeFunctionName (str): Name of the function found in the source code to initialize the trained model before using it to make predictions using the model
-            trainingInputTables (list): List of feature groups that are supplied to the train function as parameters. Each of the parameters are materialized Dataframes (same type as the functions return value).
-            sourceCode (str): Python code used to make the model.
-            cpuSize (str): Cpu size specified for the python model training.
-            memory (int): Memory in GB specified for the python model training.
-            trainingFeatureGroupIds (list of unique string identifiers): The unique identifiers of the feature groups used as the inputs to train this model on.
-            algorithmModelConfigs (list[dict]): List of algorithm specific training configs.
-            trainingVectorStoreVersions (list): The vector store version IDs used as inputs during training to create this ModelVersion.
-            documentRetrievers (list): List of document retrievers use to create this model.
-            documentRetrieverIds (list): List of document retriever IDs used to create this model.
-            isPythonModel (bool): If this model is handled as python model
-            defaultAlgorithm (str): If set, this algorithm will always be used when deploying the model regardless of the model metrics
-            customAlgorithmConfigs (dict): User-defined configs for each of the user-defined custom algorithm
-            restrictedAlgorithms (dict): User-selected algorithms to train.
-            useGpu (bool): If this model uses gpu.
-            notebookId (str): The notebook associated with this model.
-            trainingRequired (bool): If training is required to keep the model up-to-date.
-            latestModelVersion (ModelVersion): The latest model version.
-            refreshSchedules (RefreshSchedule): List of refresh schedules that indicate when the next model version will be trained
-            codeSource (CodeSource): If a python model, information on the source code
-            databaseConnector (DatabaseConnector): Database connector used by the model.
-            dataLlmFeatureGroups (FeatureGroup): List of feature groups used by the model for queries
-            modelConfig (TrainingConfig): The training config options used to train this model.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        name (str): The user-friendly name for the model.
+        modelId (str): The unique identifier of the model.
+        modelConfigType (str): Name of the TrainingConfig class of the model_config.
+        modelPredictionConfig (dict): The prediction config options for the model.
+        createdAt (str): Date and time at which the model was created.
+        projectId (str): The project this model belongs to.
+        trainFunctionName (str): Name of the function found in the source code that will be executed to train the model. It is not executed when this function is run.
+        predictFunctionName (str): Name of the function found in the source code that will be executed run predictions through model. It is not executed when this function is run.
+        predictManyFunctionName (str): Name of the function found in the source code that will be executed to run batch predictions trhough the model.
+        initializeFunctionName (str): Name of the function found in the source code to initialize the trained model before using it to make predictions using the model
+        trainingInputTables (list): List of feature groups that are supplied to the train function as parameters. Each of the parameters are materialized Dataframes (same type as the functions return value).
+        sourceCode (str): Python code used to make the model.
+        cpuSize (str): Cpu size specified for the python model training.
+        memory (int): Memory in GB specified for the python model training.
+        trainingFeatureGroupIds (list of unique string identifiers): The unique identifiers of the feature groups used as the inputs to train this model on.
+        algorithmModelConfigs (list[dict]): List of algorithm specific training configs.
+        trainingVectorStoreVersions (list): The vector store version IDs used as inputs during training to create this ModelVersion.
+        documentRetrievers (list): List of document retrievers use to create this model.
+        documentRetrieverIds (list): List of document retriever IDs used to create this model.
+        isPythonModel (bool): If this model is handled as python model
+        defaultAlgorithm (str): If set, this algorithm will always be used when deploying the model regardless of the model metrics
+        customAlgorithmConfigs (dict): User-defined configs for each of the user-defined custom algorithm
+        restrictedAlgorithms (dict): User-selected algorithms to train.
+        useGpu (bool): If this model uses gpu.
+        notebookId (str): The notebook associated with this model.
+        trainingRequired (bool): If training is required to keep the model up-to-date.
+        latestModelVersion (ModelVersion): The latest model version.
+        refreshSchedules (RefreshSchedule): List of refresh schedules that indicate when the next model version will be trained
+        codeSource (CodeSource): If a python model, information on the source code
+        databaseConnector (DatabaseConnector): Database connector used by the model.
+        dataLlmFeatureGroups (FeatureGroup): List of feature groups used by the model for queries
+        modelConfig (TrainingConfig): The training config options used to train this model.
     """
 
-    def __init__(self, client, name=None, modelId=None, modelConfigType=None, modelPredictionConfig=None, createdAt=None, projectId=None, trainFunctionName=None, predictFunctionName=None, predictManyFunctionName=None, initializeFunctionName=None, trainingInputTables=None, sourceCode=None, cpuSize=None, memory=None, trainingFeatureGroupIds=None, algorithmModelConfigs=None, trainingVectorStoreVersions=None, documentRetrievers=None, documentRetrieverIds=None, isPythonModel=None, defaultAlgorithm=None, customAlgorithmConfigs=None, restrictedAlgorithms=None, useGpu=None, notebookId=None, trainingRequired=None, refreshSchedules={}, codeSource={}, databaseConnector={}, dataLlmFeatureGroups={}, latestModelVersion={}, modelConfig={}):
+    def __init__(
+        self,
+        client,
+        name=None,
+        modelId=None,
+        modelConfigType=None,
+        modelPredictionConfig=None,
+        createdAt=None,
+        projectId=None,
+        trainFunctionName=None,
+        predictFunctionName=None,
+        predictManyFunctionName=None,
+        initializeFunctionName=None,
+        trainingInputTables=None,
+        sourceCode=None,
+        cpuSize=None,
+        memory=None,
+        trainingFeatureGroupIds=None,
+        algorithmModelConfigs=None,
+        trainingVectorStoreVersions=None,
+        documentRetrievers=None,
+        documentRetrieverIds=None,
+        isPythonModel=None,
+        defaultAlgorithm=None,
+        customAlgorithmConfigs=None,
+        restrictedAlgorithms=None,
+        useGpu=None,
+        notebookId=None,
+        trainingRequired=None,
+        refreshSchedules={},
+        codeSource={},
+        databaseConnector={},
+        dataLlmFeatureGroups={},
+        latestModelVersion={},
+        modelConfig={},
+    ):
         super().__init__(client, modelId)
         self.name = name
         self.model_id = modelId
@@ -78,25 +113,59 @@ class Model(AbstractApiClass):
         self.use_gpu = useGpu
         self.notebook_id = notebookId
         self.training_required = trainingRequired
-        self.refresh_schedules = client._build_class(
-            RefreshSchedule, refreshSchedules)
+        self.refresh_schedules = client._build_class(RefreshSchedule, refreshSchedules)
         self.code_source = client._build_class(CodeSource, codeSource)
-        self.database_connector = client._build_class(
-            DatabaseConnector, databaseConnector)
-        self.data_llm_feature_groups = client._build_class(
-            FeatureGroup, dataLlmFeatureGroups)
-        self.latest_model_version = client._build_class(
-            ModelVersion, latestModelVersion)
-        self.model_config = client._build_class(getattr(
-            api_class, modelConfigType, TrainingConfig) if modelConfigType else TrainingConfig, modelConfig)
+        self.database_connector = client._build_class(DatabaseConnector, databaseConnector)
+        self.data_llm_feature_groups = client._build_class(FeatureGroup, dataLlmFeatureGroups)
+        self.latest_model_version = client._build_class(ModelVersion, latestModelVersion)
+        self.model_config = client._build_class(
+            getattr(api_class, modelConfigType, TrainingConfig) if modelConfigType else TrainingConfig, modelConfig
+        )
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'name': repr(self.name), f'model_id': repr(self.model_id), f'model_config_type': repr(self.model_config_type), f'model_prediction_config': repr(self.model_prediction_config), f'created_at': repr(self.created_at), f'project_id': repr(self.project_id), f'train_function_name': repr(self.train_function_name), f'predict_function_name': repr(self.predict_function_name), f'predict_many_function_name': repr(self.predict_many_function_name), f'initialize_function_name': repr(self.initialize_function_name), f'training_input_tables': repr(self.training_input_tables), f'source_code': repr(self.source_code), f'cpu_size': repr(self.cpu_size), f'memory': repr(self.memory), f'training_feature_group_ids': repr(self.training_feature_group_ids), f'algorithm_model_configs': repr(self.algorithm_model_configs), f'training_vector_store_versions': repr(
-            self.training_vector_store_versions), f'document_retrievers': repr(self.document_retrievers), f'document_retriever_ids': repr(self.document_retriever_ids), f'is_python_model': repr(self.is_python_model), f'default_algorithm': repr(self.default_algorithm), f'custom_algorithm_configs': repr(self.custom_algorithm_configs), f'restricted_algorithms': repr(self.restricted_algorithms), f'use_gpu': repr(self.use_gpu), f'notebook_id': repr(self.notebook_id), f'training_required': repr(self.training_required), f'refresh_schedules': repr(self.refresh_schedules), f'code_source': repr(self.code_source), f'database_connector': repr(self.database_connector), f'data_llm_feature_groups': repr(self.data_llm_feature_groups), f'latest_model_version': repr(self.latest_model_version), f'model_config': repr(self.model_config)}
+        repr_dict = {
+            f'name': repr(self.name),
+            f'model_id': repr(self.model_id),
+            f'model_config_type': repr(self.model_config_type),
+            f'model_prediction_config': repr(self.model_prediction_config),
+            f'created_at': repr(self.created_at),
+            f'project_id': repr(self.project_id),
+            f'train_function_name': repr(self.train_function_name),
+            f'predict_function_name': repr(self.predict_function_name),
+            f'predict_many_function_name': repr(self.predict_many_function_name),
+            f'initialize_function_name': repr(self.initialize_function_name),
+            f'training_input_tables': repr(self.training_input_tables),
+            f'source_code': repr(self.source_code),
+            f'cpu_size': repr(self.cpu_size),
+            f'memory': repr(self.memory),
+            f'training_feature_group_ids': repr(self.training_feature_group_ids),
+            f'algorithm_model_configs': repr(self.algorithm_model_configs),
+            f'training_vector_store_versions': repr(self.training_vector_store_versions),
+            f'document_retrievers': repr(self.document_retrievers),
+            f'document_retriever_ids': repr(self.document_retriever_ids),
+            f'is_python_model': repr(self.is_python_model),
+            f'default_algorithm': repr(self.default_algorithm),
+            f'custom_algorithm_configs': repr(self.custom_algorithm_configs),
+            f'restricted_algorithms': repr(self.restricted_algorithms),
+            f'use_gpu': repr(self.use_gpu),
+            f'notebook_id': repr(self.notebook_id),
+            f'training_required': repr(self.training_required),
+            f'refresh_schedules': repr(self.refresh_schedules),
+            f'code_source': repr(self.code_source),
+            f'database_connector': repr(self.database_connector),
+            f'data_llm_feature_groups': repr(self.data_llm_feature_groups),
+            f'latest_model_version': repr(self.latest_model_version),
+            f'model_config': repr(self.model_config),
+        }
         class_name = "Model"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -106,8 +175,40 @@ class Model(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'name': self.name, 'model_id': self.model_id, 'model_config_type': self.model_config_type, 'model_prediction_config': self.model_prediction_config, 'created_at': self.created_at, 'project_id': self.project_id, 'train_function_name': self.train_function_name, 'predict_function_name': self.predict_function_name, 'predict_many_function_name': self.predict_many_function_name, 'initialize_function_name': self.initialize_function_name, 'training_input_tables': self.training_input_tables, 'source_code': self.source_code, 'cpu_size': self.cpu_size, 'memory': self.memory, 'training_feature_group_ids': self.training_feature_group_ids, 'algorithm_model_configs': self.algorithm_model_configs, 'training_vector_store_versions': self.training_vector_store_versions, 'document_retrievers': self.document_retrievers,
-                'document_retriever_ids': self.document_retriever_ids, 'is_python_model': self.is_python_model, 'default_algorithm': self.default_algorithm, 'custom_algorithm_configs': self.custom_algorithm_configs, 'restricted_algorithms': self.restricted_algorithms, 'use_gpu': self.use_gpu, 'notebook_id': self.notebook_id, 'training_required': self.training_required, 'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules), 'code_source': self._get_attribute_as_dict(self.code_source), 'database_connector': self._get_attribute_as_dict(self.database_connector), 'data_llm_feature_groups': self._get_attribute_as_dict(self.data_llm_feature_groups), 'latest_model_version': self._get_attribute_as_dict(self.latest_model_version), 'model_config': self._get_attribute_as_dict(self.model_config)}
+        resp = {
+            'name': self.name,
+            'model_id': self.model_id,
+            'model_config_type': self.model_config_type,
+            'model_prediction_config': self.model_prediction_config,
+            'created_at': self.created_at,
+            'project_id': self.project_id,
+            'train_function_name': self.train_function_name,
+            'predict_function_name': self.predict_function_name,
+            'predict_many_function_name': self.predict_many_function_name,
+            'initialize_function_name': self.initialize_function_name,
+            'training_input_tables': self.training_input_tables,
+            'source_code': self.source_code,
+            'cpu_size': self.cpu_size,
+            'memory': self.memory,
+            'training_feature_group_ids': self.training_feature_group_ids,
+            'algorithm_model_configs': self.algorithm_model_configs,
+            'training_vector_store_versions': self.training_vector_store_versions,
+            'document_retrievers': self.document_retrievers,
+            'document_retriever_ids': self.document_retriever_ids,
+            'is_python_model': self.is_python_model,
+            'default_algorithm': self.default_algorithm,
+            'custom_algorithm_configs': self.custom_algorithm_configs,
+            'restricted_algorithms': self.restricted_algorithms,
+            'use_gpu': self.use_gpu,
+            'notebook_id': self.notebook_id,
+            'training_required': self.training_required,
+            'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules),
+            'code_source': self._get_attribute_as_dict(self.code_source),
+            'database_connector': self._get_attribute_as_dict(self.database_connector),
+            'data_llm_feature_groups': self._get_attribute_as_dict(self.data_llm_feature_groups),
+            'latest_model_version': self._get_attribute_as_dict(self.latest_model_version),
+            'model_config': self._get_attribute_as_dict(self.model_config),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def describe_train_test_data_split_feature_group(self):
@@ -153,7 +254,21 @@ class Model(AbstractApiClass):
         """
         return self.client.rename_model(self.model_id, name)
 
-    def update_python(self, function_source_code: str = None, train_function_name: str = None, predict_function_name: str = None, predict_many_function_name: str = None, initialize_function_name: str = None, training_input_tables: list = None, cpu_size: str = None, memory: int = None, package_requirements: list = None, use_gpu: bool = None, is_thread_safe: bool = None, training_config: Union[dict, TrainingConfig] = None):
+    def update_python(
+        self,
+        function_source_code: str = None,
+        train_function_name: str = None,
+        predict_function_name: str = None,
+        predict_many_function_name: str = None,
+        initialize_function_name: str = None,
+        training_input_tables: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        package_requirements: list = None,
+        use_gpu: bool = None,
+        is_thread_safe: bool = None,
+        training_config: Union[dict, TrainingConfig] = None,
+    ):
         """
         Updates an existing Python Model using user-provided Python code. If a list of input feature groups is supplied, they will be provided as arguments to the `train` and `predict` functions with the materialized feature groups for those input feature groups.
 
@@ -177,7 +292,21 @@ class Model(AbstractApiClass):
         Returns:
             Model: The updated model.
         """
-        return self.client.update_python_model(self.model_id, function_source_code, train_function_name, predict_function_name, predict_many_function_name, initialize_function_name, training_input_tables, cpu_size, memory, package_requirements, use_gpu, is_thread_safe, training_config)
+        return self.client.update_python_model(
+            self.model_id,
+            function_source_code,
+            train_function_name,
+            predict_function_name,
+            predict_many_function_name,
+            initialize_function_name,
+            training_input_tables,
+            cpu_size,
+            memory,
+            package_requirements,
+            use_gpu,
+            is_thread_safe,
+            training_config,
+        )
 
     def set_training_config(self, training_config: Union[dict, TrainingConfig], feature_group_ids: List = None):
         """
@@ -234,7 +363,18 @@ class Model(AbstractApiClass):
         """
         return self.client.list_model_versions(self.model_id, limit, start_after_version)
 
-    def retrain(self, deployment_ids: List = None, feature_group_ids: List = None, custom_algorithms: list = None, builtin_algorithms: list = None, custom_algorithm_configs: dict = None, cpu_size: str = None, memory: int = None, training_config: Union[dict, TrainingConfig] = None, algorithm_training_configs: list = None):
+    def retrain(
+        self,
+        deployment_ids: List = None,
+        feature_group_ids: List = None,
+        custom_algorithms: list = None,
+        builtin_algorithms: list = None,
+        custom_algorithm_configs: dict = None,
+        cpu_size: str = None,
+        memory: int = None,
+        training_config: Union[dict, TrainingConfig] = None,
+        algorithm_training_configs: list = None,
+    ):
         """
         Retrains the specified model, with an option to choose the deployments to which the retraining will be deployed.
 
@@ -252,7 +392,18 @@ class Model(AbstractApiClass):
         Returns:
             Model: The model that is being retrained.
         """
-        return self.client.retrain_model(self.model_id, deployment_ids, feature_group_ids, custom_algorithms, builtin_algorithms, custom_algorithm_configs, cpu_size, memory, training_config, algorithm_training_configs)
+        return self.client.retrain_model(
+            self.model_id,
+            deployment_ids,
+            feature_group_ids,
+            custom_algorithms,
+            builtin_algorithms,
+            custom_algorithm_configs,
+            cpu_size,
+            memory,
+            training_config,
+            algorithm_training_configs,
+        )
 
     def delete(self):
         """
@@ -298,7 +449,25 @@ class Model(AbstractApiClass):
         """
         return self.client.get_model_training_types_for_deployment(self.model_id, model_version, algorithm)
 
-    def update_agent(self, function_source_code: str = None, agent_function_name: str = None, memory: int = None, package_requirements: list = None, description: str = None, enable_binary_input: bool = None, agent_input_schema: dict = None, agent_output_schema: dict = None, workflow_graph: Union[dict, WorkflowGraph] = None, agent_interface: Union[dict, AgentInterface] = None, included_modules: List = None, org_level_connectors: List = None, user_level_connectors: Dict = None, initialize_function_name: str = None, initialize_function_code: str = None, autonomous_trigger_type: Union[dict, AutonomousTriggerType] = None):
+    def update_agent(
+        self,
+        function_source_code: str = None,
+        agent_function_name: str = None,
+        memory: int = None,
+        package_requirements: list = None,
+        description: str = None,
+        enable_binary_input: bool = None,
+        agent_input_schema: dict = None,
+        agent_output_schema: dict = None,
+        workflow_graph: Union[dict, WorkflowGraph] = None,
+        agent_interface: Union[dict, AgentInterface] = None,
+        included_modules: List = None,
+        org_level_connectors: List = None,
+        user_level_connectors: Dict = None,
+        initialize_function_name: str = None,
+        initialize_function_code: str = None,
+        autonomous_trigger_type: Union[dict, AutonomousTriggerType] = None,
+    ):
         """
         Updates an existing AI Agent. A new version of the agent will be created and published.
 
@@ -318,7 +487,25 @@ class Model(AbstractApiClass):
         Returns:
             Agent: The updated agent.
         """
-        return self.client.update_agent(self.model_id, function_source_code, agent_function_name, memory, package_requirements, description, enable_binary_input, agent_input_schema, agent_output_schema, workflow_graph, agent_interface, included_modules, org_level_connectors, user_level_connectors, initialize_function_name, initialize_function_code, autonomous_trigger_type)
+        return self.client.update_agent(
+            self.model_id,
+            function_source_code,
+            agent_function_name,
+            memory,
+            package_requirements,
+            description,
+            enable_binary_input,
+            agent_input_schema,
+            agent_output_schema,
+            workflow_graph,
+            agent_interface,
+            included_modules,
+            org_level_connectors,
+            user_level_connectors,
+            initialize_function_name,
+            initialize_function_code,
+            autonomous_trigger_type,
+        )
 
     def wait_for_training(self, timeout=None):
         """
@@ -330,9 +517,9 @@ class Model(AbstractApiClass):
         latest_model_version = self.describe().latest_model_version
         if not latest_model_version:
             from .client import ApiException
+
             raise ApiException(409, 'This model does not have any versions')
-        self.latest_model_version = latest_model_version.wait_for_training(
-            timeout=timeout)
+        self.latest_model_version = latest_model_version.wait_for_training(timeout=timeout)
         return self
 
     def wait_for_evaluation(self, timeout=None):
@@ -363,9 +550,9 @@ class Model(AbstractApiClass):
         latest_model_version = self.describe().latest_model_version
         if not latest_model_version:
             from .client import ApiException
+
             raise ApiException(409, 'This model does not have any versions')
-        self.latest_model_version = latest_model_version.wait_for_full_automl(
-            timeout=timeout)
+        self.latest_model_version = latest_model_version.wait_for_full_automl(timeout=timeout)
         return self
 
     def get_status(self, get_automl_status: bool = False):
@@ -376,7 +563,9 @@ class Model(AbstractApiClass):
             str: A string describing the status of a model training (pending, complete, etc.).
         """
         if get_automl_status:
-            return self.client._call_api('describeModel', 'GET', query_params={'modelId': self.model_id, 'waitForFullAutoml': True}, parse_type=Model).latest_model_version.status
+            return self.client._call_api(
+                'describeModel', 'GET', query_params={'modelId': self.model_id, 'waitForFullAutoml': True}, parse_type=Model
+            ).latest_model_version.status
         return self.describe().latest_model_version.status
 
     def create_refresh_policy(self, cron: str):

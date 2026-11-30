@@ -3,24 +3,38 @@ from .return_class import AbstractApiClass
 
 class HoldoutAnalysisVersion(AbstractApiClass):
     """
-        A holdout analysis version object.
+    A holdout analysis version object.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            holdoutAnalysisVersion (str): The unique identifier of the holdout analysis version.
-            holdoutAnalysisId (str): The unique identifier of the holdout analysis.
-            createdAt (str): The timestamp at which the holdout analysis version was created.
-            status (str): The status of the holdout analysis version.
-            error (str): The error message if the status is FAILED.
-            modelId (str): The model id associated with the holdout analysis.
-            modelVersion (str): The model version associated with the holdout analysis.
-            algorithm (str): The algorithm used to train the model.
-            algoName (str): The name of the algorithm used to train the model.
-            metrics (dict): The metrics of the holdout analysis version.
-            metricInfos (dict): The metric infos of the holdout analysis version.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        holdoutAnalysisVersion (str): The unique identifier of the holdout analysis version.
+        holdoutAnalysisId (str): The unique identifier of the holdout analysis.
+        createdAt (str): The timestamp at which the holdout analysis version was created.
+        status (str): The status of the holdout analysis version.
+        error (str): The error message if the status is FAILED.
+        modelId (str): The model id associated with the holdout analysis.
+        modelVersion (str): The model version associated with the holdout analysis.
+        algorithm (str): The algorithm used to train the model.
+        algoName (str): The name of the algorithm used to train the model.
+        metrics (dict): The metrics of the holdout analysis version.
+        metricInfos (dict): The metric infos of the holdout analysis version.
     """
 
-    def __init__(self, client, holdoutAnalysisVersion=None, holdoutAnalysisId=None, createdAt=None, status=None, error=None, modelId=None, modelVersion=None, algorithm=None, algoName=None, metrics=None, metricInfos=None):
+    def __init__(
+        self,
+        client,
+        holdoutAnalysisVersion=None,
+        holdoutAnalysisId=None,
+        createdAt=None,
+        status=None,
+        error=None,
+        modelId=None,
+        modelVersion=None,
+        algorithm=None,
+        algoName=None,
+        metrics=None,
+        metricInfos=None,
+    ):
         super().__init__(client, holdoutAnalysisVersion)
         self.holdout_analysis_version = holdoutAnalysisVersion
         self.holdout_analysis_id = holdoutAnalysisId
@@ -36,11 +50,27 @@ class HoldoutAnalysisVersion(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'holdout_analysis_version': repr(self.holdout_analysis_version), f'holdout_analysis_id': repr(self.holdout_analysis_id), f'created_at': repr(self.created_at), f'status': repr(self.status), f'error': repr(
-            self.error), f'model_id': repr(self.model_id), f'model_version': repr(self.model_version), f'algorithm': repr(self.algorithm), f'algo_name': repr(self.algo_name), f'metrics': repr(self.metrics), f'metric_infos': repr(self.metric_infos)}
+        repr_dict = {
+            f'holdout_analysis_version': repr(self.holdout_analysis_version),
+            f'holdout_analysis_id': repr(self.holdout_analysis_id),
+            f'created_at': repr(self.created_at),
+            f'status': repr(self.status),
+            f'error': repr(self.error),
+            f'model_id': repr(self.model_id),
+            f'model_version': repr(self.model_version),
+            f'algorithm': repr(self.algorithm),
+            f'algo_name': repr(self.algo_name),
+            f'metrics': repr(self.metrics),
+            f'metric_infos': repr(self.metric_infos),
+        }
         class_name = "HoldoutAnalysisVersion"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -50,8 +80,19 @@ class HoldoutAnalysisVersion(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'holdout_analysis_version': self.holdout_analysis_version, 'holdout_analysis_id': self.holdout_analysis_id, 'created_at': self.created_at, 'status': self.status, 'error': self.error,
-                'model_id': self.model_id, 'model_version': self.model_version, 'algorithm': self.algorithm, 'algo_name': self.algo_name, 'metrics': self.metrics, 'metric_infos': self.metric_infos}
+        resp = {
+            'holdout_analysis_version': self.holdout_analysis_version,
+            'holdout_analysis_id': self.holdout_analysis_id,
+            'created_at': self.created_at,
+            'status': self.status,
+            'error': self.error,
+            'model_id': self.model_id,
+            'model_version': self.model_version,
+            'algorithm': self.algorithm,
+            'algo_name': self.algo_name,
+            'metrics': self.metrics,
+            'metric_infos': self.metric_infos,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def refresh(self):

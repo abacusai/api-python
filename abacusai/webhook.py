@@ -3,19 +3,28 @@ from .return_class import AbstractApiClass
 
 class Webhook(AbstractApiClass):
     """
-        A Abacus.AI Webhook attached to an endpoint and event trigger for a given object.
+    A Abacus.AI Webhook attached to an endpoint and event trigger for a given object.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            webhookId (str): Unique identifier for this webhook.
-            deploymentId (str): Identifier for the deployment this webhook is attached to.
-            endpoint (str): The URI this webhook will send HTTP POST requests to.
-            webhookEventType (str): The event that triggers the webhook action.
-            payloadTemplate (str): Template for JSON Dictionary to be sent as the body of the POST request.
-            createdAt (str): The date and time this webhook was created.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        webhookId (str): Unique identifier for this webhook.
+        deploymentId (str): Identifier for the deployment this webhook is attached to.
+        endpoint (str): The URI this webhook will send HTTP POST requests to.
+        webhookEventType (str): The event that triggers the webhook action.
+        payloadTemplate (str): Template for JSON Dictionary to be sent as the body of the POST request.
+        createdAt (str): The date and time this webhook was created.
     """
 
-    def __init__(self, client, webhookId=None, deploymentId=None, endpoint=None, webhookEventType=None, payloadTemplate=None, createdAt=None):
+    def __init__(
+        self,
+        client,
+        webhookId=None,
+        deploymentId=None,
+        endpoint=None,
+        webhookEventType=None,
+        payloadTemplate=None,
+        createdAt=None,
+    ):
         super().__init__(client, webhookId)
         self.webhook_id = webhookId
         self.deployment_id = deploymentId
@@ -26,11 +35,22 @@ class Webhook(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'webhook_id': repr(self.webhook_id), f'deployment_id': repr(self.deployment_id), f'endpoint': repr(self.endpoint), f'webhook_event_type': repr(
-            self.webhook_event_type), f'payload_template': repr(self.payload_template), f'created_at': repr(self.created_at)}
+        repr_dict = {
+            f'webhook_id': repr(self.webhook_id),
+            f'deployment_id': repr(self.deployment_id),
+            f'endpoint': repr(self.endpoint),
+            f'webhook_event_type': repr(self.webhook_event_type),
+            f'payload_template': repr(self.payload_template),
+            f'created_at': repr(self.created_at),
+        }
         class_name = "Webhook"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -40,8 +60,14 @@ class Webhook(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'webhook_id': self.webhook_id, 'deployment_id': self.deployment_id, 'endpoint': self.endpoint,
-                'webhook_event_type': self.webhook_event_type, 'payload_template': self.payload_template, 'created_at': self.created_at}
+        resp = {
+            'webhook_id': self.webhook_id,
+            'deployment_id': self.deployment_id,
+            'endpoint': self.endpoint,
+            'webhook_event_type': self.webhook_event_type,
+            'payload_template': self.payload_template,
+            'created_at': self.created_at,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def refresh(self):

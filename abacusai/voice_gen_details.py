@@ -3,12 +3,12 @@ from .return_class import AbstractApiClass
 
 class VoiceGenDetails(AbstractApiClass):
     """
-        Voice generation details
+    Voice generation details
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            model (str): The model used for voice generation.
-            voice (dict): The voice details.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        model (str): The model used for voice generation.
+        voice (dict): The voice details.
     """
 
     def __init__(self, client, model=None, voice=None):
@@ -20,8 +20,13 @@ class VoiceGenDetails(AbstractApiClass):
     def __repr__(self):
         repr_dict = {f'model': repr(self.model), f'voice': repr(self.voice)}
         class_name = "VoiceGenDetails"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):

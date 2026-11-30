@@ -7,21 +7,32 @@ from .return_class import AbstractApiClass
 
 class DocumentRetriever(AbstractApiClass):
     """
-        A vector store that stores embeddings for a list of document trunks.
+    A vector store that stores embeddings for a list of document trunks.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            name (str): The name of the document retriever.
-            documentRetrieverId (str): The unique identifier of the vector store.
-            createdAt (str): When the vector store was created.
-            featureGroupId (str): The feature group id associated with the document retriever.
-            featureGroupName (str): The feature group name associated with the document retriever.
-            indexingRequired (bool): Whether the document retriever is required to be indexed due to changes in underlying data.
-            latestDocumentRetrieverVersion (DocumentRetrieverVersion): The latest version of vector store.
-            documentRetrieverConfig (VectorStoreConfig): The config for vector store creation.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        name (str): The name of the document retriever.
+        documentRetrieverId (str): The unique identifier of the vector store.
+        createdAt (str): When the vector store was created.
+        featureGroupId (str): The feature group id associated with the document retriever.
+        featureGroupName (str): The feature group name associated with the document retriever.
+        indexingRequired (bool): Whether the document retriever is required to be indexed due to changes in underlying data.
+        latestDocumentRetrieverVersion (DocumentRetrieverVersion): The latest version of vector store.
+        documentRetrieverConfig (VectorStoreConfig): The config for vector store creation.
     """
 
-    def __init__(self, client, name=None, documentRetrieverId=None, createdAt=None, featureGroupId=None, featureGroupName=None, indexingRequired=None, latestDocumentRetrieverVersion={}, documentRetrieverConfig={}):
+    def __init__(
+        self,
+        client,
+        name=None,
+        documentRetrieverId=None,
+        createdAt=None,
+        featureGroupId=None,
+        featureGroupName=None,
+        indexingRequired=None,
+        latestDocumentRetrieverVersion={},
+        documentRetrieverConfig={},
+    ):
         super().__init__(client, documentRetrieverId)
         self.name = name
         self.document_retriever_id = documentRetrieverId
@@ -30,17 +41,30 @@ class DocumentRetriever(AbstractApiClass):
         self.feature_group_name = featureGroupName
         self.indexing_required = indexingRequired
         self.latest_document_retriever_version = client._build_class(
-            DocumentRetrieverVersion, latestDocumentRetrieverVersion)
-        self.document_retriever_config = client._build_class(
-            VectorStoreConfig, documentRetrieverConfig)
+            DocumentRetrieverVersion, latestDocumentRetrieverVersion
+        )
+        self.document_retriever_config = client._build_class(VectorStoreConfig, documentRetrieverConfig)
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'name': repr(self.name), f'document_retriever_id': repr(self.document_retriever_id), f'created_at': repr(self.created_at), f'feature_group_id': repr(self.feature_group_id), f'feature_group_name': repr(
-            self.feature_group_name), f'indexing_required': repr(self.indexing_required), f'latest_document_retriever_version': repr(self.latest_document_retriever_version), f'document_retriever_config': repr(self.document_retriever_config)}
+        repr_dict = {
+            f'name': repr(self.name),
+            f'document_retriever_id': repr(self.document_retriever_id),
+            f'created_at': repr(self.created_at),
+            f'feature_group_id': repr(self.feature_group_id),
+            f'feature_group_name': repr(self.feature_group_name),
+            f'indexing_required': repr(self.indexing_required),
+            f'latest_document_retriever_version': repr(self.latest_document_retriever_version),
+            f'document_retriever_config': repr(self.document_retriever_config),
+        }
         class_name = "DocumentRetriever"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -50,8 +74,16 @@ class DocumentRetriever(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'name': self.name, 'document_retriever_id': self.document_retriever_id, 'created_at': self.created_at, 'feature_group_id': self.feature_group_id, 'feature_group_name': self.feature_group_name, 'indexing_required':
-                self.indexing_required, 'latest_document_retriever_version': self._get_attribute_as_dict(self.latest_document_retriever_version), 'document_retriever_config': self._get_attribute_as_dict(self.document_retriever_config)}
+        resp = {
+            'name': self.name,
+            'document_retriever_id': self.document_retriever_id,
+            'created_at': self.created_at,
+            'feature_group_id': self.feature_group_id,
+            'feature_group_name': self.feature_group_name,
+            'indexing_required': self.indexing_required,
+            'latest_document_retriever_version': self._get_attribute_as_dict(self.latest_document_retriever_version),
+            'document_retriever_config': self._get_attribute_as_dict(self.document_retriever_config),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def rename(self, name: str):
@@ -77,7 +109,9 @@ class DocumentRetriever(AbstractApiClass):
         Returns:
             DocumentRetrieverVersion: The newly created document retriever version.
         """
-        return self.client.create_document_retriever_version(self.document_retriever_id, feature_group_id, document_retriever_config)
+        return self.client.create_document_retriever_version(
+            self.document_retriever_id, feature_group_id, document_retriever_config
+        )
 
     def refresh(self):
         """
@@ -157,8 +191,8 @@ class DocumentRetriever(AbstractApiClass):
         version = self.describe().latest_document_retriever_version
         if not version:
             from .client import ApiException
-            raise ApiException(
-                409, 'This vector store does not have any versions')
+
+            raise ApiException(409, 'This vector store does not have any versions')
         else:
             self.wait_until_deployment_ready(timeout=timeout / 2)
         return self.refresh()
@@ -173,19 +207,17 @@ class DocumentRetriever(AbstractApiClass):
         import time
 
         from .client import ApiException
+
         start_time = time.time()
-        while (True):
+        while True:
             deployment_status = self.get_deployment_status()
             if deployment_status in {'PENDING', 'DEPLOYING'}:
                 if timeout and time.time() - start_time > timeout:
-                    raise TimeoutError(
-                        f'Maximum wait time of {timeout}s exceeded')
+                    raise TimeoutError(f'Maximum wait time of {timeout}s exceeded')
             elif deployment_status in {'STOPPED'}:
-                raise ApiException(
-                    409, f'Document retriever deployment is stopped, please restart it.')
+                raise ApiException(409, f'Document retriever deployment is stopped, please restart it.')
             elif deployment_status in {'FAILED'}:
-                raise ApiException(
-                    409, f'Document retriever deployment failed, please retry deploying it.')
+                raise ApiException(409, f'Document retriever deployment failed, please retry deploying it.')
             else:
                 return self.refresh()
             time.sleep(15)
@@ -208,7 +240,22 @@ class DocumentRetriever(AbstractApiClass):
         """
         return self.describe().latest_document_retriever_version.deployment_status
 
-    def get_matching_documents(self, query: str, filters: dict = None, limit: int = None, result_columns: list = None, max_words: int = None, num_retrieval_margin_words: int = None, max_words_per_chunk: int = None, score_multiplier_column: str = None, min_score: float = None, required_phrases: list = None, filter_clause: str = None, crowding_limits: Dict[str, Union[int, Dict[str, int]]] = None, include_text_search: bool = None):
+    def get_matching_documents(
+        self,
+        query: str,
+        filters: dict = None,
+        limit: int = None,
+        result_columns: list = None,
+        max_words: int = None,
+        num_retrieval_margin_words: int = None,
+        max_words_per_chunk: int = None,
+        score_multiplier_column: str = None,
+        min_score: float = None,
+        required_phrases: list = None,
+        filter_clause: str = None,
+        crowding_limits: Dict[str, Union[int, Dict[str, int]]] = None,
+        include_text_search: bool = None,
+    ):
         """
         Lookup document retrievers and return the matching documents from the document retriever deployed with given query.
 
@@ -235,4 +282,19 @@ class DocumentRetriever(AbstractApiClass):
         Returns:
             list[DocumentRetrieverLookupResult]: The relevant documentation results found from the document retriever.
         """
-        return self.client.get_matching_documents(self.document_retriever_id, query, filters, limit, result_columns, max_words, num_retrieval_margin_words, max_words_per_chunk, score_multiplier_column, min_score, required_phrases, filter_clause, crowding_limits, include_text_search=include_text_search)
+        return self.client.get_matching_documents(
+            self.document_retriever_id,
+            query,
+            filters,
+            limit,
+            result_columns,
+            max_words,
+            num_retrieval_margin_words,
+            max_words_per_chunk,
+            score_multiplier_column,
+            min_score,
+            required_phrases,
+            filter_clause,
+            crowding_limits,
+            include_text_search=include_text_search,
+        )

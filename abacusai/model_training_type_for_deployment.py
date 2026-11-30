@@ -3,12 +3,12 @@ from .return_class import AbstractApiClass
 
 class ModelTrainingTypeForDeployment(AbstractApiClass):
     """
-        Model training types for deployment.
+    Model training types for deployment.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            label (str): Labels to show to users in deployment UI
-            value (str): Value to use on backend for deployment API call
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        label (str): Labels to show to users in deployment UI
+        value (str): Value to use on backend for deployment API call
     """
 
     def __init__(self, client, label=None, value=None):
@@ -20,8 +20,13 @@ class ModelTrainingTypeForDeployment(AbstractApiClass):
     def __repr__(self):
         repr_dict = {f'label': repr(self.label), f'value': repr(self.value)}
         class_name = "ModelTrainingTypeForDeployment"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):

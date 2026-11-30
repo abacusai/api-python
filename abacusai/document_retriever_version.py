@@ -4,26 +4,42 @@ from .return_class import AbstractApiClass
 
 class DocumentRetrieverVersion(AbstractApiClass):
     """
-        A version of document retriever.
+    A version of document retriever.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            documentRetrieverId (str): The unique identifier of the Document Retriever.
-            documentRetrieverVersion (str): The unique identifier of the Document Retriever version.
-            createdAt (str): When the Document Retriever was created.
-            status (str): The status of Document Retriever version. It represents indexing status until indexing isn't complete, and deployment status after indexing is complete.
-            deploymentStatus (str): The status of deploying the Document Retriever version.
-            featureGroupId (str): The feature group id associated with the document retriever.
-            featureGroupVersion (str): The unique identifier of the feature group version at which the Document Retriever version is created.
-            error (str): The error message when it failed to create the document retriever version.
-            numberOfChunks (int): The number of chunks for the document retriever.
-            embeddingFileSize (int): The size of embedding file for the document retriever.
-            warnings (list): The warning messages when creating the document retriever.
-            resolvedConfig (VectorStoreConfig): The resolved configurations, such as default settings, for indexing documents.
-            documentRetrieverConfig (VectorStoreConfig): The config used to create the document retriever version.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        documentRetrieverId (str): The unique identifier of the Document Retriever.
+        documentRetrieverVersion (str): The unique identifier of the Document Retriever version.
+        createdAt (str): When the Document Retriever was created.
+        status (str): The status of Document Retriever version. It represents indexing status until indexing isn't complete, and deployment status after indexing is complete.
+        deploymentStatus (str): The status of deploying the Document Retriever version.
+        featureGroupId (str): The feature group id associated with the document retriever.
+        featureGroupVersion (str): The unique identifier of the feature group version at which the Document Retriever version is created.
+        error (str): The error message when it failed to create the document retriever version.
+        numberOfChunks (int): The number of chunks for the document retriever.
+        embeddingFileSize (int): The size of embedding file for the document retriever.
+        warnings (list): The warning messages when creating the document retriever.
+        resolvedConfig (VectorStoreConfig): The resolved configurations, such as default settings, for indexing documents.
+        documentRetrieverConfig (VectorStoreConfig): The config used to create the document retriever version.
     """
 
-    def __init__(self, client, documentRetrieverId=None, documentRetrieverVersion=None, createdAt=None, status=None, deploymentStatus=None, featureGroupId=None, featureGroupVersion=None, error=None, numberOfChunks=None, embeddingFileSize=None, warnings=None, resolvedConfig={}, documentRetrieverConfig={}):
+    def __init__(
+        self,
+        client,
+        documentRetrieverId=None,
+        documentRetrieverVersion=None,
+        createdAt=None,
+        status=None,
+        deploymentStatus=None,
+        featureGroupId=None,
+        featureGroupVersion=None,
+        error=None,
+        numberOfChunks=None,
+        embeddingFileSize=None,
+        warnings=None,
+        resolvedConfig={},
+        documentRetrieverConfig={},
+    ):
         super().__init__(client, documentRetrieverVersion)
         self.document_retriever_id = documentRetrieverId
         self.document_retriever_version = documentRetrieverVersion
@@ -36,18 +52,34 @@ class DocumentRetrieverVersion(AbstractApiClass):
         self.number_of_chunks = numberOfChunks
         self.embedding_file_size = embeddingFileSize
         self.warnings = warnings
-        self.resolved_config = client._build_class(
-            VectorStoreConfig, resolvedConfig)
-        self.document_retriever_config = client._build_class(
-            VectorStoreConfig, documentRetrieverConfig)
+        self.resolved_config = client._build_class(VectorStoreConfig, resolvedConfig)
+        self.document_retriever_config = client._build_class(VectorStoreConfig, documentRetrieverConfig)
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'document_retriever_id': repr(self.document_retriever_id), f'document_retriever_version': repr(self.document_retriever_version), f'created_at': repr(self.created_at), f'status': repr(self.status), f'deployment_status': repr(self.deployment_status), f'feature_group_id': repr(self.feature_group_id), f'feature_group_version': repr(
-            self.feature_group_version), f'error': repr(self.error), f'number_of_chunks': repr(self.number_of_chunks), f'embedding_file_size': repr(self.embedding_file_size), f'warnings': repr(self.warnings), f'resolved_config': repr(self.resolved_config), f'document_retriever_config': repr(self.document_retriever_config)}
+        repr_dict = {
+            f'document_retriever_id': repr(self.document_retriever_id),
+            f'document_retriever_version': repr(self.document_retriever_version),
+            f'created_at': repr(self.created_at),
+            f'status': repr(self.status),
+            f'deployment_status': repr(self.deployment_status),
+            f'feature_group_id': repr(self.feature_group_id),
+            f'feature_group_version': repr(self.feature_group_version),
+            f'error': repr(self.error),
+            f'number_of_chunks': repr(self.number_of_chunks),
+            f'embedding_file_size': repr(self.embedding_file_size),
+            f'warnings': repr(self.warnings),
+            f'resolved_config': repr(self.resolved_config),
+            f'document_retriever_config': repr(self.document_retriever_config),
+        }
         class_name = "DocumentRetrieverVersion"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -57,8 +89,21 @@ class DocumentRetrieverVersion(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'document_retriever_id': self.document_retriever_id, 'document_retriever_version': self.document_retriever_version, 'created_at': self.created_at, 'status': self.status, 'deployment_status': self.deployment_status, 'feature_group_id': self.feature_group_id, 'feature_group_version': self.feature_group_version,
-                'error': self.error, 'number_of_chunks': self.number_of_chunks, 'embedding_file_size': self.embedding_file_size, 'warnings': self.warnings, 'resolved_config': self._get_attribute_as_dict(self.resolved_config), 'document_retriever_config': self._get_attribute_as_dict(self.document_retriever_config)}
+        resp = {
+            'document_retriever_id': self.document_retriever_id,
+            'document_retriever_version': self.document_retriever_version,
+            'created_at': self.created_at,
+            'status': self.status,
+            'deployment_status': self.deployment_status,
+            'feature_group_id': self.feature_group_id,
+            'feature_group_version': self.feature_group_version,
+            'error': self.error,
+            'number_of_chunks': self.number_of_chunks,
+            'embedding_file_size': self.embedding_file_size,
+            'warnings': self.warnings,
+            'resolved_config': self._get_attribute_as_dict(self.resolved_config),
+            'document_retriever_config': self._get_attribute_as_dict(self.document_retriever_config),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def delete(self):
@@ -124,19 +169,17 @@ class DocumentRetrieverVersion(AbstractApiClass):
         import time
 
         from .client import ApiException
+
         start_time = time.time()
-        while (True):
+        while True:
             deployment_status = self.get_deployment_status()
             if deployment_status in {'PENDING', 'DEPLOYING'}:
                 if timeout and time.time() - start_time > timeout:
-                    raise TimeoutError(
-                        f'Maximum wait time of {timeout}s exceeded')
+                    raise TimeoutError(f'Maximum wait time of {timeout}s exceeded')
             elif deployment_status in {'STOPPED'}:
-                raise ApiException(
-                    409, f'Document retriever deployment is stopped, please restart it.')
+                raise ApiException(409, f'Document retriever deployment is stopped, please restart it.')
             elif deployment_status in {'FAILED'}:
-                raise ApiException(
-                    409, f'Document retriever deployment failed, please retry deploying it.')
+                raise ApiException(409, f'Document retriever deployment failed, please retry deploying it.')
             else:
                 return self.refresh()
             time.sleep(15)

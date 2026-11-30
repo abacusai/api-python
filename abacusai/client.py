@@ -220,7 +220,9 @@ async def sse_asynchronous_generator(endpoint: str, headers: dict, body: dict):
     except Exception:
         raise Exception('Please install aiohttp to use this functionality')
 
-    async with aiohttp.request('POST', endpoint, json=body, headers=headers, timeout=aiohttp.ClientTimeout(total=0)) as response:
+    async with aiohttp.request(
+        'POST', endpoint, json=body, headers=headers, timeout=aiohttp.ClientTimeout(total=0)
+    ) as response:
         async for line in response.content:
             if line:
                 streamed_responses = line.decode('utf-8').split('\n')
@@ -230,8 +232,7 @@ async def sse_asynchronous_generator(endpoint: str, headers: dict, body: dict):
                         if resp:
                             try:
                                 resp = json.loads(resp)
-                                resp = {snake_case(
-                                    key): value for key, value in resp.items()}
+                                resp = {snake_case(key): value for key, value in resp.items()}
                                 if 'ping' in resp:
                                     continue
                                 yield resp
@@ -251,8 +252,7 @@ async def sse_asynchronous_generator_with_files(endpoint: str, headers: dict, bo
     for key, value in body.items():
         if value is not None:
             if isinstance(value, (dict, list)):
-                form_data.add_field(key, json.dumps(
-                    value), content_type='application/json')
+                form_data.add_field(key, json.dumps(value), content_type='application/json')
             else:
                 form_data.add_field(key, str(value))
 
@@ -261,13 +261,13 @@ async def sse_asynchronous_generator_with_files(endpoint: str, headers: dict, bo
         for field_name, file_data in attachments.items():
             if hasattr(file_data, 'read'):
                 fname = getattr(file_data, 'name', field_name)
-                form_data.add_field(
-                    field_name, file_data, filename=fname, content_type='application/octet-stream')
+                form_data.add_field(field_name, file_data, filename=fname, content_type='application/octet-stream')
             else:
-                form_data.add_field(
-                    field_name, file_data, filename=field_name, content_type='application/octet-stream')
+                form_data.add_field(field_name, file_data, filename=field_name, content_type='application/octet-stream')
 
-    async with aiohttp.request('POST', endpoint, data=form_data, headers=headers, timeout=aiohttp.ClientTimeout(total=0)) as response:
+    async with aiohttp.request(
+        'POST', endpoint, data=form_data, headers=headers, timeout=aiohttp.ClientTimeout(total=0)
+    ) as response:
         async for line in response.content:
             if line:
                 streamed_responses = line.decode('utf-8').split('\n')
@@ -277,8 +277,7 @@ async def sse_asynchronous_generator_with_files(endpoint: str, headers: dict, bo
                         if resp:
                             try:
                                 resp = json.loads(resp)
-                                resp = {snake_case(
-                                    key): value for key, value in resp.items()}
+                                resp = {snake_case(key): value for key, value in resp.items()}
                                 if 'ping' in resp:
                                     continue
                                 yield resp
@@ -288,57 +287,38 @@ async def sse_asynchronous_generator_with_files(endpoint: str, headers: dict, bo
 
 # Probe idle connections every 60s, well under the 350s after which AWS NAT gateways silently drop idle flows. Without it a
 # long sync call (getDeepAgentResponse waits up to 4500s) never receives a response the server did send. Linux only.
-_TCP_KEEPALIVE_SOCKET_OPTIONS = [
-    (socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1),
-    (socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 60),
-    (socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 60),
-    (socket.IPPROTO_TCP, socket.TCP_KEEPCNT, 5),
-] if sys.platform.startswith('linux') else []
+_TCP_KEEPALIVE_SOCKET_OPTIONS = (
+    [
+        (socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1),
+        (socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 60),
+        (socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 60),
+        (socket.IPPROTO_TCP, socket.TCP_KEEPCNT, 5),
+    ]
+    if sys.platform.startswith('linux')
+    else []
+)
 
 
 class _KeepAliveHTTPAdapter(HTTPAdapter):
     def init_poolmanager(self, *args, **kwargs):
         """Adds TCP keepalive to urllib3's default socket options for every pooled connection."""
-        kwargs['socket_options'] = HTTPConnection.default_socket_options + \
-            _TCP_KEEPALIVE_SOCKET_OPTIONS
+        kwargs['socket_options'] = HTTPConnection.default_socket_options + _TCP_KEEPALIVE_SOCKET_OPTIONS
         super().init_poolmanager(*args, **kwargs)
 
 
-def _requests_retry_session(retries=5, backoff_factor=0.1, status_forcelist=(502, 503, 504), session=None, retry_500: bool = False):
+def _requests_retry_session(
+    retries=5, backoff_factor=0.1, status_forcelist=(502, 503, 504), session=None, retry_500: bool = False
+):
     session = session or requests.Session()
     if retry_500:
         status_forcelist = (500, *status_forcelist)
     retry = Retry(
-        total=retries,
-        read=retries,
-        connect=retries,
-        backoff_factor=backoff_factor,
-        status_forcelist=status_forcelist
+        total=retries, read=retries, connect=retries, backoff_factor=backoff_factor, status_forcelist=status_forcelist
     )
     adapter = _KeepAliveHTTPAdapter(max_retries=retry)
     session.mount('https://', adapter)
     session.mount('http://', adapter)
     return session
-
-
-@lru_cache(maxsize=None)
-def _discover_service_url(service_discovery_url, client_version, deployment_id, deployment_token):
-    from .cryptography import get_public_key, verify_response
-    if not service_discovery_url:
-        return None
-    params = {}
-    if deployment_id:
-        params = {'deploymentId': deployment_id,
-                  'deploymentToken': deployment_token}
-    response = _requests_retry_session().get(service_discovery_url, headers={
-        'clientVersion': client_version}, params=params)
-    response_dict = response.json()
-
-    verify_response(get_public_key(), response_dict)
-    if deployment_id:
-        return response_dict['prediction_url']
-    else:
-        return response_dict['api_url']
 
 
 _cached_endpoints = {}
@@ -357,7 +337,8 @@ class AgentResponse:
                 self.data_list.append(arg)
             else:
                 raise Exception(
-                    'AgentResponse can only contain Blob, ResponseSection or json serializable objects if key is not provided')
+                    'AgentResponse can only contain Blob, ResponseSection or json serializable objects if key is not provided'
+                )
 
         for key, value in kwargs.items():
             self.section_data_list.append({key: value})
@@ -391,8 +372,7 @@ class AgentResponse:
             for k, v in section_data.items():
                 if k == item:
                     return v
-        raise AttributeError(
-            f"'{self.__class__.__name__}' object has no attribute '{item}'")
+        raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{item}'")
 
 
 class ToolResponse(AgentResponse):
@@ -451,6 +431,7 @@ class MissingParameterError(ApiException):
     """
 
 
+
 class InvalidParameterError(ApiException):
     """
     Raised when an invalid parameter is provided.
@@ -461,6 +442,7 @@ class InvalidParameterError(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class InvalidEnumParameterError(ApiException):
@@ -475,6 +457,7 @@ class InvalidEnumParameterError(ApiException):
     """
 
 
+
 class PaymentMethodRequired(ApiException):
     """
     Raised when a payment method is required.
@@ -485,6 +468,7 @@ class PaymentMethodRequired(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class InvalidRequest(ApiException):
@@ -499,6 +483,7 @@ class InvalidRequest(ApiException):
     """
 
 
+
 class GenericPermissionDeniedError(ApiException):
     """
     Generic permission denied error raised by APIs. This is usually raised when permission is denied.
@@ -509,6 +494,7 @@ class GenericPermissionDeniedError(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class PermissionDeniedError(ApiException):
@@ -523,6 +509,7 @@ class PermissionDeniedError(ApiException):
     """
 
 
+
 class PaidPlanRequired(ApiException):
     """
     Paid plan required error raised by APIs. This is usually raised when a paid plan is required for an operation.
@@ -533,6 +520,7 @@ class PaidPlanRequired(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class Generic404Error(ApiException):
@@ -547,6 +535,7 @@ class Generic404Error(ApiException):
     """
 
 
+
 class DataNotFoundError(ApiException):
     """
     Data not found error raised by APIs. This is usually raised when specific data is not found.
@@ -557,6 +546,7 @@ class DataNotFoundError(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class MethodNotAllowed(ApiException):
@@ -571,6 +561,7 @@ class MethodNotAllowed(ApiException):
     """
 
 
+
 class RequestTimeoutError(ApiException):
     """
     Exception raised when a timeout occurs during API request.
@@ -581,6 +572,7 @@ class RequestTimeoutError(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class ConflictError(ApiException):
@@ -595,6 +587,7 @@ class ConflictError(ApiException):
     """
 
 
+
 class AlreadyExistsError(ApiException):
     """
     Exception raised when the entity being created already exists.
@@ -605,6 +598,7 @@ class AlreadyExistsError(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class NotReadyError(ApiException):
@@ -619,6 +613,7 @@ class NotReadyError(ApiException):
     """
 
 
+
 class FailedDependencyError(ApiException):
     """
     Failed dependency exception raised by APIs. This is usually raised when the operation failed due to a dependency error.
@@ -629,6 +624,7 @@ class FailedDependencyError(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class TooManyRequestsError(ApiException):
@@ -643,6 +639,7 @@ class TooManyRequestsError(ApiException):
     """
 
 
+
 class InstanceNotModifiedError(ApiException):
     """
     InstanceNotModifiedError exception raised by APIs. This is usually raised when an instance is not modified.
@@ -653,6 +650,7 @@ class InstanceNotModifiedError(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class GatewayTimeoutError(ApiException):
@@ -668,6 +666,7 @@ class GatewayTimeoutError(ApiException):
     """
 
 
+
 class InternalServerError(ApiException):
     """
     Internal server error raised by APIs. This is usually raised when the server
@@ -679,6 +678,7 @@ class InternalServerError(ApiException):
         exception (str): The exception class raised by the server
         request_id (str): The request id
     """
+
 
 
 class UnsuccessfulTrigger(ApiException):
@@ -702,6 +702,7 @@ class _ApiExceptionFactory:
     Factory class to build exceptions raised by APIs
 
     """
+
     @classmethod
     def from_response(cls, message: str, http_status: int, exception: str = None, request_id: str = None):
         """
@@ -736,13 +737,22 @@ class BaseApiClient:
         client_options (ClientOptions): Optional API client configurations
         skip_version_check (bool): If true, will skip checking the server's current API version on initializing the client
     """
-    client_version = '1.4.123'
 
-    def __init__(self, api_key: str = None, server: str = None, client_options: ClientOptions = None, skip_version_check: bool = False, include_tb: bool = False):
+    client_version = '1.4.124'
+
+    def __init__(
+        self,
+        api_key: str = None,
+        server: str = None,
+        client_options: ClientOptions = None,
+        skip_version_check: bool = False,
+        include_tb: bool = False,
+    ):
         self.api_key = api_key
         if self.api_key is None:
-            self.api_key = get_object_from_context(
-                self, _request_context, 'ABACUS_API_KEY', str) or os.getenv('ABACUS_API_KEY')
+            self.api_key = get_object_from_context(self, _request_context, 'ABACUS_API_KEY', str) or os.getenv(
+                'ABACUS_API_KEY'
+            )
         self.notebook_id = os.getenv('ABACUS_NOTEBOOK_ID')
         self.pipeline_id = os.getenv('ABACUS_PIPELINE_ID')
         self.web_version = None
@@ -750,14 +760,13 @@ class BaseApiClient:
         self.prediction_endpoint = None
         self.proxy_endpoint = None
         if not client_options:
-            client_options = ClientOptions(server=os.getenv(
-                'ABACUS_API_SERVER')) if os.getenv('ABACUS_API_SERVER') else ClientOptions()
+            client_options = (
+                ClientOptions(server=os.getenv('ABACUS_API_SERVER')) if os.getenv('ABACUS_API_SERVER') else ClientOptions()
+            )
         self.client_options = client_options
         self.server = server or self.client_options.server
         self.cache_scope = None
         self._cache = {}
-        # Deprecated
-        self.service_discovery_url = None
         # Connection and version check
         if self.api_key is not None:
             max_retries = 5
@@ -778,45 +787,43 @@ class BaseApiClient:
                         retry_delay *= 2
                     else:
                         logging.error('Failed to get endpoints')
-        skip_version_check = skip_version_check or self.client_version.startswith(
-            'g')
+        skip_version_check = skip_version_check or self.client_version.startswith('g')
         if not skip_version_check:
             try:
-                self.web_version = self._call_api(
-                    'version', 'GET', server_override=self.api_endpoint)
+                self.web_version = self._call_api('version', 'GET', server_override=self.api_endpoint)
                 if version.parse(self.web_version) > version.parse(self.client_version):
-                    warnings.warn(
-                        'A new version of the Abacus.AI library is available')
-                    warnings.warn(
-                        f'Current Version: {self.client_version} -> New Version: {self.web_version}')
+                    warnings.warn('A new version of the Abacus.AI library is available')
+                    warnings.warn(f'Current Version: {self.client_version} -> New Version: {self.web_version}')
             except Exception:
                 logging.error(
-                    f'Failed get the current API version from Abacus.AI ({self.api_endpoint or self.server or DEFAULT_SERVER}/api/v0/version)')
+                    f'Failed get the current API version from Abacus.AI ({self.api_endpoint or self.server or DEFAULT_SERVER}/api/v0/version)'
+                )
         # Modify traceback
         if not include_tb:
             excepthook = sys.excepthook
 
             def modify_tb_excepthook(type, value, tb):
                 import abacusai
+
                 pylibdir = os.path.dirname(abacusai.__file__)
                 tb_itr = tb
                 while not (tb_itr.tb_next is None or tb_itr.tb_next.tb_frame.f_code.co_filename.startswith(pylibdir)):
                     tb_itr = tb_itr.tb_next
                 tb_itr.tb_next = None
                 excepthook(type, value, tb)
+
             sys.excepthook = modify_tb_excepthook
 
     def _get_prediction_endpoint(self, deployment_id: str, deployment_token: str):
         if self.prediction_endpoint:
             return self.prediction_endpoint
-        if self.service_discovery_url:
-            return None
         global _cached_endpoints
         cache_key = deployment_id + '|' + deployment_token
         endpoint_info = _cached_endpoints.get(cache_key)
         if not endpoint_info:
-            endpoint_info = self._call_api('getApiEndpoint', 'GET', query_params={
-                                           'deploymentId': deployment_id, 'deploymentToken': deployment_token})
+            endpoint_info = self._call_api(
+                'getApiEndpoint', 'GET', query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token}
+            )
             _cached_endpoints[cache_key] = endpoint_info
         return endpoint_info.get('predictEndpoint')
 
@@ -827,23 +834,24 @@ class BaseApiClient:
         cache_key = deployment_id + '|' + deployment_token
         endpoint_info = _cached_endpoints.get(cache_key)
         if not endpoint_info:
-            endpoint_info = self._call_api('getApiEndpoint', 'GET', query_params={
-                                           'deploymentId': deployment_id, 'deploymentToken': deployment_token})
+            endpoint_info = self._call_api(
+                'getApiEndpoint', 'GET', query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token}
+            )
             _cached_endpoints[cache_key] = endpoint_info
         return endpoint_info.get('proxyEndpoint')
 
     def _get_streaming_endpoint(self, streaming_token: str, model_id: str = None, feature_group_id: str = None):
         if self.prediction_endpoint:
             return self.prediction_endpoint
-        if self.service_discovery_url:
-            return None
         global _cached_endpoints
-        cache_key = (model_id or '') + (feature_group_id or '') + \
-            '|' + streaming_token
+        cache_key = (model_id or '') + (feature_group_id or '') + '|' + streaming_token
         endpoint_info = _cached_endpoints.get(cache_key)
         if not endpoint_info:
-            endpoint_info = self._call_api('getApiEndpoint', 'GET', query_params={
-                                           'modelId': model_id, 'featureGroupId': feature_group_id, 'streamingToken': streaming_token})
+            endpoint_info = self._call_api(
+                'getApiEndpoint',
+                'GET',
+                query_params={'modelId': model_id, 'featureGroupId': feature_group_id, 'streamingToken': streaming_token},
+            )
             _cached_endpoints[cache_key] = endpoint_info
         return endpoint_info.get('predictEndpoint')
 
@@ -879,31 +887,52 @@ class BaseApiClient:
                     obj[key] = get_clean_function_source_code(val)
                 except OSError:
                     raise OSError(
-                        f'Could not get source for function {key}. Please pass a stringified version of this function when the function is defined in a shell environment.')
+                        f'Could not get source for function {key}. Please pass a stringified version of this function when the function is defined in a shell environment.'
+                    )
 
     def _call_api(
-            self, action, method, query_params=None,
-            body=None, files=None, parse_type=None, streamable_response=False, server_override=None, timeout=None, retry_500: bool = False, data=None):
+        self,
+        action,
+        method,
+        query_params=None,
+        body=None,
+        files=None,
+        parse_type=None,
+        streamable_response=False,
+        server_override=None,
+        timeout=None,
+        retry_500: bool = False,
+        data=None,
+    ):
         user_agent = f'python-abacusai-{self.client_version}'
         if self.notebook_id:
             user_agent = user_agent + f' | notebookId: {self.notebook_id}'
         if os.getenv('ABACUS_ARTIFACT_ID'):
-            user_agent = user_agent + \
-                f' | artifactId: {os.getenv("ABACUS_ARTIFACT_ID")}'
-        headers = {'apiKey': self.api_key, 'clientVersion': self.client_version,
-                   'User-Agent': user_agent, 'notebookId': self.notebook_id, 'pipelineId': self.pipeline_id}
+            user_agent = user_agent + f' | artifactId: {os.getenv("ABACUS_ARTIFACT_ID")}'
+        headers = {
+            'apiKey': self.api_key,
+            'clientVersion': self.client_version,
+            'User-Agent': user_agent,
+            'notebookId': self.notebook_id,
+            'pipelineId': self.pipeline_id,
+        }
         url = (server_override or self.server) + '/api/v0/' + action
         copied_query_params = deepcopy(query_params)
         copied_body = deepcopy(body)
         self._clean_api_objects(copied_query_params)
         self._clean_api_objects(copied_body)
-        if self.service_discovery_url:
-            discovered_url = _discover_service_url(self.service_discovery_url, self.client_version, copied_query_params.get(
-                'deploymentId') if copied_query_params else None, copied_query_params.get('deploymentToken') if copied_query_params else None)
-            if discovered_url:
-                url = discovered_url + '/api/' + action
-        response = self._request(url, method, query_params=copied_query_params, headers=headers, body=copied_body,
-                                 files=files, stream=streamable_response, timeout=timeout, retry_500=retry_500, data=data)
+        response = self._request(
+            url,
+            method,
+            query_params=copied_query_params,
+            headers=headers,
+            body=copied_body,
+            files=files,
+            stream=streamable_response,
+            timeout=timeout,
+            retry_500=retry_500,
+            data=data,
+        )
 
         result = None
         success = False
@@ -924,7 +953,8 @@ class BaseApiClient:
                 result = self._build_class(parse_type, result)
         except Exception as e:
             logging.warn(
-                f"_call_api caught an exception {e} in processing json_data {json_data}. API call url method body: {url} {method} '{json.dumps(copied_body)}'")
+                f"_call_api caught an exception {e} in processing json_data {json_data}. API call url method body: {url} {method} '{json.dumps(copied_body)}'"
+            )
             error_message = response.text
         if not success:
             if response.status_code == 404 and not self.client_options.exception_on_404:
@@ -933,17 +963,27 @@ class BaseApiClient:
                 request_id = response.headers.get('x-request-id')
             if request_id:
                 error_message += f". Request ID: {request_id}"
-            raise _ApiExceptionFactory.from_response(
-                error_message, response.status_code, error_type, request_id)
+            raise _ApiExceptionFactory.from_response(error_message, response.status_code, error_type, request_id)
         return result
 
-    def _proxy_request(self, name: str, method: str = 'POST', query_params: dict = None, body: dict = None, data: dict = None, files=None, parse_type=None, is_sync: bool = False, streamable_response: bool = False, timeout=None):
+    def _proxy_request(
+        self,
+        name: str,
+        method: str = 'POST',
+        query_params: dict = None,
+        body: dict = None,
+        data: dict = None,
+        files=None,
+        parse_type=None,
+        is_sync: bool = False,
+        streamable_response: bool = False,
+        timeout=None,
+    ):
         headers = {'APIKEY': self.api_key}
         deployment_id = os.getenv('ABACUS_EXEC_SERVICE_DEPLOYMENT_ID')
         if deployment_id:
             if not (query_params or {}).get('deploymentId') or deployment_id == (query_params or {}).get('deploymentId'):
-                query_params = {**(query_params or {}),
-                                'environmentDeploymentId': deployment_id}
+                query_params = {**(query_params or {}), 'environmentDeploymentId': deployment_id}
         caller = self._get_agent_caller()
         request_id = self._get_agent_app_request_id()
         if caller and request_id:
@@ -953,23 +993,18 @@ class BaseApiClient:
                 query_params = {**(query_params or {}), 'isAgentApi': True}
             if get_object_from_context(self, _request_context, 'is_agent', bool):
                 query_params = {**(query_params or {}), 'isAgent': True}
-            hashed_deployment_id = get_object_from_context(
-                self, _request_context, 'deployment_id', str)
+            hashed_deployment_id = get_object_from_context(self, _request_context, 'deployment_id', str)
             if hashed_deployment_id:
-                query_params = {**(query_params or {}),
-                                'billingDeploymentId': hashed_deployment_id}
-            user_info = get_object_from_context(
-                self, _request_context, 'user_info', dict)
+                query_params = {**(query_params or {}), 'billingDeploymentId': hashed_deployment_id}
+            user_info = get_object_from_context(self, _request_context, 'user_info', dict)
             if user_info:
                 user_id = user_info.get('user_id')
                 if user_id:
-                    query_params = {**(query_params or {}),
-                                    'userId': user_info.get('user_id')}
+                    query_params = {**(query_params or {}), 'userId': user_info.get('user_id')}
 
         endpoint = self.proxy_endpoint
         if endpoint is None:
-            raise Exception(
-                'Failed to initialize API client. Please verify that a valid API key is being used.')
+            raise Exception('Failed to initialize API client. Please verify that a valid API key is being used.')
         result = None
         error_json = {}
         status_code = 200
@@ -987,8 +1022,17 @@ class BaseApiClient:
         try:
             if is_sync:
                 sync_api_endpoint = f'{endpoint}/api/{name}'
-                response = self._request(url=sync_api_endpoint, method=method, query_params=query_params,
-                                         headers=headers, body=body, data=data, files=files, stream=streamable_response, timeout=timeout)
+                response = self._request(
+                    url=sync_api_endpoint,
+                    method=method,
+                    query_params=query_params,
+                    headers=headers,
+                    body=body,
+                    data=data,
+                    files=files,
+                    stream=streamable_response,
+                    timeout=timeout,
+                )
                 status_code = response.status_code
                 if streamable_response and status_code == 200:
                     return response.raw
@@ -1000,13 +1044,24 @@ class BaseApiClient:
             else:
                 create_request_endpoint = f'{endpoint}/api/create{name}Request'
                 status_request_endpoint = f'{endpoint}/api/get{name}Status'
-                create_request = self._request(url=create_request_endpoint, method='PUT' if files else 'POST',
-                                               query_params=query_params, headers=headers, body=body or data, files=files)
+                create_request = self._request(
+                    url=create_request_endpoint,
+                    method='PUT' if files else 'POST',
+                    query_params=query_params,
+                    headers=headers,
+                    body=body or data,
+                    files=files,
+                )
                 status_code = create_request.status_code
                 if status_code == 200:
                     request_id = create_request.json()['request_id']
-                    response, status_code = self._status_poll(url=status_request_endpoint, wait_states={
-                                                              'PENDING'}, method='POST', body={'request_id': request_id}, headers=headers)
+                    response, status_code = self._status_poll(
+                        url=status_request_endpoint,
+                        wait_states={'PENDING'},
+                        method='POST',
+                        body={'request_id': request_id},
+                        headers=headers,
+                    )
                     if response['status'] == 'FAILED':
                         error_json = response.get('result')
                     else:
@@ -1020,8 +1075,7 @@ class BaseApiClient:
 
         error_message = error_json.get('error') or 'Unknown error'
         error_type = error_json.get('errorType')
-        raise _ApiExceptionFactory.from_response(
-            error_message, status_code, error_type, request_id)
+        raise _ApiExceptionFactory.from_response(error_message, status_code, error_type, request_id)
 
     def _build_class(self, return_class, values):
         if values is None or values == {}:
@@ -1033,15 +1087,34 @@ class BaseApiClient:
         type_inputs = inspect.signature(return_class.__init__).parameters
         return return_class(self, **{key: val for key, val in values.items() if key in type_inputs})
 
-    def _request(self, url, method, query_params=None, headers=None,
-                 body=None, files=None, stream=False, timeout=None, retry_500: bool = False, data=None):
+    def _request(
+        self,
+        url,
+        method,
+        query_params=None,
+        headers=None,
+        body=None,
+        files=None,
+        stream=False,
+        timeout=None,
+        retry_500: bool = False,
+        data=None,
+    ):
         _session = _requests_retry_session(retry_500=retry_500)
         if method == 'GET':
-            cleaned_params = {key: json.dumps(val) if (isinstance(val, list) or isinstance(
-                val, dict)) else val for key, val in query_params.items()} if query_params else query_params
+            cleaned_params = (
+                {
+                    key: json.dumps(val) if (isinstance(val, list) or isinstance(val, dict)) else val
+                    for key, val in query_params.items()
+                }
+                if query_params
+                else query_params
+            )
             return _session.get(url, params=cleaned_params, headers=headers, stream=stream)
         elif method == 'POST':
-            return _session.post(url, params=query_params, json=body, headers=headers, files=files, timeout=timeout or 600, data=data)
+            return _session.post(
+                url, params=query_params, json=body, headers=headers, files=files, timeout=timeout or 600, data=data
+            )
         elif method == 'PUT':
             return _session.put(url, params=query_params, data=body, headers=headers, files=files, timeout=timeout or 600)
         elif method == 'PATCH':
@@ -1049,9 +1122,7 @@ class BaseApiClient:
         elif method == 'DELETE':
             return _session.delete(url, params=query_params, data=body, headers=headers)
         else:
-            raise ValueError(
-                'HTTP method must be `GET`, `POST`, `PATCH`, `PUT` or `DELETE`'
-            )
+            raise ValueError('HTTP method must be `GET`, `POST`, `PATCH`, `PUT` or `DELETE`')
 
     def _poll(self, obj, wait_states: set, delay: int = 15, timeout: int = 300, poll_args: dict = {}, status_field=None):
         start_time = time.time()
@@ -1073,17 +1144,21 @@ class BaseApiClient:
                 new_col_mapping[col] = cleaned_col
                 if cleaned_col in cleaned_cols:
                     raise ValueError(
-                        f'The following columns have the same cleaned column name: "{col}" and "{cleaned_cols[col]}". Please rename these columns such that they are not the same name when cleaned. To see the cleaned version of a column name, refer to the function api_client_utils.clean_column_name in the abacusai package.')
+                        f'The following columns have the same cleaned column name: "{col}" and "{cleaned_cols[col]}". Please rename these columns such that they are not the same name when cleaned. To see the cleaned version of a column name, refer to the function api_client_utils.clean_column_name in the abacusai package.'
+                    )
                 cleaned_cols[cleaned_col] = col
             df = df.rename(columns=new_col_mapping)
-        bad_column_names = [col for col in df.columns if bool(re.search(
-            INVALID_PANDAS_COLUMN_NAME_CHARACTERS, col)) or not col[0] in string.ascii_letters]
+        bad_column_names = [
+            col
+            for col in df.columns
+            if bool(re.search(INVALID_PANDAS_COLUMN_NAME_CHARACTERS, col)) or not col[0] in string.ascii_letters
+        ]
         if bad_column_names:
             raise ValueError(
-                f'The dataframe\'s Column(s): {bad_column_names} contain illegal characters. Please rename the columns such that they only contain alphanumeric characters and underscores, and must start with an alpha character.')
+                f'The dataframe\'s Column(s): {bad_column_names} contain illegal characters. Please rename the columns such that they only contain alphanumeric characters and underscores, and must start with an alpha character.'
+            )
 
-        incompatible_columns, compatible_pd_dtypes = _get_spark_incompatible_columns(
-            df)
+        incompatible_columns, compatible_pd_dtypes = _get_spark_incompatible_columns(df)
         if incompatible_columns:
             error_message = "The following columns have incompatible data types:\n"
             for col_name, col_dtype in incompatible_columns:
@@ -1096,8 +1171,7 @@ class BaseApiClient:
 
     def _upload_from_pandas(self, upload, df, clean_column_names=False) -> Dataset:
         with tempfile.TemporaryFile(mode='w+b') as parquet_out:
-            df.to_parquet(parquet_out, index=all(
-                index for index in df.index.names))
+            df.to_parquet(parquet_out, index=all(index for index in df.index.names))
             parquet_out.seek(0)
             return upload.upload_file(parquet_out)
 
@@ -1108,8 +1182,7 @@ class BaseApiClient:
                 with tarfile.open(fileobj=tar_out, mode='w') as tar_file:
                     for file_name in os.listdir(spark_out):
                         if file_name.endswith('.parquet'):
-                            tar_file.add(os.path.join(
-                                spark_out, file_name), arcname=file_name)
+                            tar_file.add(os.path.join(spark_out, file_name), arcname=file_name)
                 tar_out.seek(0)
                 return upload.upload_file(tar_out)
 
@@ -1164,7 +1237,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             OrganizationGroup: Information about a specific organization group."""
-        return self._call_api('describeOrganizationGroup', 'GET', query_params={'organizationGroupId': organization_group_id}, parse_type=OrganizationGroup)
+        return self._call_api(
+            'describeOrganizationGroup',
+            'GET',
+            query_params={'organizationGroupId': organization_group_id},
+            parse_type=OrganizationGroup,
+        )
 
     def describe_webhook(self, webhook_id: str) -> Webhook:
         """Describe the webhook with a given ID.
@@ -1184,7 +1262,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[Webhook]: List of the webhooks attached to the given deployment ID."""
-        return self._call_api('listDeploymentWebhooks', 'GET', query_params={'deploymentId': deployment_id}, parse_type=Webhook)
+        return self._call_api(
+            'listDeploymentWebhooks', 'GET', query_params={'deploymentId': deployment_id}, parse_type=Webhook
+        )
 
     def list_use_cases(self) -> List[UseCase]:
         """Retrieves a list of all use cases with descriptions. Use the given mappings to specify a use case when needed.
@@ -1201,7 +1281,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ProblemType: The problem type requirements"""
-        return self._call_api('describeProblemType', 'GET', query_params={'problemType': problem_type}, parse_type=ProblemType)
+        return self._call_api(
+            'describeProblemType', 'GET', query_params={'problemType': problem_type}, parse_type=ProblemType
+        )
 
     def describe_use_case_requirements(self, use_case: str) -> List[UseCaseRequirements]:
         """This API call returns the feature requirements for a specified use case.
@@ -1211,7 +1293,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[UseCaseRequirements]: The feature requirements of the use case are returned, including all the feature groups required for the use case along with their descriptions and feature mapping details."""
-        return self._call_api('describeUseCaseRequirements', 'GET', query_params={'useCase': use_case}, parse_type=UseCaseRequirements)
+        return self._call_api(
+            'describeUseCaseRequirements', 'GET', query_params={'useCase': use_case}, parse_type=UseCaseRequirements
+        )
 
     def describe_project(self, project_id: str) -> Project:
         """Returns a description of a project.
@@ -1232,7 +1316,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[Project]: A list of all projects in the Organization the user is currently logged in to."""
-        return self._call_api('listProjects', 'GET', query_params={'limit': limit, 'startAfterId': start_after_id}, parse_type=Project)
+        return self._call_api(
+            'listProjects', 'GET', query_params={'limit': limit, 'startAfterId': start_after_id}, parse_type=Project
+        )
 
     def get_project_feature_group_config(self, feature_group_id: str, project_id: str) -> ProjectConfig:
         """Gets a feature group's project config
@@ -1243,7 +1329,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ProjectConfig: The feature group's project configuration."""
-        return self._call_api('getProjectFeatureGroupConfig', 'GET', query_params={'featureGroupId': feature_group_id, 'projectId': project_id}, parse_type=ProjectConfig)
+        return self._call_api(
+            'getProjectFeatureGroupConfig',
+            'GET',
+            query_params={'featureGroupId': feature_group_id, 'projectId': project_id},
+            parse_type=ProjectConfig,
+        )
 
     def validate_project(self, project_id: str, feature_group_ids: List = None) -> ProjectValidation:
         """Validates that the specified project has all required feature group types for its use case and that all required feature columns are set.
@@ -1254,7 +1345,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ProjectValidation: The project validation. If the specified project is missing required columns or feature groups, the response includes an array of objects for each missing required feature group and the missing required features in each feature group."""
-        return self._call_api('validateProject', 'GET', query_params={'projectId': project_id, 'featureGroupIds': feature_group_ids}, parse_type=ProjectValidation)
+        return self._call_api(
+            'validateProject',
+            'GET',
+            query_params={'projectId': project_id, 'featureGroupIds': feature_group_ids},
+            parse_type=ProjectValidation,
+        )
 
     def infer_feature_mappings(self, project_id: str, feature_group_id: str) -> InferredFeatureMappings:
         """Infer the feature mappings for the feature group in the project based on the problem type.
@@ -1265,9 +1361,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             InferredFeatureMappings: A dict that contains the inferred feature mappings."""
-        return self._call_api('inferFeatureMappings', 'GET', query_params={'projectId': project_id, 'featureGroupId': feature_group_id}, parse_type=InferredFeatureMappings)
+        return self._call_api(
+            'inferFeatureMappings',
+            'GET',
+            query_params={'projectId': project_id, 'featureGroupId': feature_group_id},
+            parse_type=InferredFeatureMappings,
+        )
 
-    def verify_and_describe_annotation(self, feature_group_id: str, feature_name: str = None, doc_id: str = None, feature_group_row_identifier: str = None) -> AnnotationEntry:
+    def verify_and_describe_annotation(
+        self, feature_group_id: str, feature_name: str = None, doc_id: str = None, feature_group_row_identifier: str = None
+    ) -> AnnotationEntry:
         """Get the latest annotation entry for a given feature group, feature, and document along with verification information.
 
         Args:
@@ -1278,9 +1381,21 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             AnnotationEntry: The latest annotation entry for the given feature group, feature, document, and/or annotation key value. Includes the verification information."""
-        return self._call_api('verifyAndDescribeAnnotation', 'GET', query_params={'featureGroupId': feature_group_id, 'featureName': feature_name, 'docId': doc_id, 'featureGroupRowIdentifier': feature_group_row_identifier}, parse_type=AnnotationEntry)
+        return self._call_api(
+            'verifyAndDescribeAnnotation',
+            'GET',
+            query_params={
+                'featureGroupId': feature_group_id,
+                'featureName': feature_name,
+                'docId': doc_id,
+                'featureGroupRowIdentifier': feature_group_row_identifier,
+            },
+            parse_type=AnnotationEntry,
+        )
 
-    def get_annotations_status(self, feature_group_id: str, feature_name: str = None, check_for_materialization: bool = False) -> AnnotationsStatus:
+    def get_annotations_status(
+        self, feature_group_id: str, feature_name: str = None, check_for_materialization: bool = False
+    ) -> AnnotationsStatus:
         """Get the status of the annotations for a given feature group and feature.
 
         Args:
@@ -1290,7 +1405,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             AnnotationsStatus: The status of the annotations for the given feature group and feature."""
-        return self._call_api('getAnnotationsStatus', 'GET', query_params={'featureGroupId': feature_group_id, 'featureName': feature_name, 'checkForMaterialization': check_for_materialization}, parse_type=AnnotationsStatus)
+        return self._call_api(
+            'getAnnotationsStatus',
+            'GET',
+            query_params={
+                'featureGroupId': feature_group_id,
+                'featureName': feature_name,
+                'checkForMaterialization': check_for_materialization,
+            },
+            parse_type=AnnotationsStatus,
+        )
 
     def get_feature_group_schema(self, feature_group_id: str, project_id: str = None) -> List[Feature]:
         """Returns a schema for a given FeatureGroup in a project.
@@ -1301,14 +1425,21 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[Feature]: A list of objects for each column in the specified feature group."""
-        return self._call_api('getFeatureGroupSchema', 'GET', query_params={'featureGroupId': feature_group_id, 'projectId': project_id}, parse_type=Feature)
+        return self._call_api(
+            'getFeatureGroupSchema',
+            'GET',
+            query_params={'featureGroupId': feature_group_id, 'projectId': project_id},
+            parse_type=Feature,
+        )
 
     def get_point_in_time_feature_group_creation_options(self) -> List[GeneratedPitFeatureConfigOption]:
         """Returns the options that can be used to generate PIT features.
 
         Returns:
             list[GeneratedPitFeatureConfigOption]: List of possible generated aggregation function options."""
-        return self._call_api('getPointInTimeFeatureGroupCreationOptions', 'GET', query_params={}, parse_type=GeneratedPitFeatureConfigOption)
+        return self._call_api(
+            'getPointInTimeFeatureGroupCreationOptions', 'GET', query_params={}, parse_type=GeneratedPitFeatureConfigOption
+        )
 
     def describe_feature_group(self, feature_group_id: str) -> FeatureGroup:
         """Describe a Feature Group.
@@ -1318,7 +1449,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroup: The feature group object."""
-        return self._call_api('describeFeatureGroup', 'GET', query_params={'featureGroupId': feature_group_id}, parse_type=FeatureGroup)
+        return self._call_api(
+            'describeFeatureGroup', 'GET', query_params={'featureGroupId': feature_group_id}, parse_type=FeatureGroup
+        )
 
     def describe_feature_group_by_table_name(self, table_name: str) -> FeatureGroup:
         """Describe a Feature Group by its table name.
@@ -1328,9 +1461,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroup: The Feature Group."""
-        return self._call_api('describeFeatureGroupByTableName', 'GET', query_params={'tableName': table_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'describeFeatureGroupByTableName', 'GET', query_params={'tableName': table_name}, parse_type=FeatureGroup
+        )
 
-    def list_feature_groups(self, limit: int = 100, start_after_id: str = None, feature_group_template_id: str = None, is_including_detached_from_template: bool = False) -> List[FeatureGroup]:
+    def list_feature_groups(
+        self,
+        limit: int = 100,
+        start_after_id: str = None,
+        feature_group_template_id: str = None,
+        is_including_detached_from_template: bool = False,
+    ) -> List[FeatureGroup]:
         """List feature groups in the organization that the caller may access.
 
         Excludes feature groups hidden by user-group permissions or usage-metrics restrictions.
@@ -1344,7 +1485,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[FeatureGroup]: Feature groups the caller may access, subject to the supplied filters and pagination."""
-        return self._call_api('listFeatureGroups', 'GET', query_params={'limit': limit, 'startAfterId': start_after_id, 'featureGroupTemplateId': feature_group_template_id, 'isIncludingDetachedFromTemplate': is_including_detached_from_template}, parse_type=FeatureGroup)
+        return self._call_api(
+            'listFeatureGroups',
+            'GET',
+            query_params={
+                'limit': limit,
+                'startAfterId': start_after_id,
+                'featureGroupTemplateId': feature_group_template_id,
+                'isIncludingDetachedFromTemplate': is_including_detached_from_template,
+            },
+            parse_type=FeatureGroup,
+        )
 
     def describe_project_feature_group(self, project_id: str, feature_group_id: str) -> ProjectFeatureGroup:
         """Describe a feature group associated with a project
@@ -1355,9 +1506,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ProjectFeatureGroup: The project feature group object."""
-        return self._call_api('describeProjectFeatureGroup', 'GET', query_params={'projectId': project_id, 'featureGroupId': feature_group_id}, parse_type=ProjectFeatureGroup)
+        return self._call_api(
+            'describeProjectFeatureGroup',
+            'GET',
+            query_params={'projectId': project_id, 'featureGroupId': feature_group_id},
+            parse_type=ProjectFeatureGroup,
+        )
 
-    def list_project_feature_groups(self, project_id: str, filter_feature_group_use: str = None, limit: int = 100, start_after_id: str = None) -> List[ProjectFeatureGroup]:
+    def list_project_feature_groups(
+        self, project_id: str, filter_feature_group_use: str = None, limit: int = 100, start_after_id: str = None
+    ) -> List[ProjectFeatureGroup]:
         """List the feature groups associated with a project that the caller can access.
 
         Args:
@@ -1368,7 +1526,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[ProjectFeatureGroup]: The feature groups in the project that the caller can access."""
-        return self._call_api('listProjectFeatureGroups', 'GET', query_params={'projectId': project_id, 'filterFeatureGroupUse': filter_feature_group_use, 'limit': limit, 'startAfterId': start_after_id}, parse_type=ProjectFeatureGroup)
+        return self._call_api(
+            'listProjectFeatureGroups',
+            'GET',
+            query_params={
+                'projectId': project_id,
+                'filterFeatureGroupUse': filter_feature_group_use,
+                'limit': limit,
+                'startAfterId': start_after_id,
+            },
+            parse_type=ProjectFeatureGroup,
+        )
 
     def list_python_function_feature_groups(self, name: str, limit: int = 100) -> List[FeatureGroup]:
         """List all the feature groups associated with a python function.
@@ -1379,16 +1547,24 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[FeatureGroup]: All the feature groups associated with the specified Python function ID."""
-        return self._call_api('listPythonFunctionFeatureGroups', 'GET', query_params={'name': name, 'limit': limit}, parse_type=FeatureGroup)
+        return self._call_api(
+            'listPythonFunctionFeatureGroups', 'GET', query_params={'name': name, 'limit': limit}, parse_type=FeatureGroup
+        )
 
     def get_execute_feature_group_operation_result_part_count(self, feature_group_operation_run_id: str) -> int:
         """Gets the number of parts in the result of the execution of fg operation
 
         Args:
             feature_group_operation_run_id (str): The unique ID associated with the execution."""
-        return self._call_api('getExecuteFeatureGroupOperationResultPartCount', 'GET', query_params={'featureGroupOperationRunId': feature_group_operation_run_id})
+        return self._call_api(
+            'getExecuteFeatureGroupOperationResultPartCount',
+            'GET',
+            query_params={'featureGroupOperationRunId': feature_group_operation_run_id},
+        )
 
-    def download_execute_feature_group_operation_result_part_chunk(self, feature_group_operation_run_id: str, part: int, offset: int = 0, chunk_size: int = 10485760) -> io.BytesIO:
+    def download_execute_feature_group_operation_result_part_chunk(
+        self, feature_group_operation_run_id: str, part: int, offset: int = 0, chunk_size: int = 10485760
+    ) -> io.BytesIO:
         """Downloads a chunk of the result of the execution of feature group operation
 
         Args:
@@ -1396,7 +1572,17 @@ class ReadOnlyClient(BaseApiClient):
             part (int): The part number of the result
             offset (int): The offset in the part
             chunk_size (int): The size of the chunk"""
-        return self._call_api('downloadExecuteFeatureGroupOperationResultPartChunk', 'GET', query_params={'featureGroupOperationRunId': feature_group_operation_run_id, 'part': part, 'offset': offset, 'chunkSize': chunk_size}, streamable_response=True)
+        return self._call_api(
+            'downloadExecuteFeatureGroupOperationResultPartChunk',
+            'GET',
+            query_params={
+                'featureGroupOperationRunId': feature_group_operation_run_id,
+                'part': part,
+                'offset': offset,
+                'chunkSize': chunk_size,
+            },
+            streamable_response=True,
+        )
 
     def update_feature_group_version_limit(self, feature_group_id: str, version_limit: int) -> FeatureGroup:
         """Updates the version limit for the feature group.
@@ -1407,7 +1593,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroup: The updated feature group."""
-        return self._call_api('updateFeatureGroupVersionLimit', 'GET', query_params={'featureGroupId': feature_group_id, 'versionLimit': version_limit}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updateFeatureGroupVersionLimit',
+            'GET',
+            query_params={'featureGroupId': feature_group_id, 'versionLimit': version_limit},
+            parse_type=FeatureGroup,
+        )
 
     def get_feature_group_version_export_download_url(self, feature_group_export_id: str) -> FeatureGroupExportDownloadUrl:
         """Get a link to download the feature group version.
@@ -1417,7 +1608,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroupExportDownloadUrl: Instance containing the download URL and expiration time for the Feature Group Export."""
-        return self._call_api('getFeatureGroupVersionExportDownloadUrl', 'GET', query_params={'featureGroupExportId': feature_group_export_id}, parse_type=FeatureGroupExportDownloadUrl)
+        return self._call_api(
+            'getFeatureGroupVersionExportDownloadUrl',
+            'GET',
+            query_params={'featureGroupExportId': feature_group_export_id},
+            parse_type=FeatureGroupExportDownloadUrl,
+        )
 
     def describe_feature_group_export(self, feature_group_export_id: str) -> FeatureGroupExport:
         """A feature group export
@@ -1427,7 +1623,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroupExport: The feature group export object."""
-        return self._call_api('describeFeatureGroupExport', 'GET', query_params={'featureGroupExportId': feature_group_export_id}, parse_type=FeatureGroupExport)
+        return self._call_api(
+            'describeFeatureGroupExport',
+            'GET',
+            query_params={'featureGroupExportId': feature_group_export_id},
+            parse_type=FeatureGroupExport,
+        )
 
     def list_feature_group_exports(self, feature_group_id: str) -> List[FeatureGroupExport]:
         """Lists all of the feature group exports for the feature group
@@ -1437,14 +1638,24 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[FeatureGroupExport]: List of feature group exports"""
-        return self._call_api('listFeatureGroupExports', 'GET', query_params={'featureGroupId': feature_group_id}, parse_type=FeatureGroupExport)
+        return self._call_api(
+            'listFeatureGroupExports',
+            'GET',
+            query_params={'featureGroupId': feature_group_id},
+            parse_type=FeatureGroupExport,
+        )
 
     def get_feature_group_export_connector_errors(self, feature_group_export_id: str) -> io.BytesIO:
         """Returns a stream containing the write errors of the feature group export database connection, if any writes failed to the database connector.
 
         Args:
             feature_group_export_id (str): Unique identifier of the feature group export to get the errors for."""
-        return self._call_api('getFeatureGroupExportConnectorErrors', 'GET', query_params={'featureGroupExportId': feature_group_export_id}, streamable_response=True)
+        return self._call_api(
+            'getFeatureGroupExportConnectorErrors',
+            'GET',
+            query_params={'featureGroupExportId': feature_group_export_id},
+            streamable_response=True,
+        )
 
     def list_feature_group_modifiers(self, feature_group_id: str) -> ModificationLockInfo:
         """List the users who can modify a given feature group.
@@ -1454,9 +1665,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ModificationLockInfo: Information about the modification lock status and groups/organizations added to the feature group."""
-        return self._call_api('listFeatureGroupModifiers', 'GET', query_params={'featureGroupId': feature_group_id}, parse_type=ModificationLockInfo)
+        return self._call_api(
+            'listFeatureGroupModifiers',
+            'GET',
+            query_params={'featureGroupId': feature_group_id},
+            parse_type=ModificationLockInfo,
+        )
 
-    def get_materialization_logs(self, feature_group_version: str, stdout: bool = False, stderr: bool = False) -> FunctionLogs:
+    def get_materialization_logs(
+        self, feature_group_version: str, stdout: bool = False, stderr: bool = False
+    ) -> FunctionLogs:
         """Returns logs for a materialized feature group version.
 
         Args:
@@ -1466,9 +1684,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FunctionLogs: A function logs object."""
-        return self._call_api('getMaterializationLogs', 'GET', query_params={'featureGroupVersion': feature_group_version, 'stdout': stdout, 'stderr': stderr}, parse_type=FunctionLogs)
+        return self._call_api(
+            'getMaterializationLogs',
+            'GET',
+            query_params={'featureGroupVersion': feature_group_version, 'stdout': stdout, 'stderr': stderr},
+            parse_type=FunctionLogs,
+        )
 
-    def list_feature_group_versions(self, feature_group_id: str, limit: int = 100, start_after_version: str = None) -> List[FeatureGroupVersion]:
+    def list_feature_group_versions(
+        self, feature_group_id: str, limit: int = 100, start_after_version: str = None
+    ) -> List[FeatureGroupVersion]:
         """Retrieves a list of all feature group versions for the specified feature group.
 
         Args:
@@ -1478,7 +1703,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[FeatureGroupVersion]: A list of feature group versions."""
-        return self._call_api('listFeatureGroupVersions', 'GET', query_params={'featureGroupId': feature_group_id, 'limit': limit, 'startAfterVersion': start_after_version}, parse_type=FeatureGroupVersion)
+        return self._call_api(
+            'listFeatureGroupVersions',
+            'GET',
+            query_params={'featureGroupId': feature_group_id, 'limit': limit, 'startAfterVersion': start_after_version},
+            parse_type=FeatureGroupVersion,
+        )
 
     def describe_feature_group_version(self, feature_group_version: str) -> FeatureGroupVersion:
         """Describe a feature group version.
@@ -1488,9 +1718,20 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroupVersion: The feature group version."""
-        return self._call_api('describeFeatureGroupVersion', 'GET', query_params={'featureGroupVersion': feature_group_version}, parse_type=FeatureGroupVersion)
+        return self._call_api(
+            'describeFeatureGroupVersion',
+            'GET',
+            query_params={'featureGroupVersion': feature_group_version},
+            parse_type=FeatureGroupVersion,
+        )
 
-    def get_feature_group_version_metrics(self, feature_group_version: str, selected_columns: List = None, include_charts: bool = False, include_statistics: bool = True) -> DataMetrics:
+    def get_feature_group_version_metrics(
+        self,
+        feature_group_version: str,
+        selected_columns: List = None,
+        include_charts: bool = False,
+        include_statistics: bool = True,
+    ) -> DataMetrics:
         """Get metrics for a specific feature group version.
 
         Args:
@@ -1501,7 +1742,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DataMetrics: The metrics for the specified feature group version."""
-        return self._call_api('getFeatureGroupVersionMetrics', 'GET', query_params={'featureGroupVersion': feature_group_version, 'selectedColumns': selected_columns, 'includeCharts': include_charts, 'includeStatistics': include_statistics}, parse_type=DataMetrics)
+        return self._call_api(
+            'getFeatureGroupVersionMetrics',
+            'GET',
+            query_params={
+                'featureGroupVersion': feature_group_version,
+                'selectedColumns': selected_columns,
+                'includeCharts': include_charts,
+                'includeStatistics': include_statistics,
+            },
+            parse_type=DataMetrics,
+        )
 
     def get_feature_group_version_logs(self, feature_group_version: str) -> FeatureGroupVersionLogs:
         """Retrieves the feature group materialization logs.
@@ -1511,7 +1762,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroupVersionLogs: The logs for the specified feature group version."""
-        return self._call_api('getFeatureGroupVersionLogs', 'GET', query_params={'featureGroupVersion': feature_group_version}, parse_type=FeatureGroupVersionLogs)
+        return self._call_api(
+            'getFeatureGroupVersionLogs',
+            'GET',
+            query_params={'featureGroupVersion': feature_group_version},
+            parse_type=FeatureGroupVersionLogs,
+        )
 
     def describe_feature_group_template(self, feature_group_template_id: str) -> FeatureGroupTemplate:
         """Describe a Feature Group Template.
@@ -1521,9 +1777,20 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroupTemplate: The feature group template object."""
-        return self._call_api('describeFeatureGroupTemplate', 'GET', query_params={'featureGroupTemplateId': feature_group_template_id}, parse_type=FeatureGroupTemplate)
+        return self._call_api(
+            'describeFeatureGroupTemplate',
+            'GET',
+            query_params={'featureGroupTemplateId': feature_group_template_id},
+            parse_type=FeatureGroupTemplate,
+        )
 
-    def list_feature_group_templates(self, limit: int = 100, start_after_id: str = None, feature_group_id: str = None, should_include_system_templates: bool = False) -> List[FeatureGroupTemplate]:
+    def list_feature_group_templates(
+        self,
+        limit: int = 100,
+        start_after_id: str = None,
+        feature_group_id: str = None,
+        should_include_system_templates: bool = False,
+    ) -> List[FeatureGroupTemplate]:
         """List feature group templates, optionally scoped by the feature group that created the templates.
 
         Args:
@@ -1534,9 +1801,25 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[FeatureGroupTemplate]: All the feature groups in the organization, optionally limited by the feature group that created the template(s)."""
-        return self._call_api('listFeatureGroupTemplates', 'GET', query_params={'limit': limit, 'startAfterId': start_after_id, 'featureGroupId': feature_group_id, 'shouldIncludeSystemTemplates': should_include_system_templates}, parse_type=FeatureGroupTemplate)
+        return self._call_api(
+            'listFeatureGroupTemplates',
+            'GET',
+            query_params={
+                'limit': limit,
+                'startAfterId': start_after_id,
+                'featureGroupId': feature_group_id,
+                'shouldIncludeSystemTemplates': should_include_system_templates,
+            },
+            parse_type=FeatureGroupTemplate,
+        )
 
-    def list_project_feature_group_templates(self, project_id: str, limit: int = 100, start_after_id: str = None, should_include_all_system_templates: bool = False) -> List[FeatureGroupTemplate]:
+    def list_project_feature_group_templates(
+        self,
+        project_id: str,
+        limit: int = 100,
+        start_after_id: str = None,
+        should_include_all_system_templates: bool = False,
+    ) -> List[FeatureGroupTemplate]:
         """List feature group templates for feature groups associated with the project.
 
         Args:
@@ -1547,7 +1830,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[FeatureGroupTemplate]: All the feature groups in the organization, optionally limited by the feature group that created the template(s)."""
-        return self._call_api('listProjectFeatureGroupTemplates', 'GET', query_params={'projectId': project_id, 'limit': limit, 'startAfterId': start_after_id, 'shouldIncludeAllSystemTemplates': should_include_all_system_templates}, parse_type=FeatureGroupTemplate)
+        return self._call_api(
+            'listProjectFeatureGroupTemplates',
+            'GET',
+            query_params={
+                'projectId': project_id,
+                'limit': limit,
+                'startAfterId': start_after_id,
+                'shouldIncludeAllSystemTemplates': should_include_all_system_templates,
+            },
+            parse_type=FeatureGroupTemplate,
+        )
 
     def suggest_feature_group_template_for_feature_group(self, feature_group_id: str) -> FeatureGroupTemplate:
         """Suggest values for a feature gruop template, based on a feature group.
@@ -1557,7 +1850,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroupTemplate: The suggested feature group template."""
-        return self._call_api('suggestFeatureGroupTemplateForFeatureGroup', 'GET', query_params={'featureGroupId': feature_group_id}, parse_type=FeatureGroupTemplate)
+        return self._call_api(
+            'suggestFeatureGroupTemplateForFeatureGroup',
+            'GET',
+            query_params={'featureGroupId': feature_group_id},
+            parse_type=FeatureGroupTemplate,
+        )
 
     def get_dataset_schema(self, dataset_id: str) -> List[DatasetColumn]:
         """Retrieves the column schema of a dataset.
@@ -1569,7 +1867,15 @@ class ReadOnlyClient(BaseApiClient):
             list[DatasetColumn]: List of column schema definitions."""
         return self._call_api('getDatasetSchema', 'GET', query_params={'datasetId': dataset_id}, parse_type=DatasetColumn)
 
-    def set_dataset_database_connector_config(self, dataset_id: str, database_connector_id: str, object_name: str = None, columns: str = None, query_arguments: str = None, sql_query: str = None):
+    def set_dataset_database_connector_config(
+        self,
+        dataset_id: str,
+        database_connector_id: str,
+        object_name: str = None,
+        columns: str = None,
+        query_arguments: str = None,
+        sql_query: str = None,
+    ):
         """Sets database connector config for a dataset. This method is currently only supported for streaming datasets.
 
         Args:
@@ -1579,9 +1885,26 @@ class ReadOnlyClient(BaseApiClient):
             columns (str): The columns to query from the external service object.
             query_arguments (str): Additional query arguments to filter the data.
             sql_query (str): The full SQL query to use when fetching data. If present, this parameter will override `object_name`, `columns` and `query_arguments`."""
-        return self._call_api('setDatasetDatabaseConnectorConfig', 'GET', query_params={'datasetId': dataset_id, 'databaseConnectorId': database_connector_id, 'objectName': object_name, 'columns': columns, 'queryArguments': query_arguments, 'sqlQuery': sql_query})
+        return self._call_api(
+            'setDatasetDatabaseConnectorConfig',
+            'GET',
+            query_params={
+                'datasetId': dataset_id,
+                'databaseConnectorId': database_connector_id,
+                'objectName': object_name,
+                'columns': columns,
+                'queryArguments': query_arguments,
+                'sqlQuery': sql_query,
+            },
+        )
 
-    def get_dataset_version_metrics(self, dataset_version: str, selected_columns: List = None, include_charts: bool = False, include_statistics: bool = True) -> DataMetrics:
+    def get_dataset_version_metrics(
+        self,
+        dataset_version: str,
+        selected_columns: List = None,
+        include_charts: bool = False,
+        include_statistics: bool = True,
+    ) -> DataMetrics:
         """Get metrics for a specific dataset version.
 
         Args:
@@ -1592,7 +1915,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DataMetrics: The metrics for the specified Dataset version."""
-        return self._call_api('getDatasetVersionMetrics', 'GET', query_params={'datasetVersion': dataset_version, 'selectedColumns': selected_columns, 'includeCharts': include_charts, 'includeStatistics': include_statistics}, parse_type=DataMetrics)
+        return self._call_api(
+            'getDatasetVersionMetrics',
+            'GET',
+            query_params={
+                'datasetVersion': dataset_version,
+                'selectedColumns': selected_columns,
+                'includeCharts': include_charts,
+                'includeStatistics': include_statistics,
+            },
+            parse_type=DataMetrics,
+        )
 
     def update_dataset_version_limit(self, dataset_id: str, version_limit: int) -> Dataset:
         """Updates the version limit for the specified dataset.
@@ -1603,7 +1936,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             Dataset: The updated dataset."""
-        return self._call_api('updateDatasetVersionLimit', 'GET', query_params={'datasetId': dataset_id, 'versionLimit': version_limit}, parse_type=Dataset)
+        return self._call_api(
+            'updateDatasetVersionLimit',
+            'GET',
+            query_params={'datasetId': dataset_id, 'versionLimit': version_limit},
+            parse_type=Dataset,
+        )
 
     def get_file_connector_instructions(self, bucket: str, write_permission: bool = False) -> FileConnectorInstructions:
         """Retrieves verification information to create a data connector to a cloud storage bucket.
@@ -1614,10 +1952,15 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FileConnectorInstructions: An object with a full description of the cloud storage bucket authentication options and bucket policy. Returns an error message if the parameters are invalid."""
-        return self._call_api('getFileConnectorInstructions', 'GET', query_params={'bucket': bucket, 'writePermission': write_permission}, parse_type=FileConnectorInstructions)
+        return self._call_api(
+            'getFileConnectorInstructions',
+            'GET',
+            query_params={'bucket': bucket, 'writePermission': write_permission},
+            parse_type=FileConnectorInstructions,
+        )
 
     def list_database_connectors(self) -> List[DatabaseConnector]:
-        """Retrieves a list of all database connectors along with their associated attributes.
+        """Retrieves the database connectors of the organization that the caller may use, along with their associated attributes.
 
         Returns:
             list[DatabaseConnector]: An object containing the database connector and its attributes."""
@@ -1636,9 +1979,15 @@ class ReadOnlyClient(BaseApiClient):
         Args:
             database_connector_id (str): Unique string identifier for the database connector.
             fetch_raw_data (bool): If true, return unfiltered objects."""
-        return self._call_api('listDatabaseConnectorObjects', 'GET', query_params={'databaseConnectorId': database_connector_id, 'fetchRawData': fetch_raw_data})
+        return self._call_api(
+            'listDatabaseConnectorObjects',
+            'GET',
+            query_params={'databaseConnectorId': database_connector_id, 'fetchRawData': fetch_raw_data},
+        )
 
-    def get_database_connector_object_schema(self, database_connector_id: str, object_name: str, fetch_raw_data: bool = False) -> DatabaseConnectorSchema:
+    def get_database_connector_object_schema(
+        self, database_connector_id: str, object_name: str, fetch_raw_data: bool = False
+    ) -> DatabaseConnectorSchema:
         """Get the schema of an object in an database connector.
 
         Args:
@@ -1648,7 +1997,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DatabaseConnectorSchema: The schema of the object."""
-        return self._call_api('getDatabaseConnectorObjectSchema', 'GET', query_params={'databaseConnectorId': database_connector_id, 'objectName': object_name, 'fetchRawData': fetch_raw_data}, parse_type=DatabaseConnectorSchema)
+        return self._call_api(
+            'getDatabaseConnectorObjectSchema',
+            'GET',
+            query_params={
+                'databaseConnectorId': database_connector_id,
+                'objectName': object_name,
+                'fetchRawData': fetch_raw_data,
+            },
+            parse_type=DatabaseConnectorSchema,
+        )
 
     def query_database_connector(self, database_connector_id: str, query: str) -> list:
         """Runs a query in the specified database connector.
@@ -1656,7 +2014,12 @@ class ReadOnlyClient(BaseApiClient):
         Args:
             database_connector_id (str): A unique string identifier for the database connector.
             query (str): The query to be run in the database connector."""
-        return self._proxy_request('queryDatabaseConnector', 'GET', query_params={'databaseConnectorId': database_connector_id, 'query': query}, is_sync=True)
+        return self._proxy_request(
+            'queryDatabaseConnector',
+            'GET',
+            query_params={'databaseConnectorId': database_connector_id, 'query': query},
+            is_sync=True,
+        )
 
     def query_database_connector_datallm(self, database_connector_id: str, query: str, role: str = None) -> list:
         """Runs a read-only query in the specified database connector. This API is specifically designed for DataLLM
@@ -1668,7 +2031,12 @@ class ReadOnlyClient(BaseApiClient):
             database_connector_id (str): A unique string identifier for the database connector.
             query (str): The query to be run in the database connector (must be read-only).
             role (str): User-level Snowflake connections only: the role to run the query as. Defaults to the role the connection logs in as (the organization's Snowflake connector role, or the user's default role)."""
-        return self._proxy_request('queryDatabaseConnectorDatallm', 'GET', query_params={'databaseConnectorId': database_connector_id, 'query': query, 'role': role}, is_sync=True)
+        return self._proxy_request(
+            'queryDatabaseConnectorDatallm',
+            'GET',
+            query_params={'databaseConnectorId': database_connector_id, 'query': query, 'role': role},
+            is_sync=True,
+        )
 
     def get_database_connector_auth(self, database_connector_id: str) -> DatabaseConnector:
         """Get the authentication details for a given database connector.
@@ -1678,10 +2046,15 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DatabaseConnector: The database connector with the authentication details."""
-        return self._call_api('getDatabaseConnectorAuth', 'GET', query_params={'databaseConnectorId': database_connector_id}, parse_type=DatabaseConnector)
+        return self._call_api(
+            'getDatabaseConnectorAuth',
+            'GET',
+            query_params={'databaseConnectorId': database_connector_id},
+            parse_type=DatabaseConnector,
+        )
 
     def list_application_connectors(self) -> List[ApplicationConnector]:
-        """Retrieves a list of all application connectors along with their associated attributes.
+        """Retrieves the application connectors that the caller may use, along with their associated attributes.
 
         Returns:
             list[ApplicationConnector]: A list of application connectors."""
@@ -1692,9 +2065,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Args:
             application_connector_id (str): Unique string identifier for the application connector."""
-        return self._call_api('listApplicationConnectorObjects', 'GET', query_params={'applicationConnectorId': application_connector_id})
+        return self._call_api(
+            'listApplicationConnectorObjects', 'GET', query_params={'applicationConnectorId': application_connector_id}
+        )
 
-    def get_connector_auth(self, service: Union[ApplicationConnectorType, str] = None, application_connector_id: str = None, scopes: List = None, generic_oauth_service: str = None) -> UnifiedConnector:
+    def get_connector_auth(
+        self,
+        service: Union[ApplicationConnectorType, str] = None,
+        application_connector_id: str = None,
+        scopes: List = None,
+        generic_oauth_service: str = None,
+    ) -> UnifiedConnector:
         """Get the authentication details for a given connector. For user level connectors, the service is required. For org level connectors, the application_connector_id is required.
 
         Args:
@@ -1705,9 +2086,25 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             UnifiedConnector: The application connector with the authentication details."""
-        return self._call_api('getConnectorAuth', 'GET', query_params={'service': service, 'applicationConnectorId': application_connector_id, 'scopes': scopes, 'genericOauthService': generic_oauth_service}, parse_type=UnifiedConnector)
+        return self._call_api(
+            'getConnectorAuth',
+            'GET',
+            query_params={
+                'service': service,
+                'applicationConnectorId': application_connector_id,
+                'scopes': scopes,
+                'genericOauthService': generic_oauth_service,
+            },
+            parse_type=UnifiedConnector,
+        )
 
-    def get_user_connector_auth(self, service: Union[ApplicationConnectorType, str], scopes: List = None, generic_oauth_service: str = None, config_connector: str = None) -> UnifiedConnector:
+    def get_user_connector_auth(
+        self,
+        service: Union[ApplicationConnectorType, str],
+        scopes: List = None,
+        generic_oauth_service: str = None,
+        config_connector: str = None,
+    ) -> UnifiedConnector:
         """Get the authentication details for a given user level connector.
 
         Args:
@@ -1718,7 +2115,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             UnifiedConnector: The application connector with the authentication details."""
-        return self._call_api('getUserConnectorAuth', 'GET', query_params={'service': service, 'scopes': scopes, 'genericOauthService': generic_oauth_service, 'configConnector': config_connector}, parse_type=UnifiedConnector)
+        return self._call_api(
+            'getUserConnectorAuth',
+            'GET',
+            query_params={
+                'service': service,
+                'scopes': scopes,
+                'genericOauthService': generic_oauth_service,
+                'configConnector': config_connector,
+            },
+            parse_type=UnifiedConnector,
+        )
 
     def get_org_connector_auth(self, deployment_conversation_id: str = None) -> UnifiedConnector:
         """Returns org-level connector auth bound to a deployment conversation. Currently
@@ -1731,7 +2138,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             UnifiedConnector: The org-level connector with the authentication details."""
-        return self._call_api('getOrgConnectorAuth', 'GET', query_params={'deploymentConversationId': deployment_conversation_id}, parse_type=UnifiedConnector)
+        return self._call_api(
+            'getOrgConnectorAuth',
+            'GET',
+            query_params={'deploymentConversationId': deployment_conversation_id},
+            parse_type=UnifiedConnector,
+        )
 
     def get_user_mcp_connector_auth(self, mcp_server_name: str = None) -> ApplicationConnector:
         """Get the auth for a MCP connector
@@ -1741,7 +2153,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ApplicationConnector: The MCP connector"""
-        return self._call_api('getUserMcpConnectorAuth', 'GET', query_params={'mcpServerName': mcp_server_name}, parse_type=ApplicationConnector)
+        return self._call_api(
+            'getUserMcpConnectorAuth',
+            'GET',
+            query_params={'mcpServerName': mcp_server_name},
+            parse_type=ApplicationConnector,
+        )
 
     def list_streaming_connectors(self) -> List[StreamingConnector]:
         """Retrieves a list of all streaming connectors along with their corresponding attributes.
@@ -1794,7 +2211,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[Dataset]: List of datasets."""
-        return self._call_api('listDatasets', 'GET', query_params={'limit': limit, 'startAfterId': start_after_id, 'excludeStreaming': exclude_streaming}, parse_type=Dataset)
+        return self._call_api(
+            'listDatasets',
+            'GET',
+            query_params={'limit': limit, 'startAfterId': start_after_id, 'excludeStreaming': exclude_streaming},
+            parse_type=Dataset,
+        )
 
     def describe_dataset(self, dataset_id: str) -> Dataset:
         """Retrieves a full description of the specified dataset, with attributes such as its ID, name, source type, etc.
@@ -1814,9 +2236,13 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DatasetVersion: The dataset version."""
-        return self._call_api('describeDatasetVersion', 'GET', query_params={'datasetVersion': dataset_version}, parse_type=DatasetVersion)
+        return self._call_api(
+            'describeDatasetVersion', 'GET', query_params={'datasetVersion': dataset_version}, parse_type=DatasetVersion
+        )
 
-    def list_dataset_versions(self, dataset_id: str, limit: int = 100, start_after_version: str = None) -> List[DatasetVersion]:
+    def list_dataset_versions(
+        self, dataset_id: str, limit: int = 100, start_after_version: str = None
+    ) -> List[DatasetVersion]:
         """Retrieves a list of all dataset versions for the specified dataset.
 
         A version that has no data yet, such as an upload still in progress, is not listed.
@@ -1829,7 +2255,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[DatasetVersion]: A list of dataset versions."""
-        return self._call_api('listDatasetVersions', 'GET', query_params={'datasetId': dataset_id, 'limit': limit, 'startAfterVersion': start_after_version}, parse_type=DatasetVersion)
+        return self._call_api(
+            'listDatasetVersions',
+            'GET',
+            query_params={'datasetId': dataset_id, 'limit': limit, 'startAfterVersion': start_after_version},
+            parse_type=DatasetVersion,
+        )
 
     def get_dataset_version_logs(self, dataset_version: str) -> DatasetVersionLogs:
         """Retrieves the dataset import logs.
@@ -1839,14 +2270,18 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DatasetVersionLogs: The logs for the specified dataset version."""
-        return self._call_api('getDatasetVersionLogs', 'GET', query_params={'datasetVersion': dataset_version}, parse_type=DatasetVersionLogs)
+        return self._call_api(
+            'getDatasetVersionLogs', 'GET', query_params={'datasetVersion': dataset_version}, parse_type=DatasetVersionLogs
+        )
 
     def get_docstore_document(self, doc_id: str) -> io.BytesIO:
         """Return a document store document by id.
 
         Args:
             doc_id (str): Unique Docstore string identifier for the document."""
-        return self._proxy_request('getDocstoreDocument', 'GET', query_params={'docId': doc_id}, is_sync=True, streamable_response=True)
+        return self._proxy_request(
+            'getDocstoreDocument', 'GET', query_params={'docId': doc_id}, is_sync=True, streamable_response=True
+        )
 
     def get_docstore_image(self, doc_id: str, max_width: int = None, max_height: int = None) -> io.BytesIO:
         """Return a document store image by id.
@@ -1855,7 +2290,13 @@ class ReadOnlyClient(BaseApiClient):
             doc_id (str): A unique Docstore string identifier for the image.
             max_width (int): Rescales the returned image so the width is less than or equal to the given maximum width, while preserving the aspect ratio.
             max_height (int): Rescales the returned image so the height is less than or equal to the given maximum height, while preserving the aspect ratio."""
-        return self._proxy_request('getDocstoreImage', 'GET', query_params={'docId': doc_id, 'maxWidth': max_width, 'maxHeight': max_height}, is_sync=True, streamable_response=True)
+        return self._proxy_request(
+            'getDocstoreImage',
+            'GET',
+            query_params={'docId': doc_id, 'maxWidth': max_width, 'maxHeight': max_height},
+            is_sync=True,
+            streamable_response=True,
+        )
 
     def get_docstore_video_thumbnail(self, doc_id: str, max_width: int = None, max_height: int = None) -> io.BytesIO:
         """Return a still frame for a document store video by id.
@@ -1864,7 +2305,13 @@ class ReadOnlyClient(BaseApiClient):
             doc_id (str): A unique Docstore string identifier for the video.
             max_width (int): Rescales the returned frame so the width is less than or equal to the given maximum width, while preserving the aspect ratio.
             max_height (int): Rescales the returned frame so the height is less than or equal to the given maximum height, while preserving the aspect ratio."""
-        return self._proxy_request('getDocstoreVideoThumbnail', 'GET', query_params={'docId': doc_id, 'maxWidth': max_width, 'maxHeight': max_height}, is_sync=True, streamable_response=True)
+        return self._proxy_request(
+            'getDocstoreVideoThumbnail',
+            'GET',
+            query_params={'docId': doc_id, 'maxWidth': max_width, 'maxHeight': max_height},
+            is_sync=True,
+            streamable_response=True,
+        )
 
     def describe_train_test_data_split_feature_group(self, model_id: str) -> FeatureGroup:
         """Get the train and test data split for a trained model by its unique identifier. This is only supported for models with custom algorithms.
@@ -1874,7 +2321,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroup: The feature group containing the training data and fold information."""
-        return self._call_api('describeTrainTestDataSplitFeatureGroup', 'GET', query_params={'modelId': model_id}, parse_type=FeatureGroup)
+        return self._call_api(
+            'describeTrainTestDataSplitFeatureGroup', 'GET', query_params={'modelId': model_id}, parse_type=FeatureGroup
+        )
 
     def describe_train_test_data_split_feature_group_version(self, model_version: str) -> FeatureGroupVersion:
         """Get the train and test data split for a trained model by model version. This is only supported for models with custom algorithms.
@@ -1884,7 +2333,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureGroupVersion: The feature group version containing the training data and folds information."""
-        return self._call_api('describeTrainTestDataSplitFeatureGroupVersion', 'GET', query_params={'modelVersion': model_version}, parse_type=FeatureGroupVersion)
+        return self._call_api(
+            'describeTrainTestDataSplitFeatureGroupVersion',
+            'GET',
+            query_params={'modelVersion': model_version},
+            parse_type=FeatureGroupVersion,
+        )
 
     def list_models(self, project_id: str) -> List[Model]:
         """Retrieves the list of models in the specified project.
@@ -1906,7 +2360,9 @@ class ReadOnlyClient(BaseApiClient):
             Model: Description of the model."""
         return self._call_api('describeModel', 'GET', query_params={'modelId': model_id}, parse_type=Model)
 
-    def get_model_metrics(self, model_id: str, model_version: str = None, return_graphs: bool = False, validation: bool = False) -> ModelMetrics:
+    def get_model_metrics(
+        self, model_id: str, model_version: str = None, return_graphs: bool = False, validation: bool = False
+    ) -> ModelMetrics:
         """Retrieves metrics for all the algorithms trained in this model version.
 
         If only the model's unique identifier (model_id) is specified, the latest trained version of the model (model_version) is used.
@@ -1920,7 +2376,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ModelMetrics: An object containing the model metrics and explanations for what each metric means."""
-        return self._call_api('getModelMetrics', 'GET', query_params={'modelId': model_id, 'modelVersion': model_version, 'returnGraphs': return_graphs, 'validation': validation}, parse_type=ModelMetrics)
+        return self._call_api(
+            'getModelMetrics',
+            'GET',
+            query_params={
+                'modelId': model_id,
+                'modelVersion': model_version,
+                'returnGraphs': return_graphs,
+                'validation': validation,
+            },
+            parse_type=ModelMetrics,
+        )
 
     def get_feature_group_schemas_for_model_version(self, model_version: str) -> List[ModelVersionFeatureGroupSchema]:
         """Gets the schema (including feature mappings) for all feature groups used in the model version.
@@ -1930,7 +2396,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[ModelVersionFeatureGroupSchema]: List of schema for all feature groups used in the model version."""
-        return self._call_api('getFeatureGroupSchemasForModelVersion', 'GET', query_params={'modelVersion': model_version}, parse_type=ModelVersionFeatureGroupSchema)
+        return self._call_api(
+            'getFeatureGroupSchemasForModelVersion',
+            'GET',
+            query_params={'modelVersion': model_version},
+            parse_type=ModelVersionFeatureGroupSchema,
+        )
 
     def list_model_versions(self, model_id: str, limit: int = 100, start_after_version: str = None) -> List[ModelVersion]:
         """Retrieves a list of versions for a given model.
@@ -1942,7 +2413,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[ModelVersion]: An array of model versions."""
-        return self._call_api('listModelVersions', 'GET', query_params={'modelId': model_id, 'limit': limit, 'startAfterVersion': start_after_version}, parse_type=ModelVersion)
+        return self._call_api(
+            'listModelVersions',
+            'GET',
+            query_params={'modelId': model_id, 'limit': limit, 'startAfterVersion': start_after_version},
+            parse_type=ModelVersion,
+        )
 
     def describe_model_version(self, model_version: str) -> ModelVersion:
         """Retrieves a full description of the specified model version.
@@ -1952,7 +2428,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ModelVersion: A model version."""
-        return self._call_api('describeModelVersion', 'GET', query_params={'modelVersion': model_version}, parse_type=ModelVersion)
+        return self._call_api(
+            'describeModelVersion', 'GET', query_params={'modelVersion': model_version}, parse_type=ModelVersion
+        )
 
     def get_feature_importance_by_model_version(self, model_version: str) -> FeatureImportance:
         """Gets the feature importance calculated by various methods for the model.
@@ -1962,7 +2440,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureImportance: Feature importances for the model."""
-        return self._call_api('getFeatureImportanceByModelVersion', 'GET', query_params={'modelVersion': model_version}, parse_type=FeatureImportance)
+        return self._call_api(
+            'getFeatureImportanceByModelVersion',
+            'GET',
+            query_params={'modelVersion': model_version},
+            parse_type=FeatureImportance,
+        )
 
     def get_training_data_logs(self, model_version: str) -> List[DataPrepLogs]:
         """Retrieves the data preparation logs during model training.
@@ -1972,7 +2455,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[DataPrepLogs]: A list of logs."""
-        return self._call_api('getTrainingDataLogs', 'GET', query_params={'modelVersion': model_version}, parse_type=DataPrepLogs)
+        return self._call_api(
+            'getTrainingDataLogs', 'GET', query_params={'modelVersion': model_version}, parse_type=DataPrepLogs
+        )
 
     def get_training_logs(self, model_version: str, stdout: bool = False, stderr: bool = False) -> FunctionLogs:
         """Returns training logs for the model.
@@ -1984,7 +2469,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FunctionLogs: A function logs object."""
-        return self._call_api('getTrainingLogs', 'GET', query_params={'modelVersion': model_version, 'stdout': stdout, 'stderr': stderr}, parse_type=FunctionLogs)
+        return self._call_api(
+            'getTrainingLogs',
+            'GET',
+            query_params={'modelVersion': model_version, 'stdout': stdout, 'stderr': stderr},
+            parse_type=FunctionLogs,
+        )
 
     def describe_model_artifacts_export(self, model_artifacts_export_id: str) -> ModelArtifactsExport:
         """Get the description and status of the model artifacts export.
@@ -1994,7 +2484,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ModelArtifactsExport: Object describing the export and its status."""
-        return self._call_api('describeModelArtifactsExport', 'GET', query_params={'modelArtifactsExportId': model_artifacts_export_id}, parse_type=ModelArtifactsExport)
+        return self._call_api(
+            'describeModelArtifactsExport',
+            'GET',
+            query_params={'modelArtifactsExportId': model_artifacts_export_id},
+            parse_type=ModelArtifactsExport,
+        )
 
     def list_model_artifacts_exports(self, model_id: str, limit: int = 25) -> List[ModelArtifactsExport]:
         """List all the model artifacts exports.
@@ -2005,7 +2500,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[ModelArtifactsExport]: List of model artifacts exports."""
-        return self._call_api('listModelArtifactsExports', 'GET', query_params={'modelId': model_id, 'limit': limit}, parse_type=ModelArtifactsExport)
+        return self._call_api(
+            'listModelArtifactsExports',
+            'GET',
+            query_params={'modelId': model_id, 'limit': limit},
+            parse_type=ModelArtifactsExport,
+        )
 
     def list_model_monitors(self, project_id: str, limit: int = None) -> List[ModelMonitor]:
         """Retrieves the list of model monitors in the specified project.
@@ -2016,7 +2516,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[ModelMonitor]: A list of model monitors."""
-        return self._call_api('listModelMonitors', 'GET', query_params={'projectId': project_id, 'limit': limit}, parse_type=ModelMonitor)
+        return self._call_api(
+            'listModelMonitors', 'GET', query_params={'projectId': project_id, 'limit': limit}, parse_type=ModelMonitor
+        )
 
     def describe_model_monitor(self, model_monitor_id: str) -> ModelMonitor:
         """Retrieves a full description of the specified model monitor.
@@ -2026,7 +2528,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ModelMonitor: Description of the model monitor."""
-        return self._call_api('describeModelMonitor', 'GET', query_params={'modelMonitorId': model_monitor_id}, parse_type=ModelMonitor)
+        return self._call_api(
+            'describeModelMonitor', 'GET', query_params={'modelMonitorId': model_monitor_id}, parse_type=ModelMonitor
+        )
 
     def get_prediction_drift(self, model_monitor_version: str) -> DriftDistributions:
         """Gets the label and prediction drifts for a model monitor.
@@ -2036,7 +2540,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DriftDistributions: Object describing training and prediction output label and prediction distributions."""
-        return self._call_api('getPredictionDrift', 'GET', query_params={'modelMonitorVersion': model_monitor_version}, parse_type=DriftDistributions)
+        return self._call_api(
+            'getPredictionDrift',
+            'GET',
+            query_params={'modelMonitorVersion': model_monitor_version},
+            parse_type=DriftDistributions,
+        )
 
     def get_model_monitor_summary(self, model_monitor_id: str) -> ModelMonitorSummary:
         """Gets the summary of a model monitor across versions.
@@ -2046,9 +2555,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ModelMonitorSummary: An object describing integrity, bias violations, model accuracy and drift for the model monitor."""
-        return self._call_api('getModelMonitorSummary', 'GET', query_params={'modelMonitorId': model_monitor_id}, parse_type=ModelMonitorSummary)
+        return self._call_api(
+            'getModelMonitorSummary',
+            'GET',
+            query_params={'modelMonitorId': model_monitor_id},
+            parse_type=ModelMonitorSummary,
+        )
 
-    def list_model_monitor_versions(self, model_monitor_id: str, limit: int = 100, start_after_version: str = None) -> List[ModelMonitorVersion]:
+    def list_model_monitor_versions(
+        self, model_monitor_id: str, limit: int = 100, start_after_version: str = None
+    ) -> List[ModelMonitorVersion]:
         """Retrieves a list of versions for a given model monitor.
 
         Args:
@@ -2058,7 +2574,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[ModelMonitorVersion]: A list of model monitor versions."""
-        return self._call_api('listModelMonitorVersions', 'GET', query_params={'modelMonitorId': model_monitor_id, 'limit': limit, 'startAfterVersion': start_after_version}, parse_type=ModelMonitorVersion)
+        return self._call_api(
+            'listModelMonitorVersions',
+            'GET',
+            query_params={'modelMonitorId': model_monitor_id, 'limit': limit, 'startAfterVersion': start_after_version},
+            parse_type=ModelMonitorVersion,
+        )
 
     def describe_model_monitor_version(self, model_monitor_version: str) -> ModelMonitorVersion:
         """Retrieves a full description of the specified model monitor version.
@@ -2068,9 +2589,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ModelMonitorVersion: A model monitor version."""
-        return self._call_api('describeModelMonitorVersion', 'GET', query_params={'modelMonitorVersion': model_monitor_version}, parse_type=ModelMonitorVersion)
+        return self._call_api(
+            'describeModelMonitorVersion',
+            'GET',
+            query_params={'modelMonitorVersion': model_monitor_version},
+            parse_type=ModelMonitorVersion,
+        )
 
-    def model_monitor_version_metric_data(self, model_monitor_version: str, metric_type: str, actual_values_to_detail: list = None) -> ModelMonitorVersionMetricData:
+    def model_monitor_version_metric_data(
+        self, model_monitor_version: str, metric_type: str, actual_values_to_detail: list = None
+    ) -> ModelMonitorVersionMetricData:
         """Provides the data needed for decile metrics associated with the model monitor.
 
         Args:
@@ -2080,7 +2608,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ModelMonitorVersionMetricData: Data associated with the metric."""
-        return self._call_api('modelMonitorVersionMetricData', 'GET', query_params={'modelMonitorVersion': model_monitor_version, 'metricType': metric_type, 'actualValuesToDetail': actual_values_to_detail}, parse_type=ModelMonitorVersionMetricData)
+        return self._call_api(
+            'modelMonitorVersionMetricData',
+            'GET',
+            query_params={
+                'modelMonitorVersion': model_monitor_version,
+                'metricType': metric_type,
+                'actualValuesToDetail': actual_values_to_detail,
+            },
+            parse_type=ModelMonitorVersionMetricData,
+        )
 
     def list_organization_model_monitors(self, only_starred: bool = False) -> List[ModelMonitor]:
         """Gets a list of Model Monitors for an organization.
@@ -2090,9 +2627,13 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[ModelMonitor]: A list of Model Monitors."""
-        return self._call_api('listOrganizationModelMonitors', 'GET', query_params={'onlyStarred': only_starred}, parse_type=ModelMonitor)
+        return self._call_api(
+            'listOrganizationModelMonitors', 'GET', query_params={'onlyStarred': only_starred}, parse_type=ModelMonitor
+        )
 
-    def get_model_monitor_chart_from_organization(self, chart_type: str, limit: int = 15) -> List[ModelMonitorSummaryFromOrg]:
+    def get_model_monitor_chart_from_organization(
+        self, chart_type: str, limit: int = 15
+    ) -> List[ModelMonitorSummaryFromOrg]:
         """Gets a list of model monitor summaries across monitors for an organization.
 
         Args:
@@ -2101,14 +2642,21 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[ModelMonitorSummaryFromOrg]: List of ModelMonitorSummaryForOrganization objects describing accuracy, bias, drift, or integrity for all model monitors in an organization."""
-        return self._call_api('getModelMonitorChartFromOrganization', 'GET', query_params={'chartType': chart_type, 'limit': limit}, parse_type=ModelMonitorSummaryFromOrg)
+        return self._call_api(
+            'getModelMonitorChartFromOrganization',
+            'GET',
+            query_params={'chartType': chart_type, 'limit': limit},
+            parse_type=ModelMonitorSummaryFromOrg,
+        )
 
     def get_model_monitor_summary_from_organization(self) -> List[ModelMonitorOrgSummary]:
         """Gets a consolidated summary of model monitors for an organization.
 
         Returns:
             list[ModelMonitorOrgSummary]: A list of `ModelMonitorSummaryForOrganization` objects describing accuracy, bias, drift, and integrity for all model monitors in an organization."""
-        return self._call_api('getModelMonitorSummaryFromOrganization', 'GET', query_params={}, parse_type=ModelMonitorOrgSummary)
+        return self._call_api(
+            'getModelMonitorSummaryFromOrganization', 'GET', query_params={}, parse_type=ModelMonitorOrgSummary
+        )
 
     def list_eda(self, project_id: str) -> List[Eda]:
         """Retrieves the list of Exploratory Data Analysis (EDA) in the specified project.
@@ -2140,7 +2688,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[EdaVersion]: A list of EDA versions."""
-        return self._call_api('listEdaVersions', 'GET', query_params={'edaId': eda_id, 'limit': limit, 'startAfterVersion': start_after_version}, parse_type=EdaVersion)
+        return self._call_api(
+            'listEdaVersions',
+            'GET',
+            query_params={'edaId': eda_id, 'limit': limit, 'startAfterVersion': start_after_version},
+            parse_type=EdaVersion,
+        )
 
     def describe_eda_version(self, eda_version: str) -> EdaVersion:
         """Retrieves a full description of the specified EDA version.
@@ -2160,7 +2713,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             EdaCollinearity: An object with a record of correlations between each feature for the EDA."""
-        return self._call_api('getEdaCollinearity', 'GET', query_params={'edaVersion': eda_version}, parse_type=EdaCollinearity)
+        return self._call_api(
+            'getEdaCollinearity', 'GET', query_params={'edaVersion': eda_version}, parse_type=EdaCollinearity
+        )
 
     def get_eda_data_consistency(self, eda_version: str, transformation_feature: str = None) -> EdaDataConsistency:
         """Gets the data consistency for the Exploratory Data Analysis.
@@ -2171,7 +2726,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             EdaDataConsistency: Object with duplication, deletion, and transformation data for data consistency analysis for an EDA."""
-        return self._call_api('getEdaDataConsistency', 'GET', query_params={'edaVersion': eda_version, 'transformationFeature': transformation_feature}, parse_type=EdaDataConsistency)
+        return self._call_api(
+            'getEdaDataConsistency',
+            'GET',
+            query_params={'edaVersion': eda_version, 'transformationFeature': transformation_feature},
+            parse_type=EdaDataConsistency,
+        )
 
     def get_collinearity_for_feature(self, eda_version: str, feature_name: str = None) -> EdaFeatureCollinearity:
         """Gets the Collinearity for the given feature from the Exploratory Data Analysis.
@@ -2182,9 +2742,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             EdaFeatureCollinearity: Object with a record of correlations for the provided feature for an EDA."""
-        return self._call_api('getCollinearityForFeature', 'GET', query_params={'edaVersion': eda_version, 'featureName': feature_name}, parse_type=EdaFeatureCollinearity)
+        return self._call_api(
+            'getCollinearityForFeature',
+            'GET',
+            query_params={'edaVersion': eda_version, 'featureName': feature_name},
+            parse_type=EdaFeatureCollinearity,
+        )
 
-    def get_feature_association(self, eda_version: str, reference_feature_name: str, test_feature_name: str) -> EdaFeatureAssociation:
+    def get_feature_association(
+        self, eda_version: str, reference_feature_name: str, test_feature_name: str
+    ) -> EdaFeatureAssociation:
         """Gets the Feature Association for the given features from the feature group version within the eda_version.
 
         Args:
@@ -2194,7 +2761,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             EdaFeatureAssociation: An object with a record of data for the feature association between the two given features for an EDA version."""
-        return self._call_api('getFeatureAssociation', 'GET', query_params={'edaVersion': eda_version, 'referenceFeatureName': reference_feature_name, 'testFeatureName': test_feature_name}, parse_type=EdaFeatureAssociation)
+        return self._call_api(
+            'getFeatureAssociation',
+            'GET',
+            query_params={
+                'edaVersion': eda_version,
+                'referenceFeatureName': reference_feature_name,
+                'testFeatureName': test_feature_name,
+            },
+            parse_type=EdaFeatureAssociation,
+        )
 
     def get_eda_forecasting_analysis(self, eda_version: str) -> EdaForecastingAnalysis:
         """Gets the Forecasting analysis for the Exploratory Data Analysis.
@@ -2204,7 +2780,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             EdaForecastingAnalysis: Object with forecasting analysis that includes sales_across_time, cummulative_contribution, missing_value_distribution, history_length, num_rows_histogram, product_maturity data."""
-        return self._call_api('getEdaForecastingAnalysis', 'GET', query_params={'edaVersion': eda_version}, parse_type=EdaForecastingAnalysis)
+        return self._call_api(
+            'getEdaForecastingAnalysis', 'GET', query_params={'edaVersion': eda_version}, parse_type=EdaForecastingAnalysis
+        )
 
     def list_holdout_analysis(self, project_id: str, model_id: str = None) -> List[HoldoutAnalysis]:
         """List holdout analyses for a project. Optionally, filter by model.
@@ -2215,7 +2793,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[HoldoutAnalysis]: The holdout analyses"""
-        return self._call_api('listHoldoutAnalysis', 'GET', query_params={'projectId': project_id, 'modelId': model_id}, parse_type=HoldoutAnalysis)
+        return self._call_api(
+            'listHoldoutAnalysis',
+            'GET',
+            query_params={'projectId': project_id, 'modelId': model_id},
+            parse_type=HoldoutAnalysis,
+        )
 
     def describe_holdout_analysis(self, holdout_analysis_id: str) -> HoldoutAnalysis:
         """Get a holdout analysis.
@@ -2225,7 +2808,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             HoldoutAnalysis: The holdout analysis"""
-        return self._call_api('describeHoldoutAnalysis', 'GET', query_params={'holdoutAnalysisId': holdout_analysis_id}, parse_type=HoldoutAnalysis)
+        return self._call_api(
+            'describeHoldoutAnalysis',
+            'GET',
+            query_params={'holdoutAnalysisId': holdout_analysis_id},
+            parse_type=HoldoutAnalysis,
+        )
 
     def list_holdout_analysis_versions(self, holdout_analysis_id: str) -> List[HoldoutAnalysisVersion]:
         """List holdout analysis versions for a holdout analysis.
@@ -2235,9 +2823,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[HoldoutAnalysisVersion]: The holdout analysis versions"""
-        return self._call_api('listHoldoutAnalysisVersions', 'GET', query_params={'holdoutAnalysisId': holdout_analysis_id}, parse_type=HoldoutAnalysisVersion)
+        return self._call_api(
+            'listHoldoutAnalysisVersions',
+            'GET',
+            query_params={'holdoutAnalysisId': holdout_analysis_id},
+            parse_type=HoldoutAnalysisVersion,
+        )
 
-    def describe_holdout_analysis_version(self, holdout_analysis_version: str, get_metrics: bool = False) -> HoldoutAnalysisVersion:
+    def describe_holdout_analysis_version(
+        self, holdout_analysis_version: str, get_metrics: bool = False
+    ) -> HoldoutAnalysisVersion:
         """Get a holdout analysis version.
 
         Args:
@@ -2246,7 +2841,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             HoldoutAnalysisVersion: The holdout analysis version"""
-        return self._call_api('describeHoldoutAnalysisVersion', 'GET', query_params={'holdoutAnalysisVersion': holdout_analysis_version, 'getMetrics': get_metrics}, parse_type=HoldoutAnalysisVersion)
+        return self._call_api(
+            'describeHoldoutAnalysisVersion',
+            'GET',
+            query_params={'holdoutAnalysisVersion': holdout_analysis_version, 'getMetrics': get_metrics},
+            parse_type=HoldoutAnalysisVersion,
+        )
 
     def describe_monitor_alert(self, monitor_alert_id: str) -> MonitorAlert:
         """Describes a given monitor alert id
@@ -2256,7 +2856,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             MonitorAlert: Object containing information about the monitor alert."""
-        return self._call_api('describeMonitorAlert', 'GET', query_params={'monitorAlertId': monitor_alert_id}, parse_type=MonitorAlert)
+        return self._call_api(
+            'describeMonitorAlert', 'GET', query_params={'monitorAlertId': monitor_alert_id}, parse_type=MonitorAlert
+        )
 
     def describe_monitor_alert_version(self, monitor_alert_version: str) -> MonitorAlertVersion:
         """Describes a given monitor alert version id
@@ -2266,9 +2868,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             MonitorAlertVersion: An object describing the monitor alert version."""
-        return self._call_api('describeMonitorAlertVersion', 'GET', query_params={'monitorAlertVersion': monitor_alert_version}, parse_type=MonitorAlertVersion)
+        return self._call_api(
+            'describeMonitorAlertVersion',
+            'GET',
+            query_params={'monitorAlertVersion': monitor_alert_version},
+            parse_type=MonitorAlertVersion,
+        )
 
-    def list_monitor_alerts_for_monitor(self, model_monitor_id: str = None, realtime_monitor_id: str = None) -> List[MonitorAlert]:
+    def list_monitor_alerts_for_monitor(
+        self, model_monitor_id: str = None, realtime_monitor_id: str = None
+    ) -> List[MonitorAlert]:
         """Retrieves the list of monitor alerts for a specified monitor. One of the model_monitor_id or realtime_monitor_id is required but not both.
 
         Args:
@@ -2277,7 +2886,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[MonitorAlert]: A list of monitor alerts."""
-        return self._call_api('listMonitorAlertsForMonitor', 'GET', query_params={'modelMonitorId': model_monitor_id, 'realtimeMonitorId': realtime_monitor_id}, parse_type=MonitorAlert)
+        return self._call_api(
+            'listMonitorAlertsForMonitor',
+            'GET',
+            query_params={'modelMonitorId': model_monitor_id, 'realtimeMonitorId': realtime_monitor_id},
+            parse_type=MonitorAlert,
+        )
 
     def list_monitor_alert_versions_for_monitor_version(self, model_monitor_version: str) -> List[MonitorAlertVersion]:
         """Retrieves the list of monitor alert versions for a specified monitor instance.
@@ -2287,9 +2901,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[MonitorAlertVersion]: A list of monitor alert versions."""
-        return self._call_api('listMonitorAlertVersionsForMonitorVersion', 'GET', query_params={'modelMonitorVersion': model_monitor_version}, parse_type=MonitorAlertVersion)
+        return self._call_api(
+            'listMonitorAlertVersionsForMonitorVersion',
+            'GET',
+            query_params={'modelMonitorVersion': model_monitor_version},
+            parse_type=MonitorAlertVersion,
+        )
 
-    def get_drift_for_feature(self, model_monitor_version: str, feature_name: str, nested_feature_name: str = None) -> FeatureDistribution:
+    def get_drift_for_feature(
+        self, model_monitor_version: str, feature_name: str, nested_feature_name: str = None
+    ) -> FeatureDistribution:
         """Gets the feature drift associated with a single feature in an output feature group from a prediction.
 
         Args:
@@ -2299,16 +2920,35 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             FeatureDistribution: An object describing the training and prediction output feature distributions."""
-        return self._call_api('getDriftForFeature', 'GET', query_params={'modelMonitorVersion': model_monitor_version, 'featureName': feature_name, 'nestedFeatureName': nested_feature_name}, parse_type=FeatureDistribution)
+        return self._call_api(
+            'getDriftForFeature',
+            'GET',
+            query_params={
+                'modelMonitorVersion': model_monitor_version,
+                'featureName': feature_name,
+                'nestedFeatureName': nested_feature_name,
+            },
+            parse_type=FeatureDistribution,
+        )
 
-    def get_outliers_for_feature(self, model_monitor_version: str, feature_name: str = None, nested_feature_name: str = None) -> Dict:
+    def get_outliers_for_feature(
+        self, model_monitor_version: str, feature_name: str = None, nested_feature_name: str = None
+    ) -> Dict:
         """Gets a list of outliers measured by a single feature (or overall) in an output feature group from a prediction.
 
         Args:
             model_monitor_version (str): Unique string identifier for a model monitor version created under the project.
             feature_name (str): Name of the feature to view the distribution of.
             nested_feature_name (str): Optionally, the name of the nested feature that the feature is in."""
-        return self._call_api('getOutliersForFeature', 'GET', query_params={'modelMonitorVersion': model_monitor_version, 'featureName': feature_name, 'nestedFeatureName': nested_feature_name})
+        return self._call_api(
+            'getOutliersForFeature',
+            'GET',
+            query_params={
+                'modelMonitorVersion': model_monitor_version,
+                'featureName': feature_name,
+                'nestedFeatureName': nested_feature_name,
+            },
+        )
 
     def describe_prediction_operator(self, prediction_operator_id: str) -> PredictionOperator:
         """Describe an existing prediction operator.
@@ -2318,7 +2958,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             PredictionOperator: The requested prediction operator object."""
-        return self._call_api('describePredictionOperator', 'GET', query_params={'predictionOperatorId': prediction_operator_id}, parse_type=PredictionOperator)
+        return self._call_api(
+            'describePredictionOperator',
+            'GET',
+            query_params={'predictionOperatorId': prediction_operator_id},
+            parse_type=PredictionOperator,
+        )
 
     def list_prediction_operators(self, project_id: str) -> List[PredictionOperator]:
         """List all the prediction operators inside a project.
@@ -2328,7 +2973,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[PredictionOperator]: A list of prediction operator objects."""
-        return self._call_api('listPredictionOperators', 'GET', query_params={'projectId': project_id}, parse_type=PredictionOperator)
+        return self._call_api(
+            'listPredictionOperators', 'GET', query_params={'projectId': project_id}, parse_type=PredictionOperator
+        )
 
     def list_prediction_operator_versions(self, prediction_operator_id: str) -> List[PredictionOperatorVersion]:
         """List all the prediction operator versions for a prediction operator.
@@ -2338,7 +2985,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[PredictionOperatorVersion]: A list of prediction operator version objects."""
-        return self._call_api('listPredictionOperatorVersions', 'GET', query_params={'predictionOperatorId': prediction_operator_id}, parse_type=PredictionOperatorVersion)
+        return self._call_api(
+            'listPredictionOperatorVersions',
+            'GET',
+            query_params={'predictionOperatorId': prediction_operator_id},
+            parse_type=PredictionOperatorVersion,
+        )
 
     def describe_deployment(self, deployment_id: str) -> Deployment:
         """Retrieves a full description of the specified deployment.
@@ -2348,7 +3000,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             Deployment: Description of the deployment."""
-        return self._call_api('describeDeployment', 'GET', query_params={'deploymentId': deployment_id}, parse_type=Deployment)
+        return self._call_api(
+            'describeDeployment', 'GET', query_params={'deploymentId': deployment_id}, parse_type=Deployment
+        )
 
     def list_deployments(self, project_id: str) -> List[Deployment]:
         """Retrieves a list of all deployments in the specified project.
@@ -2368,9 +3022,18 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[DeploymentAuthToken]: A list of deployment tokens."""
-        return self._call_api('listDeploymentTokens', 'GET', query_params={'projectId': project_id}, parse_type=DeploymentAuthToken)
+        return self._call_api(
+            'listDeploymentTokens', 'GET', query_params={'projectId': project_id}, parse_type=DeploymentAuthToken
+        )
 
-    def get_api_endpoint(self, deployment_token: str = None, deployment_id: str = None, streaming_token: str = None, feature_group_id: str = None, model_id: str = None) -> ApiEndpoint:
+    def get_api_endpoint(
+        self,
+        deployment_token: str = None,
+        deployment_id: str = None,
+        streaming_token: str = None,
+        feature_group_id: str = None,
+        model_id: str = None,
+    ) -> ApiEndpoint:
         """Returns the API endpoint specific to an organization. This function can be utilized using either an API Key or a deployment ID and token for authentication.
 
         Args:
@@ -2382,9 +3045,22 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ApiEndpoint: The API endpoint specific to the organization."""
-        return self._call_api('getApiEndpoint', 'GET', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id, 'streamingToken': streaming_token, 'featureGroupId': feature_group_id, 'modelId': model_id}, parse_type=ApiEndpoint)
+        return self._call_api(
+            'getApiEndpoint',
+            'GET',
+            query_params={
+                'deploymentToken': deployment_token,
+                'deploymentId': deployment_id,
+                'streamingToken': streaming_token,
+                'featureGroupId': feature_group_id,
+                'modelId': model_id,
+            },
+            parse_type=ApiEndpoint,
+        )
 
-    def get_model_training_types_for_deployment(self, model_id: str, model_version: str = None, algorithm: str = None) -> ModelTrainingTypeForDeployment:
+    def get_model_training_types_for_deployment(
+        self, model_id: str, model_version: str = None, algorithm: str = None
+    ) -> ModelTrainingTypeForDeployment:
         """Returns types of models that can be deployed for a given model instance ID.
 
         Args:
@@ -2394,9 +3070,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ModelTrainingTypeForDeployment: Model training types for deployment."""
-        return self._call_api('getModelTrainingTypesForDeployment', 'GET', query_params={'modelId': model_id, 'modelVersion': model_version, 'algorithm': algorithm}, parse_type=ModelTrainingTypeForDeployment)
+        return self._call_api(
+            'getModelTrainingTypesForDeployment',
+            'GET',
+            query_params={'modelId': model_id, 'modelVersion': model_version, 'algorithm': algorithm},
+            parse_type=ModelTrainingTypeForDeployment,
+        )
 
-    def get_prediction_logs_records(self, deployment_id: str, limit: int = 10, last_log_request_id: str = '', last_log_timestamp: int = None) -> List[PredictionLogRecord]:
+    def get_prediction_logs_records(
+        self, deployment_id: str, limit: int = 10, last_log_request_id: str = '', last_log_timestamp: int = None
+    ) -> List[PredictionLogRecord]:
         """Retrieves the prediction request IDs for the most recent predictions made to the deployment.
 
         Args:
@@ -2407,7 +3090,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[PredictionLogRecord]: A list of prediction log records."""
-        return self._call_api('getPredictionLogsRecords', 'GET', query_params={'deploymentId': deployment_id, 'limit': limit, 'lastLogRequestId': last_log_request_id, 'lastLogTimestamp': last_log_timestamp}, parse_type=PredictionLogRecord)
+        return self._call_api(
+            'getPredictionLogsRecords',
+            'GET',
+            query_params={
+                'deploymentId': deployment_id,
+                'limit': limit,
+                'lastLogRequestId': last_log_request_id,
+                'lastLogTimestamp': last_log_timestamp,
+            },
+            parse_type=PredictionLogRecord,
+        )
 
     def list_deployment_alerts(self, deployment_id: str) -> List[MonitorAlert]:
         """List the monitor alerts associated with the deployment id.
@@ -2417,7 +3110,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[MonitorAlert]: An array of deployment alerts."""
-        return self._call_api('listDeploymentAlerts', 'GET', query_params={'deploymentId': deployment_id}, parse_type=MonitorAlert)
+        return self._call_api(
+            'listDeploymentAlerts', 'GET', query_params={'deploymentId': deployment_id}, parse_type=MonitorAlert
+        )
 
     def list_realtime_monitors(self, project_id: str) -> List[RealtimeMonitor]:
         """List the real-time monitors associated with the deployment id.
@@ -2427,7 +3122,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[RealtimeMonitor]: An array of real-time monitors."""
-        return self._call_api('listRealtimeMonitors', 'GET', query_params={'projectId': project_id}, parse_type=RealtimeMonitor)
+        return self._call_api(
+            'listRealtimeMonitors', 'GET', query_params={'projectId': project_id}, parse_type=RealtimeMonitor
+        )
 
     def describe_realtime_monitor(self, realtime_monitor_id: str) -> RealtimeMonitor:
         """Get the real-time monitor associated with the real-time monitor id.
@@ -2437,7 +3134,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             RealtimeMonitor: Object describing the real-time monitor."""
-        return self._call_api('describeRealtimeMonitor', 'GET', query_params={'realtimeMonitorId': realtime_monitor_id}, parse_type=RealtimeMonitor)
+        return self._call_api(
+            'describeRealtimeMonitor',
+            'GET',
+            query_params={'realtimeMonitorId': realtime_monitor_id},
+            parse_type=RealtimeMonitor,
+        )
 
     def describe_refresh_policy(self, refresh_policy_id: str) -> RefreshPolicy:
         """Retrieve a single refresh policy
@@ -2447,7 +3149,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             RefreshPolicy: An object representing the refresh policy."""
-        return self._call_api('describeRefreshPolicy', 'GET', query_params={'refreshPolicyId': refresh_policy_id}, parse_type=RefreshPolicy)
+        return self._call_api(
+            'describeRefreshPolicy', 'GET', query_params={'refreshPolicyId': refresh_policy_id}, parse_type=RefreshPolicy
+        )
 
     def describe_refresh_pipeline_run(self, refresh_pipeline_run_id: str) -> RefreshPipelineRun:
         """Retrieve a single refresh pipeline run
@@ -2457,9 +3161,24 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             RefreshPipelineRun: A refresh pipeline run object."""
-        return self._call_api('describeRefreshPipelineRun', 'GET', query_params={'refreshPipelineRunId': refresh_pipeline_run_id}, parse_type=RefreshPipelineRun)
+        return self._call_api(
+            'describeRefreshPipelineRun',
+            'GET',
+            query_params={'refreshPipelineRunId': refresh_pipeline_run_id},
+            parse_type=RefreshPipelineRun,
+        )
 
-    def list_refresh_policies(self, project_id: str = None, dataset_ids: List = [], feature_group_id: str = None, model_ids: List = [], deployment_ids: List = [], batch_prediction_ids: List = [], model_monitor_ids: List = [], notebook_ids: List = []) -> List[RefreshPolicy]:
+    def list_refresh_policies(
+        self,
+        project_id: str = None,
+        dataset_ids: List = [],
+        feature_group_id: str = None,
+        model_ids: List = [],
+        deployment_ids: List = [],
+        batch_prediction_ids: List = [],
+        model_monitor_ids: List = [],
+        notebook_ids: List = [],
+    ) -> List[RefreshPolicy]:
         """List the refresh policies for the organization. If no filters are specified, all refresh policies are returned.
 
         Args:
@@ -2474,7 +3193,21 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[RefreshPolicy]: List of all refresh policies in the organization."""
-        return self._call_api('listRefreshPolicies', 'GET', query_params={'projectId': project_id, 'datasetIds': dataset_ids, 'featureGroupId': feature_group_id, 'modelIds': model_ids, 'deploymentIds': deployment_ids, 'batchPredictionIds': batch_prediction_ids, 'modelMonitorIds': model_monitor_ids, 'notebookIds': notebook_ids}, parse_type=RefreshPolicy)
+        return self._call_api(
+            'listRefreshPolicies',
+            'GET',
+            query_params={
+                'projectId': project_id,
+                'datasetIds': dataset_ids,
+                'featureGroupId': feature_group_id,
+                'modelIds': model_ids,
+                'deploymentIds': deployment_ids,
+                'batchPredictionIds': batch_prediction_ids,
+                'modelMonitorIds': model_monitor_ids,
+                'notebookIds': notebook_ids,
+            },
+            parse_type=RefreshPolicy,
+        )
 
     def list_refresh_pipeline_runs(self, refresh_policy_id: str) -> List[RefreshPipelineRun]:
         """List the the times that the refresh policy has been run
@@ -2484,23 +3217,41 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[RefreshPipelineRun]: List of refresh pipeline runs for the given refresh policy ID."""
-        return self._call_api('listRefreshPipelineRuns', 'GET', query_params={'refreshPolicyId': refresh_policy_id}, parse_type=RefreshPipelineRun)
+        return self._call_api(
+            'listRefreshPipelineRuns',
+            'GET',
+            query_params={'refreshPolicyId': refresh_policy_id},
+            parse_type=RefreshPipelineRun,
+        )
 
-    def download_batch_prediction_result_chunk(self, batch_prediction_version: str, offset: int = 0, chunk_size: int = 10485760) -> io.BytesIO:
+    def download_batch_prediction_result_chunk(
+        self, batch_prediction_version: str, offset: int = 0, chunk_size: int = 10485760
+    ) -> io.BytesIO:
         """Returns a stream containing the batch prediction results.
 
         Args:
             batch_prediction_version (str): Unique string identifier of the batch prediction version to get the results from.
             offset (int): The offset to read from.
             chunk_size (int): The maximum amount of data to read."""
-        return self._call_api('downloadBatchPredictionResultChunk', 'GET', query_params={'batchPredictionVersion': batch_prediction_version, 'offset': offset, 'chunkSize': chunk_size}, streamable_response=True, retry_500=True)
+        return self._call_api(
+            'downloadBatchPredictionResultChunk',
+            'GET',
+            query_params={'batchPredictionVersion': batch_prediction_version, 'offset': offset, 'chunkSize': chunk_size},
+            streamable_response=True,
+            retry_500=True,
+        )
 
     def get_batch_prediction_connector_errors(self, batch_prediction_version: str) -> io.BytesIO:
         """Returns a stream containing the batch prediction database connection write errors, if any writes failed for the specified batch prediction job.
 
         Args:
             batch_prediction_version (str): Unique string identifier of the batch prediction job to get the errors for."""
-        return self._call_api('getBatchPredictionConnectorErrors', 'GET', query_params={'batchPredictionVersion': batch_prediction_version}, streamable_response=True)
+        return self._call_api(
+            'getBatchPredictionConnectorErrors',
+            'GET',
+            query_params={'batchPredictionVersion': batch_prediction_version},
+            streamable_response=True,
+        )
 
     def list_batch_predictions(self, project_id: str, limit: int = None) -> List[BatchPrediction]:
         """Retrieves a list of batch predictions in the project.
@@ -2511,7 +3262,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[BatchPrediction]: List of batch prediction jobs."""
-        return self._call_api('listBatchPredictions', 'GET', query_params={'projectId': project_id, 'limit': limit}, parse_type=BatchPrediction)
+        return self._call_api(
+            'listBatchPredictions', 'GET', query_params={'projectId': project_id, 'limit': limit}, parse_type=BatchPrediction
+        )
 
     def describe_batch_prediction(self, batch_prediction_id: str) -> BatchPrediction:
         """Describe the batch prediction.
@@ -2521,9 +3274,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             BatchPrediction: The batch prediction description."""
-        return self._call_api('describeBatchPrediction', 'GET', query_params={'batchPredictionId': batch_prediction_id}, parse_type=BatchPrediction)
+        return self._call_api(
+            'describeBatchPrediction',
+            'GET',
+            query_params={'batchPredictionId': batch_prediction_id},
+            parse_type=BatchPrediction,
+        )
 
-    def list_batch_prediction_versions(self, batch_prediction_id: str, limit: int = 100, start_after_version: str = None) -> List[BatchPredictionVersion]:
+    def list_batch_prediction_versions(
+        self, batch_prediction_id: str, limit: int = 100, start_after_version: str = None
+    ) -> List[BatchPredictionVersion]:
         """Retrieves a list of versions of a given batch prediction
 
         Args:
@@ -2533,7 +3293,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[BatchPredictionVersion]: List of batch prediction versions."""
-        return self._call_api('listBatchPredictionVersions', 'GET', query_params={'batchPredictionId': batch_prediction_id, 'limit': limit, 'startAfterVersion': start_after_version}, parse_type=BatchPredictionVersion)
+        return self._call_api(
+            'listBatchPredictionVersions',
+            'GET',
+            query_params={
+                'batchPredictionId': batch_prediction_id,
+                'limit': limit,
+                'startAfterVersion': start_after_version,
+            },
+            parse_type=BatchPredictionVersion,
+        )
 
     def describe_batch_prediction_version(self, batch_prediction_version: str) -> BatchPredictionVersion:
         """Describes a Batch Prediction Version.
@@ -2543,7 +3312,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             BatchPredictionVersion: The Batch Prediction Version."""
-        return self._call_api('describeBatchPredictionVersion', 'GET', query_params={'batchPredictionVersion': batch_prediction_version}, parse_type=BatchPredictionVersion)
+        return self._call_api(
+            'describeBatchPredictionVersion',
+            'GET',
+            query_params={'batchPredictionVersion': batch_prediction_version},
+            parse_type=BatchPredictionVersion,
+        )
 
     def get_batch_prediction_version_logs(self, batch_prediction_version: str) -> BatchPredictionVersionLogs:
         """Retrieves the batch prediction logs.
@@ -2553,9 +3327,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             BatchPredictionVersionLogs: The logs for the specified batch prediction version."""
-        return self._call_api('getBatchPredictionVersionLogs', 'GET', query_params={'batchPredictionVersion': batch_prediction_version}, parse_type=BatchPredictionVersionLogs)
+        return self._call_api(
+            'getBatchPredictionVersionLogs',
+            'GET',
+            query_params={'batchPredictionVersion': batch_prediction_version},
+            parse_type=BatchPredictionVersionLogs,
+        )
 
-    def get_deployment_statistics_over_time(self, deployment_id: str, start_date: str, end_date: str) -> DeploymentStatistics:
+    def get_deployment_statistics_over_time(
+        self, deployment_id: str, start_date: str, end_date: str
+    ) -> DeploymentStatistics:
         """Return basic access statistics for the given window
 
         Args:
@@ -2565,7 +3346,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DeploymentStatistics: Object describing Time series data of the number of requests and latency over the specified time period."""
-        return self._call_api('getDeploymentStatisticsOverTime', 'GET', query_params={'deploymentId': deployment_id, 'startDate': start_date, 'endDate': end_date}, parse_type=DeploymentStatistics)
+        return self._call_api(
+            'getDeploymentStatisticsOverTime',
+            'GET',
+            query_params={'deploymentId': deployment_id, 'startDate': start_date, 'endDate': end_date},
+            parse_type=DeploymentStatistics,
+        )
 
     def get_data(self, feature_group_id: str, primary_key: str = None, num_rows: int = None) -> List[FeatureGroupRow]:
         """Gets the feature group rows for online updatable feature groups.
@@ -2581,7 +3367,13 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[FeatureGroupRow]: A list of feature group rows."""
-        return self._proxy_request('getData', 'GET', query_params={'featureGroupId': feature_group_id, 'primaryKey': primary_key, 'numRows': num_rows}, parse_type=FeatureGroupRow, is_sync=True)
+        return self._proxy_request(
+            'getData',
+            'GET',
+            query_params={'featureGroupId': feature_group_id, 'primaryKey': primary_key, 'numRows': num_rows},
+            parse_type=FeatureGroupRow,
+            is_sync=True,
+        )
 
     def describe_python_function(self, name: str) -> PythonFunction:
         """Describe a Python Function.
@@ -2601,7 +3393,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[PythonFunction]: A list of PythonFunction objects."""
-        return self._call_api('listPythonFunctions', 'GET', query_params={'functionType': function_type}, parse_type=PythonFunction)
+        return self._call_api(
+            'listPythonFunctions', 'GET', query_params={'functionType': function_type}, parse_type=PythonFunction
+        )
 
     def list_pipelines(self, project_id: str = None) -> List[Pipeline]:
         """Lists the pipelines for an organization or a project
@@ -2621,7 +3415,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             PipelineVersion: Object describing the pipeline version"""
-        return self._call_api('describePipelineVersion', 'GET', query_params={'pipelineVersion': pipeline_version}, parse_type=PipelineVersion)
+        return self._call_api(
+            'describePipelineVersion', 'GET', query_params={'pipelineVersion': pipeline_version}, parse_type=PipelineVersion
+        )
 
     def describe_pipeline_step(self, pipeline_step_id: str) -> PipelineStep:
         """Deletes a step from a pipeline.
@@ -2631,7 +3427,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             PipelineStep: An object describing the pipeline step."""
-        return self._call_api('describePipelineStep', 'GET', query_params={'pipelineStepId': pipeline_step_id}, parse_type=PipelineStep)
+        return self._call_api(
+            'describePipelineStep', 'GET', query_params={'pipelineStepId': pipeline_step_id}, parse_type=PipelineStep
+        )
 
     def describe_pipeline_step_by_name(self, pipeline_id: str, step_name: str) -> PipelineStep:
         """Describes a pipeline step by the step name.
@@ -2642,7 +3440,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             PipelineStep: An object describing the pipeline step."""
-        return self._call_api('describePipelineStepByName', 'GET', query_params={'pipelineId': pipeline_id, 'stepName': step_name}, parse_type=PipelineStep)
+        return self._call_api(
+            'describePipelineStepByName',
+            'GET',
+            query_params={'pipelineId': pipeline_id, 'stepName': step_name},
+            parse_type=PipelineStep,
+        )
 
     def describe_pipeline_step_version(self, pipeline_step_version: str) -> PipelineStepVersion:
         """Describes a pipeline step version.
@@ -2652,7 +3455,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             PipelineStepVersion: An object describing the pipeline step version."""
-        return self._call_api('describePipelineStepVersion', 'GET', query_params={'pipelineStepVersion': pipeline_step_version}, parse_type=PipelineStepVersion)
+        return self._call_api(
+            'describePipelineStepVersion',
+            'GET',
+            query_params={'pipelineStepVersion': pipeline_step_version},
+            parse_type=PipelineStepVersion,
+        )
 
     def list_pipeline_version_logs(self, pipeline_version: str) -> PipelineVersionLogs:
         """Gets the logs for the steps in a given pipeline version.
@@ -2662,7 +3470,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             PipelineVersionLogs: Object describing the logs for the steps in the pipeline."""
-        return self._call_api('listPipelineVersionLogs', 'GET', query_params={'pipelineVersion': pipeline_version}, parse_type=PipelineVersionLogs)
+        return self._call_api(
+            'listPipelineVersionLogs',
+            'GET',
+            query_params={'pipelineVersion': pipeline_version},
+            parse_type=PipelineVersionLogs,
+        )
 
     def get_step_version_logs(self, pipeline_step_version: str) -> PipelineStepVersionLogs:
         """Gets the logs for a given step version.
@@ -2672,7 +3485,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             PipelineStepVersionLogs: Object describing the pipeline step logs."""
-        return self._call_api('getStepVersionLogs', 'GET', query_params={'pipelineStepVersion': pipeline_step_version}, parse_type=PipelineStepVersionLogs)
+        return self._call_api(
+            'getStepVersionLogs',
+            'GET',
+            query_params={'pipelineStepVersion': pipeline_step_version},
+            parse_type=PipelineStepVersionLogs,
+        )
 
     def describe_graph_dashboard(self, graph_dashboard_id: str) -> GraphDashboard:
         """Describes a given graph dashboard.
@@ -2682,7 +3500,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             GraphDashboard: An object containing information about the graph dashboard."""
-        return self._call_api('describeGraphDashboard', 'GET', query_params={'graphDashboardId': graph_dashboard_id}, parse_type=GraphDashboard)
+        return self._call_api(
+            'describeGraphDashboard', 'GET', query_params={'graphDashboardId': graph_dashboard_id}, parse_type=GraphDashboard
+        )
 
     def list_graph_dashboards(self, project_id: str = None) -> List[GraphDashboard]:
         """Lists the graph dashboards for a project
@@ -2692,7 +3512,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[GraphDashboard]: A list of graph dashboards."""
-        return self._call_api('listGraphDashboards', 'GET', query_params={'projectId': project_id}, parse_type=GraphDashboard)
+        return self._call_api(
+            'listGraphDashboards', 'GET', query_params={'projectId': project_id}, parse_type=GraphDashboard
+        )
 
     def describe_graph_for_dashboard(self, graph_reference_id: str) -> PythonPlotFunction:
         """Describes a python plot to a graph dashboard
@@ -2702,7 +3524,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             PythonPlotFunction: An object describing the graph dashboard."""
-        return self._call_api('describeGraphForDashboard', 'GET', query_params={'graphReferenceId': graph_reference_id}, parse_type=PythonPlotFunction)
+        return self._call_api(
+            'describeGraphForDashboard',
+            'GET',
+            query_params={'graphReferenceId': graph_reference_id},
+            parse_type=PythonPlotFunction,
+        )
 
     def describe_algorithm(self, algorithm: str) -> Algorithm:
         """Retrieves a full description of the specified algorithm.
@@ -2723,7 +3550,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[Algorithm]: A list of algorithms."""
-        return self._call_api('listAlgorithms', 'GET', query_params={'problemType': problem_type, 'projectId': project_id}, parse_type=Algorithm)
+        return self._call_api(
+            'listAlgorithms',
+            'GET',
+            query_params={'problemType': problem_type, 'projectId': project_id},
+            parse_type=Algorithm,
+        )
 
     def describe_custom_loss_function(self, name: str) -> CustomLossFunction:
         """Retrieve a full description of a previously registered custom loss function.
@@ -2733,7 +3565,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             CustomLossFunction: The description of the custom loss function with the given name."""
-        return self._call_api('describeCustomLossFunction', 'GET', query_params={'name': name}, parse_type=CustomLossFunction)
+        return self._call_api(
+            'describeCustomLossFunction', 'GET', query_params={'name': name}, parse_type=CustomLossFunction
+        )
 
     def list_custom_loss_functions(self, name_prefix: str = None, loss_function_type: str = None) -> CustomLossFunction:
         """Retrieves a list of registered custom loss functions and their descriptions.
@@ -2744,7 +3578,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             CustomLossFunction: The description of the custom loss function with the given name."""
-        return self._call_api('listCustomLossFunctions', 'GET', query_params={'namePrefix': name_prefix, 'lossFunctionType': loss_function_type}, parse_type=CustomLossFunction)
+        return self._call_api(
+            'listCustomLossFunctions',
+            'GET',
+            query_params={'namePrefix': name_prefix, 'lossFunctionType': loss_function_type},
+            parse_type=CustomLossFunction,
+        )
 
     def describe_custom_metric(self, name: str) -> CustomMetric:
         """Retrieves a full description of a previously registered custom metric function.
@@ -2764,7 +3603,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             CustomMetricVersion: An object describing the custom metric version."""
-        return self._call_api('describeCustomMetricVersion', 'GET', query_params={'customMetricVersion': custom_metric_version}, parse_type=CustomMetricVersion)
+        return self._call_api(
+            'describeCustomMetricVersion',
+            'GET',
+            query_params={'customMetricVersion': custom_metric_version},
+            parse_type=CustomMetricVersion,
+        )
 
     def list_custom_metrics(self, name_prefix: str = None, problem_type: str = None) -> List[CustomMetric]:
         """Retrieves a list of registered custom metrics.
@@ -2775,7 +3619,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[CustomMetric]: A list of custom metrics."""
-        return self._call_api('listCustomMetrics', 'GET', query_params={'namePrefix': name_prefix, 'problemType': problem_type}, parse_type=CustomMetric)
+        return self._call_api(
+            'listCustomMetrics',
+            'GET',
+            query_params={'namePrefix': name_prefix, 'problemType': problem_type},
+            parse_type=CustomMetric,
+        )
 
     def describe_module(self, name: str) -> Module:
         """Retrieves a full description of the specified module.
@@ -2809,9 +3658,13 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             OrganizationSecret: The secret."""
-        return self._call_api('getOrganizationSecret', 'GET', query_params={'secretKey': secret_key}, parse_type=OrganizationSecret)
+        return self._call_api(
+            'getOrganizationSecret', 'GET', query_params={'secretKey': secret_key}, parse_type=OrganizationSecret
+        )
 
-    def list_organization_secrets(self, secret_type: Union[OrganizationSecretType, str] = OrganizationSecretType.ORG_SECRET) -> List[OrganizationSecret]:
+    def list_organization_secrets(
+        self, secret_type: Union[OrganizationSecretType, str] = OrganizationSecretType.ORG_SECRET
+    ) -> List[OrganizationSecret]:
         """Lists all secrets for an organization. Secret values are not decrypted; use
 
         getOrganizationSecret to retrieve the value of a specific secret. Secrets restricted to
@@ -2825,7 +3678,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[OrganizationSecret]: List of secrets."""
-        return self._call_api('listOrganizationSecrets', 'GET', query_params={'secretType': secret_type}, parse_type=OrganizationSecret)
+        return self._call_api(
+            'listOrganizationSecrets', 'GET', query_params={'secretType': secret_type}, parse_type=OrganizationSecret
+        )
 
     def get_active_promotion(self) -> Dict:
         """Get the active promotion configuration and validate user's promotion."""
@@ -2841,9 +3696,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             LlmResponse: The response from the model, raw text and parsed components."""
-        return self._call_api('queryFeatureGroupCodeGenerator', 'GET', query_params={'query': query, 'language': language, 'projectId': project_id}, parse_type=LlmResponse)
+        return self._call_api(
+            'queryFeatureGroupCodeGenerator',
+            'GET',
+            query_params={'query': query, 'language': language, 'projectId': project_id},
+            parse_type=LlmResponse,
+        )
 
-    def get_natural_language_explanation(self, feature_group_id: str = None, feature_group_version: str = None, model_id: str = None) -> NaturalLanguageExplanation:
+    def get_natural_language_explanation(
+        self, feature_group_id: str = None, feature_group_version: str = None, model_id: str = None
+    ) -> NaturalLanguageExplanation:
         """Returns the saved natural language explanation of an artifact with given ID. The artifact can be - Feature Group or Feature Group Version or Model
 
         Args:
@@ -2853,9 +3715,20 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             NaturalLanguageExplanation: The object containing natural language explanation(s) as field(s)."""
-        return self._call_api('getNaturalLanguageExplanation', 'GET', query_params={'featureGroupId': feature_group_id, 'featureGroupVersion': feature_group_version, 'modelId': model_id}, parse_type=NaturalLanguageExplanation)
+        return self._call_api(
+            'getNaturalLanguageExplanation',
+            'GET',
+            query_params={
+                'featureGroupId': feature_group_id,
+                'featureGroupVersion': feature_group_version,
+                'modelId': model_id,
+            },
+            parse_type=NaturalLanguageExplanation,
+        )
 
-    def generate_natural_language_explanation(self, feature_group_id: str = None, feature_group_version: str = None, model_id: str = None) -> NaturalLanguageExplanation:
+    def generate_natural_language_explanation(
+        self, feature_group_id: str = None, feature_group_version: str = None, model_id: str = None
+    ) -> NaturalLanguageExplanation:
         """Generates natural language explanation of an artifact with given ID. The artifact can be - Feature Group or Feature Group Version or Model
 
         Args:
@@ -2865,9 +3738,28 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             NaturalLanguageExplanation: The object containing natural language explanation(s) as field(s)."""
-        return self._call_api('generateNaturalLanguageExplanation', 'GET', query_params={'featureGroupId': feature_group_id, 'featureGroupVersion': feature_group_version, 'modelId': model_id}, parse_type=NaturalLanguageExplanation)
+        return self._call_api(
+            'generateNaturalLanguageExplanation',
+            'GET',
+            query_params={
+                'featureGroupId': feature_group_id,
+                'featureGroupVersion': feature_group_version,
+                'modelId': model_id,
+            },
+            parse_type=NaturalLanguageExplanation,
+        )
 
-    def get_deployment_conversation(self, deployment_conversation_id: str = None, external_session_id: str = None, deployment_id: str = None, filter_intermediate_conversation_events: bool = True, get_unused_document_uploads: bool = False, start: int = None, limit: int = None, include_all_versions: bool = False) -> DeploymentConversation:
+    def get_deployment_conversation(
+        self,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        deployment_id: str = None,
+        filter_intermediate_conversation_events: bool = True,
+        get_unused_document_uploads: bool = False,
+        start: int = None,
+        limit: int = None,
+        include_all_versions: bool = False,
+    ) -> DeploymentConversation:
         """Gets a deployment conversation.
 
         Args:
@@ -2882,9 +3774,26 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DeploymentConversation: The deployment conversation."""
-        return self._proxy_request('getDeploymentConversation', 'GET', query_params={'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id, 'deploymentId': deployment_id, 'filterIntermediateConversationEvents': filter_intermediate_conversation_events, 'getUnusedDocumentUploads': get_unused_document_uploads, 'start': start, 'limit': limit, 'includeAllVersions': include_all_versions}, parse_type=DeploymentConversation, is_sync=True)
+        return self._proxy_request(
+            'getDeploymentConversation',
+            'GET',
+            query_params={
+                'deploymentConversationId': deployment_conversation_id,
+                'externalSessionId': external_session_id,
+                'deploymentId': deployment_id,
+                'filterIntermediateConversationEvents': filter_intermediate_conversation_events,
+                'getUnusedDocumentUploads': get_unused_document_uploads,
+                'start': start,
+                'limit': limit,
+                'includeAllVersions': include_all_versions,
+            },
+            parse_type=DeploymentConversation,
+            is_sync=True,
+        )
 
-    def get_deployment_conversation_event_segments(self, deployment_conversation_id: str, conversation_sequence_number: int) -> DeploymentConversationEvent:
+    def get_deployment_conversation_event_segments(
+        self, deployment_conversation_id: str, conversation_sequence_number: int
+    ) -> DeploymentConversationEvent:
         """Gets the full segments of one event of a deployment conversation, for a turn that get_deployment_conversation trimmed.
 
         Args:
@@ -2893,7 +3802,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DeploymentConversationEvent: The conversation event with its full, untrimmed segments."""
-        return self._proxy_request('getDeploymentConversationEventSegments', 'GET', query_params={'deploymentConversationId': deployment_conversation_id, 'conversationSequenceNumber': conversation_sequence_number}, parse_type=DeploymentConversationEvent, is_sync=True)
+        return self._proxy_request(
+            'getDeploymentConversationEventSegments',
+            'GET',
+            query_params={
+                'deploymentConversationId': deployment_conversation_id,
+                'conversationSequenceNumber': conversation_sequence_number,
+            },
+            parse_type=DeploymentConversationEvent,
+            is_sync=True,
+        )
 
     def get_deployment_conversation_file(self, deployment_conversation_id: str, file_path: str) -> io.BytesIO:
         """Gets a deployment conversation file.
@@ -2901,9 +3819,24 @@ class ReadOnlyClient(BaseApiClient):
         Args:
             deployment_conversation_id (str): Unique ID of the conversation.
             file_path (str): The path of the file to get."""
-        return self._proxy_request('getDeploymentConversationFile', 'GET', query_params={'deploymentConversationId': deployment_conversation_id, 'filePath': file_path}, is_sync=True, streamable_response=True)
+        return self._proxy_request(
+            'getDeploymentConversationFile',
+            'GET',
+            query_params={'deploymentConversationId': deployment_conversation_id, 'filePath': file_path},
+            is_sync=True,
+            streamable_response=True,
+        )
 
-    def list_deployment_conversations(self, deployment_id: str = None, external_application_id: str = None, conversation_type: Union[DeploymentConversationType, str] = None, fetch_last_llm_info: bool = False, limit: int = None, search: str = None, include_org_level_conversations: bool = False) -> List[DeploymentConversation]:
+    def list_deployment_conversations(
+        self,
+        deployment_id: str = None,
+        external_application_id: str = None,
+        conversation_type: Union[DeploymentConversationType, str] = None,
+        fetch_last_llm_info: bool = False,
+        limit: int = None,
+        search: str = None,
+        include_org_level_conversations: bool = False,
+    ) -> List[DeploymentConversation]:
         """Lists all conversations for the given deployment and current user.
 
         Args:
@@ -2917,9 +3850,31 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[DeploymentConversation]: The deployment conversations."""
-        return self._proxy_request('listDeploymentConversations', 'GET', query_params={'deploymentId': deployment_id, 'externalApplicationId': external_application_id, 'conversationType': conversation_type, 'fetchLastLlmInfo': fetch_last_llm_info, 'limit': limit, 'search': search, 'includeOrgLevelConversations': include_org_level_conversations}, parse_type=DeploymentConversation, is_sync=True)
+        return self._proxy_request(
+            'listDeploymentConversations',
+            'GET',
+            query_params={
+                'deploymentId': deployment_id,
+                'externalApplicationId': external_application_id,
+                'conversationType': conversation_type,
+                'fetchLastLlmInfo': fetch_last_llm_info,
+                'limit': limit,
+                'search': search,
+                'includeOrgLevelConversations': include_org_level_conversations,
+            },
+            parse_type=DeploymentConversation,
+            is_sync=True,
+        )
 
-    def list_conversation_usage(self, start_date: str = None, end_date: str = None, deployment_conversation_id: str = None, chatllm_project_id: str = None, limit: int = 100, start_after_id: str = None) -> List[ConversationUsage]:
+    def list_conversation_usage(
+        self,
+        start_date: str = None,
+        end_date: str = None,
+        deployment_conversation_id: str = None,
+        chatllm_project_id: str = None,
+        limit: int = 100,
+        start_after_id: str = None,
+    ) -> List[ConversationUsage]:
         """Lists what each conversation in the organization spent, one row per conversation per UTC day. Organization admins only.
 
         Spend is an estimate derived from conversation activity: it matches the per-conversation breakdown on the Usage page, not the invoice. Rows exist from 2026-08-10. A deleted conversation keeps its rows, name and project, so it is listed by date range and by project; by id it is not found.
@@ -2937,9 +3892,24 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[ConversationUsage]: The rows, ordered by conversation then day."""
-        return self._proxy_request('listConversationUsage', 'GET', query_params={'startDate': start_date, 'endDate': end_date, 'deploymentConversationId': deployment_conversation_id, 'chatllmProjectId': chatllm_project_id, 'limit': limit, 'startAfterId': start_after_id}, parse_type=ConversationUsage, is_sync=True)
+        return self._proxy_request(
+            'listConversationUsage',
+            'GET',
+            query_params={
+                'startDate': start_date,
+                'endDate': end_date,
+                'deploymentConversationId': deployment_conversation_id,
+                'chatllmProjectId': chatllm_project_id,
+                'limit': limit,
+                'startAfterId': start_after_id,
+            },
+            parse_type=ConversationUsage,
+            is_sync=True,
+        )
 
-    def list_organization_chatllm_projects(self, limit: int = 25, offset: int = 0, search: str = None) -> OrganizationChatllmProjectPage:
+    def list_organization_chatllm_projects(
+        self, limit: int = 25, offset: int = 0, search: str = None
+    ) -> OrganizationChatllmProjectPage:
         """Lists the organization's ChatLLM projects, newest first. Organization admins only.
 
         Args:
@@ -2949,9 +3919,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             OrganizationChatllmProjectPage: The page and the total number of matching projects."""
-        return self._proxy_request('listOrganizationChatllmProjects', 'GET', query_params={'limit': limit, 'offset': offset, 'search': search}, parse_type=OrganizationChatllmProjectPage, is_sync=True)
+        return self._proxy_request(
+            'listOrganizationChatllmProjects',
+            'GET',
+            query_params={'limit': limit, 'offset': offset, 'search': search},
+            parse_type=OrganizationChatllmProjectPage,
+            is_sync=True,
+        )
 
-    def export_deployment_conversation(self, deployment_conversation_id: str = None, external_session_id: str = None) -> DeploymentConversationExport:
+    def export_deployment_conversation(
+        self, deployment_conversation_id: str = None, external_session_id: str = None
+    ) -> DeploymentConversationExport:
         """Export a Deployment Conversation.
 
         Args:
@@ -2960,14 +3938,22 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DeploymentConversationExport: The deployment conversation html export."""
-        return self._proxy_request('exportDeploymentConversation', 'GET', query_params={'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id}, parse_type=DeploymentConversationExport, is_sync=True)
+        return self._proxy_request(
+            'exportDeploymentConversation',
+            'GET',
+            query_params={'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id},
+            parse_type=DeploymentConversationExport,
+            is_sync=True,
+        )
 
     def list_organization_network_policy(self) -> OrganizationNetworkPolicy:
         """Retrieve the organization's egress network policy (Agent Firewall) for agent computers.
 
         Returns:
             OrganizationNetworkPolicy: The organization's current egress denylist and whether it is enforced."""
-        return self._proxy_request('listOrganizationNetworkPolicy', 'GET', query_params={}, parse_type=OrganizationNetworkPolicy, is_sync=True)
+        return self._proxy_request(
+            'listOrganizationNetworkPolicy', 'GET', query_params={}, parse_type=OrganizationNetworkPolicy, is_sync=True
+        )
 
     def download_deployment_conversation_artifacts(self, deployment_conversation_id: str) -> io.BytesIO:
         """Download all artifacts (files/code) for a Deep Agent conversation as a single archive.
@@ -2978,7 +3964,13 @@ class ReadOnlyClient(BaseApiClient):
 
         Args:
             deployment_conversation_id (str): Unique ID of the Deep Agent conversation whose artifacts to download."""
-        return self._proxy_request('downloadDeploymentConversationArtifacts', 'GET', query_params={'deploymentConversationId': deployment_conversation_id}, is_sync=True, streamable_response=True)
+        return self._proxy_request(
+            'downloadDeploymentConversationArtifacts',
+            'GET',
+            query_params={'deploymentConversationId': deployment_conversation_id},
+            is_sync=True,
+            streamable_response=True,
+        )
 
     def list_user_group_object_permissions(self) -> List[UserGroupObjectPermission]:
         """List all user groups permissions associated with the objects in the organization.
@@ -3018,7 +4010,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             ExternalApplication: The External Application."""
-        return self._call_api('describeExternalApplication', 'GET', query_params={'externalApplicationId': external_application_id}, parse_type=ExternalApplication)
+        return self._call_api(
+            'describeExternalApplication',
+            'GET',
+            query_params={'externalApplicationId': external_application_id},
+            parse_type=ExternalApplication,
+        )
 
     def list_external_applications(self) -> List[ExternalApplication]:
         """Lists External Applications in an organization.
@@ -3034,14 +4031,26 @@ class ReadOnlyClient(BaseApiClient):
             Vertical: List of available verticals."""
         return self._call_api('listVerticals', 'GET', query_params={}, parse_type=Vertical)
 
-    def download_agent_attachment(self, deployment_id: str, attachment_id: str, deployment_conversation_id: str = None) -> io.BytesIO:
+    def download_agent_attachment(
+        self, deployment_id: str, attachment_id: str, deployment_conversation_id: str = None
+    ) -> io.BytesIO:
         """Return an agent attachment.
 
         Args:
             deployment_id (str): The deployment ID.
             attachment_id (str): The attachment ID.
             deployment_conversation_id (str): The deployment conversation ID."""
-        return self._proxy_request('downloadAgentAttachment', 'GET', query_params={'deploymentId': deployment_id, 'attachmentId': attachment_id, 'deploymentConversationId': deployment_conversation_id}, is_sync=True, streamable_response=True)
+        return self._proxy_request(
+            'downloadAgentAttachment',
+            'GET',
+            query_params={
+                'deploymentId': deployment_id,
+                'attachmentId': attachment_id,
+                'deploymentConversationId': deployment_conversation_id,
+            },
+            is_sync=True,
+            streamable_response=True,
+        )
 
     def describe_agent(self, agent_id: str) -> Agent:
         """Retrieves a full description of the specified model.
@@ -3061,9 +4070,13 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             AgentVersion: A agent version."""
-        return self._call_api('describeAgentVersion', 'GET', query_params={'agentVersion': agent_version}, parse_type=AgentVersion)
+        return self._call_api(
+            'describeAgentVersion', 'GET', query_params={'agentVersion': agent_version}, parse_type=AgentVersion
+        )
 
-    def search_feature_groups(self, text: str, num_results: int = 10, project_id: str = None, feature_group_ids: List = None) -> List[OrganizationSearchResult]:
+    def search_feature_groups(
+        self, text: str, num_results: int = 10, project_id: str = None, feature_group_ids: List = None
+    ) -> List[OrganizationSearchResult]:
         """Search feature groups based on text and filters.
 
         Feature groups are ranked by how well the text matches their table name, description and column names. A feature group whose table name appears in the text ranks first.
@@ -3077,7 +4090,17 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[OrganizationSearchResult]: A list of search results, each containing the retrieved object and its relevance score"""
-        return self._call_api('searchFeatureGroups', 'GET', query_params={'text': text, 'numResults': num_results, 'projectId': project_id, 'featureGroupIds': feature_group_ids}, parse_type=OrganizationSearchResult)
+        return self._call_api(
+            'searchFeatureGroups',
+            'GET',
+            query_params={
+                'text': text,
+                'numResults': num_results,
+                'projectId': project_id,
+                'featureGroupIds': feature_group_ids,
+            },
+            parse_type=OrganizationSearchResult,
+        )
 
     def list_agents(self, project_id: str) -> List[Agent]:
         """Retrieves the list of agents in the specified project.
@@ -3099,7 +4122,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[AgentVersion]: An array of Agent versions."""
-        return self._call_api('listAgentVersions', 'GET', query_params={'agentId': agent_id, 'limit': limit, 'startAfterVersion': start_after_version}, parse_type=AgentVersion)
+        return self._call_api(
+            'listAgentVersions',
+            'GET',
+            query_params={'agentId': agent_id, 'limit': limit, 'startAfterVersion': start_after_version},
+            parse_type=AgentVersion,
+        )
 
     def copy_agent(self, agent_id: str, project_id: str = None) -> Agent:
         """Creates a copy of the input agent
@@ -3110,7 +4138,9 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             Agent: The newly generated agent."""
-        return self._call_api('copyAgent', 'GET', query_params={'agentId': agent_id, 'projectId': project_id}, parse_type=Agent)
+        return self._call_api(
+            'copyAgent', 'GET', query_params={'agentId': agent_id, 'projectId': project_id}, parse_type=Agent
+        )
 
     def list_llm_apps(self) -> List[LlmApp]:
         """Lists all available LLM Apps, which are LLMs tailored to achieve a specific task like code generation for a specific service's API.
@@ -3119,7 +4149,9 @@ class ReadOnlyClient(BaseApiClient):
             list[LlmApp]: A list of LLM Apps."""
         return self._call_api('listLLMApps', 'GET', query_params={}, parse_type=LlmApp)
 
-    def list_document_retrievers(self, project_id: str, limit: int = 100, start_after_id: str = None) -> List[DocumentRetriever]:
+    def list_document_retrievers(
+        self, project_id: str, limit: int = 100, start_after_id: str = None
+    ) -> List[DocumentRetriever]:
         """List all the document retrievers.
 
         Args:
@@ -3129,7 +4161,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[DocumentRetriever]: All the document retrievers in the organization associated with the specified project."""
-        return self._call_api('listDocumentRetrievers', 'GET', query_params={'projectId': project_id, 'limit': limit, 'startAfterId': start_after_id}, parse_type=DocumentRetriever)
+        return self._call_api(
+            'listDocumentRetrievers',
+            'GET',
+            query_params={'projectId': project_id, 'limit': limit, 'startAfterId': start_after_id},
+            parse_type=DocumentRetriever,
+        )
 
     def describe_document_retriever(self, document_retriever_id: str) -> DocumentRetriever:
         """Describe a Document Retriever.
@@ -3139,7 +4176,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DocumentRetriever: The document retriever object."""
-        return self._call_api('describeDocumentRetriever', 'GET', query_params={'documentRetrieverId': document_retriever_id}, parse_type=DocumentRetriever)
+        return self._call_api(
+            'describeDocumentRetriever',
+            'GET',
+            query_params={'documentRetrieverId': document_retriever_id},
+            parse_type=DocumentRetriever,
+        )
 
     def describe_document_retriever_by_name(self, name: str) -> DocumentRetriever:
         """Describe a document retriever by its name.
@@ -3149,9 +4191,13 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DocumentRetriever: The Document Retriever."""
-        return self._call_api('describeDocumentRetrieverByName', 'GET', query_params={'name': name}, parse_type=DocumentRetriever)
+        return self._call_api(
+            'describeDocumentRetrieverByName', 'GET', query_params={'name': name}, parse_type=DocumentRetriever
+        )
 
-    def list_document_retriever_versions(self, document_retriever_id: str, limit: int = 100, start_after_version: str = None) -> List[DocumentRetrieverVersion]:
+    def list_document_retriever_versions(
+        self, document_retriever_id: str, limit: int = 100, start_after_version: str = None
+    ) -> List[DocumentRetrieverVersion]:
         """List all the document retriever versions with a given ID.
 
         Args:
@@ -3161,7 +4207,16 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             list[DocumentRetrieverVersion]: All the document retriever versions associated with the document retriever."""
-        return self._call_api('listDocumentRetrieverVersions', 'GET', query_params={'documentRetrieverId': document_retriever_id, 'limit': limit, 'startAfterVersion': start_after_version}, parse_type=DocumentRetrieverVersion)
+        return self._call_api(
+            'listDocumentRetrieverVersions',
+            'GET',
+            query_params={
+                'documentRetrieverId': document_retriever_id,
+                'limit': limit,
+                'startAfterVersion': start_after_version,
+            },
+            parse_type=DocumentRetrieverVersion,
+        )
 
     def describe_document_retriever_version(self, document_retriever_version: str) -> DocumentRetrieverVersion:
         """Describe a document retriever version.
@@ -3171,7 +4226,12 @@ class ReadOnlyClient(BaseApiClient):
 
         Returns:
             DocumentRetrieverVersion: The document retriever version object."""
-        return self._call_api('describeDocumentRetrieverVersion', 'GET', query_params={'documentRetrieverVersion': document_retriever_version}, parse_type=DocumentRetrieverVersion)
+        return self._call_api(
+            'describeDocumentRetrieverVersion',
+            'GET',
+            query_params={'documentRetrieverVersion': document_retriever_version},
+            parse_type=DocumentRetrieverVersion,
+        )
 
     def list_route_llm_models(self):
         """This function is used to list all the models and their rates, for routellm api.
@@ -3195,28 +4255,36 @@ class ReadOnlyClient(BaseApiClient):
         return self._call_api('listRouteLLMTools', 'GET', query_params={})
 
 
-def get_source_code_info(train_function: callable, predict_function: callable = None, predict_many_function: callable = None, initialize_function: callable = None, common_functions: list = None):
+def get_source_code_info(
+    train_function: callable,
+    predict_function: callable = None,
+    predict_many_function: callable = None,
+    initialize_function: callable = None,
+    common_functions: list = None,
+):
     if not train_function:
         return None, None, None, None, None
     function_source_code = get_clean_function_source_code(train_function)
     predict_function_name, predict_many_function_name, initialize_function_name = None, None, None
     if predict_function is not None:
         predict_function_name = predict_function.__name__
-        function_source_code = function_source_code + '\n\n' + \
-            get_clean_function_source_code(predict_function)
+        function_source_code = function_source_code + '\n\n' + get_clean_function_source_code(predict_function)
     if predict_many_function is not None:
         predict_many_function_name = predict_many_function.__name__
-        function_source_code = function_source_code + '\n\n' + \
-            get_clean_function_source_code(predict_many_function)
+        function_source_code = function_source_code + '\n\n' + get_clean_function_source_code(predict_many_function)
     if initialize_function is not None:
         initialize_function_name = initialize_function.__name__
-        function_source_code = function_source_code + '\n\n' + \
-            get_clean_function_source_code(initialize_function)
+        function_source_code = function_source_code + '\n\n' + get_clean_function_source_code(initialize_function)
     if common_functions:
         for func in common_functions:
-            function_source_code = function_source_code + \
-                '\n\n' + get_clean_function_source_code(func)
-    return function_source_code, train_function.__name__, predict_function_name, predict_many_function_name, initialize_function_name
+            function_source_code = function_source_code + '\n\n' + get_clean_function_source_code(func)
+    return (
+        function_source_code,
+        train_function.__name__,
+        predict_function_name,
+        predict_many_function_name,
+        initialize_function_name,
+    )
 
 
 def get_module_code_from_notebook(file_path):
@@ -3258,7 +4326,9 @@ class ApiClient(ReadOnlyClient):
         skip_version_check (bool): If true, will skip checking the server's current API version on initializing the client
     """
 
-    def create_dataset_from_pandas(self, feature_group_table_name: str, df: pd.DataFrame, clean_column_names: bool = False) -> Dataset:
+    def create_dataset_from_pandas(
+        self, feature_group_table_name: str, df: pd.DataFrame, clean_column_names: bool = False
+    ) -> Dataset:
         """
         [Deprecated]
         Creates a Dataset from a pandas dataframe
@@ -3272,11 +4342,20 @@ class ApiClient(ReadOnlyClient):
             Dataset: The dataset object created
         """
         df = self._validate_pandas_df(df, clean_column_names)
-        upload = self.create_dataset_from_upload(
-            table_name=feature_group_table_name, file_format='PARQUET')
+        upload = self.create_dataset_from_upload(table_name=feature_group_table_name, file_format='PARQUET')
         return self._upload_from_pandas(upload, df)
 
-    def get_assignments_online_with_new_inputs(self, deployment_token: str, deployment_id: str, assignments_df: pd.DataFrame = None, constraints_df: pd.DataFrame = None, constraint_equations_df: pd.DataFrame = None, feature_mapping_dict: dict = None, solve_time_limit_seconds: float = None, optimality_gap_limit: float = None):
+    def get_assignments_online_with_new_inputs(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        assignments_df: pd.DataFrame = None,
+        constraints_df: pd.DataFrame = None,
+        constraint_equations_df: pd.DataFrame = None,
+        feature_mapping_dict: dict = None,
+        solve_time_limit_seconds: float = None,
+        optimality_gap_limit: float = None,
+    ):
         """
         Get alternative positive assignments for given query. Optimal assignments are ignored and the alternative assignments are returned instead.
 
@@ -3309,25 +4388,28 @@ class ApiClient(ReadOnlyClient):
             json_data = df.to_json(date_format='iso')
 
             # Create final dictionary with both data and dtypes
-            serialized = {
-                'data': json_data,
-                'dtypes': dtypes_dict
-            }
+            serialized = {'data': json_data, 'dtypes': dtypes_dict}
 
             return json.dumps(serialized)
 
         serialized_assignments_df = _serialize_df_with_dtypes(assignments_df)
         serialized_constraints_df = _serialize_df_with_dtypes(constraints_df)
-        serialized_constraint_equations_df = _serialize_df_with_dtypes(
-            constraint_equations_df)
+        serialized_constraint_equations_df = _serialize_df_with_dtypes(constraint_equations_df)
 
-        query_data = {'assignments_df': serialized_assignments_df,
-                      'constraints_df': serialized_constraints_df,
-                      'constraint_equations_df': serialized_constraint_equations_df,
-                      'feature_mapping_dict': feature_mapping_dict}
+        query_data = {
+            'assignments_df': serialized_assignments_df,
+            'constraints_df': serialized_constraints_df,
+            'constraint_equations_df': serialized_constraint_equations_df,
+            'feature_mapping_dict': feature_mapping_dict,
+        }
 
         result = self.get_assignments_online_with_new_serialized_inputs(
-            deployment_token=deployment_token, deployment_id=deployment_id, query_data=query_data, solve_time_limit_seconds=solve_time_limit_seconds, optimality_gap_limit=optimality_gap_limit)
+            deployment_token=deployment_token,
+            deployment_id=deployment_id,
+            query_data=query_data,
+            solve_time_limit_seconds=solve_time_limit_seconds,
+            optimality_gap_limit=optimality_gap_limit,
+        )
         return result
 
     def get_optimization_input_dataframes_with_new_inputs(self, deployment_token: str, deployment_id: str, query_data: dict):
@@ -3342,6 +4424,7 @@ class ApiClient(ReadOnlyClient):
         Returns:
             Dict: The output dataframes for a given query. These will be in serialized form. So, effectively we would have a dict of keys, and serialized dataframes.
         """
+
         def _serialize_df_with_dtypes(df):
             # Get dtypes dictionary
             dtypes_dict = df.dtypes.apply(lambda x: str(x)).to_dict()
@@ -3357,21 +4440,20 @@ class ApiClient(ReadOnlyClient):
             json_data = df.to_json(date_format='iso')
 
             # Create final dictionary with both data and dtypes
-            serialized = {
-                'data': json_data,
-                'dtypes': dtypes_dict
-            }
+            serialized = {'data': json_data, 'dtypes': dtypes_dict}
 
             return json.dumps(serialized)
 
-        query_data = {name: _serialize_df_with_dtypes(
-            df) for name, df in query_data.items()}
+        query_data = {name: _serialize_df_with_dtypes(df) for name, df in query_data.items()}
 
         result = self.get_optimization_inputs_from_serialized(
-            deployment_token=deployment_token, deployment_id=deployment_id, query_data=query_data)
+            deployment_token=deployment_token, deployment_id=deployment_id, query_data=query_data
+        )
         return result
 
-    def create_dataset_version_from_pandas(self, table_name_or_id: str, df: pd.DataFrame, clean_column_names: bool = False) -> Dataset:
+    def create_dataset_version_from_pandas(
+        self, table_name_or_id: str, df: pd.DataFrame, clean_column_names: bool = False
+    ) -> Dataset:
         """
         [Deprecated]
         Updates an existing dataset from a pandas dataframe
@@ -3392,14 +4474,11 @@ class ApiClient(ReadOnlyClient):
         except ApiException:
             pass
         if not dataset_id:
-            feature_group = self.describe_feature_group_by_table_name(
-                table_name_or_id)
+            feature_group = self.describe_feature_group_by_table_name(table_name_or_id)
             if feature_group.feature_group_source_type != 'DATASET':
-                raise ApiException(
-                    'Feature Group is not source type DATASET', 409, 'ConflictError')
+                raise ApiException('Feature Group is not source type DATASET', 409, 'ConflictError')
             dataset_id = feature_group.dataset_id
-        upload = self.create_dataset_version_from_upload(
-            dataset_id, file_format='PARQUET')
+        upload = self.create_dataset_version_from_upload(dataset_id, file_format='PARQUET')
         return self._upload_from_pandas(upload, df)
 
     def create_feature_group_from_pandas_df(self, table_name: str, df, clean_column_names: bool = False) -> FeatureGroup:
@@ -3411,8 +4490,7 @@ class ApiClient(ReadOnlyClient):
             clean_column_names (bool): If true, the dataframe's column names will be automatically cleaned to be complaint with Abacus.AI's column requirements. Otherwise it will raise a ValueError.
         """
         df = self._validate_pandas_df(df, clean_column_names)
-        dataset = self.create_dataset_from_pandas(
-            feature_group_table_name=table_name, df=df)
+        dataset = self.create_dataset_from_pandas(feature_group_table_name=table_name, df=df)
         return dataset.describe_feature_group()
 
     def update_feature_group_from_pandas_df(self, table_name: str, df, clean_column_names: bool = False) -> FeatureGroup:
@@ -3426,11 +4504,9 @@ class ApiClient(ReadOnlyClient):
         df = self._validate_pandas_df(df, clean_column_names)
         feature_group = self.describe_feature_group_by_table_name(table_name)
         if feature_group.feature_group_source_type != 'DATASET':
-            raise ApiException(
-                'Feature Group is not source type DATASET', 409, 'ConflictError')
+            raise ApiException('Feature Group is not source type DATASET', 409, 'ConflictError')
         dataset_id = feature_group.dataset_id
-        upload = self.create_dataset_version_from_upload(
-            dataset_id, file_format='PARQUET')
+        upload = self.create_dataset_version_from_upload(dataset_id, file_format='PARQUET')
         return self._upload_from_pandas(upload, df).describe_feature_group()
 
     def create_feature_group_from_spark_df(self, table_name: str, df) -> FeatureGroup:
@@ -3441,8 +4517,7 @@ class ApiClient(ReadOnlyClient):
             table_name (str): The table name to assign to the feature group created by this call
         """
 
-        upload = self.create_dataset_from_upload(
-            table_name=table_name, file_format='TAR')
+        upload = self.create_dataset_from_upload(table_name=table_name, file_format='TAR')
         return self._upload_from_spark(upload, df).describe_feature_group()
 
     def update_feature_group_from_spark_df(self, table_name: str, df) -> FeatureGroup:
@@ -3456,11 +4531,9 @@ class ApiClient(ReadOnlyClient):
         """
         feature_group = self.describe_feature_group_by_table_name(table_name)
         if feature_group.feature_group_source_type != 'DATASET':
-            raise ApiException(
-                'Feature Group is not source type DATASET', 409, 'ConflictError')
+            raise ApiException('Feature Group is not source type DATASET', 409, 'ConflictError')
         dataset_id = feature_group.dataset_id
-        upload = self.create_dataset_version_from_upload(
-            dataset_id, file_format='TAR')
+        upload = self.create_dataset_version_from_upload(dataset_id, file_format='TAR')
         return self._upload_from_spark(upload, df).describe_feature_group()
 
     def create_spark_df_from_feature_group_version(self, session, feature_group_version: str):
@@ -3473,14 +4546,25 @@ class ApiClient(ReadOnlyClient):
         Returns:
             pyspark.sql.DataFrame
         """
-        feature_group_version_object = self.describe_feature_group_version(
-            feature_group_version)
+        feature_group_version_object = self.describe_feature_group_version(feature_group_version)
         feature_group_version_object.wait_for_results()
         # TODO: if waited-for results not successful, return informaive error
         feature_group_version_pandas_df = feature_group_version_object.load_as_pandas()
         return session.createDataFrame(feature_group_version_pandas_df)
 
-    def create_prediction_operator_from_functions(self, name: str, project_id: str,  predict_function: callable = None, initialize_function: callable = None, feature_group_ids: list = None, cpu_size: str = None, memory: int = None, included_modules: list = None, package_requirements: list = None, use_gpu: bool = False):
+    def create_prediction_operator_from_functions(
+        self,
+        name: str,
+        project_id: str,
+        predict_function: callable = None,
+        initialize_function: callable = None,
+        feature_group_ids: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        included_modules: list = None,
+        package_requirements: list = None,
+        use_gpu: bool = False,
+    ):
         """
         Create a new prediction operator.
 
@@ -3499,25 +4583,44 @@ class ApiClient(ReadOnlyClient):
             PredictionOperator: The updated prediction operator object.
         """
         if initialize_function and not predict_function:
-            raise Exception(
-                'please provide predict function along with the initialize function')
+            raise Exception('please provide predict function along with the initialize function')
         function_source_code = None
         initialize_function_name = None
         predict_function_name = None
         if predict_function:
-            function_source_code = get_clean_function_source_code(
-                predict_function)
+            function_source_code = get_clean_function_source_code(predict_function)
             predict_function_name = predict_function.__name__
         if initialize_function is not None:
             initialize_function_name = initialize_function.__name__
-            function_source_code = get_clean_function_source_code(
-                initialize_function) + '\n\n' + function_source_code
+            function_source_code = get_clean_function_source_code(initialize_function) + '\n\n' + function_source_code
         if function_source_code:
-            function_source_code = include_modules(
-                function_source_code, included_modules)
-        return self.create_prediction_operator(name=name, project_id=project_id, source_code=function_source_code, predict_function_name=predict_function_name, initialize_function_name=initialize_function_name, feature_group_ids=feature_group_ids, cpu_size=cpu_size, memory=memory, package_requirements=package_requirements, use_gpu=use_gpu)
+            function_source_code = include_modules(function_source_code, included_modules)
+        return self.create_prediction_operator(
+            name=name,
+            project_id=project_id,
+            source_code=function_source_code,
+            predict_function_name=predict_function_name,
+            initialize_function_name=initialize_function_name,
+            feature_group_ids=feature_group_ids,
+            cpu_size=cpu_size,
+            memory=memory,
+            package_requirements=package_requirements,
+            use_gpu=use_gpu,
+        )
 
-    def update_prediction_operator_from_functions(self, prediction_operator_id: str, name: str = None, predict_function: callable = None, initialize_function: callable = None, feature_group_ids: list = None, cpu_size: str = None, memory: int = None, included_modules: list = None, package_requirements: list = None, use_gpu: bool = False):
+    def update_prediction_operator_from_functions(
+        self,
+        prediction_operator_id: str,
+        name: str = None,
+        predict_function: callable = None,
+        initialize_function: callable = None,
+        feature_group_ids: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        included_modules: list = None,
+        package_requirements: list = None,
+        use_gpu: bool = False,
+    ):
         """
         Update an existing prediction operator.
 
@@ -3537,19 +4640,44 @@ class ApiClient(ReadOnlyClient):
         initialize_function_name = None
         predict_function_name = None
         if predict_function:
-            function_source_code = get_clean_function_source_code(
-                predict_function)
+            function_source_code = get_clean_function_source_code(predict_function)
             predict_function_name = predict_function.__name__
         if initialize_function is not None:
             initialize_function_name = initialize_function.__name__
-            function_source_code = get_clean_function_source_code(
-                initialize_function) + '\n\n' + function_source_code
+            function_source_code = get_clean_function_source_code(initialize_function) + '\n\n' + function_source_code
         if function_source_code:
-            function_source_code = include_modules(
-                function_source_code, included_modules)
-        return self.update_prediction_operator(prediction_operator_id=prediction_operator_id, name=name, source_code=function_source_code, predict_function_name=predict_function_name, initialize_function_name=initialize_function_name, feature_group_ids=feature_group_ids, cpu_size=cpu_size, memory=memory, package_requirements=package_requirements, use_gpu=use_gpu)
+            function_source_code = include_modules(function_source_code, included_modules)
+        return self.update_prediction_operator(
+            prediction_operator_id=prediction_operator_id,
+            name=name,
+            source_code=function_source_code,
+            predict_function_name=predict_function_name,
+            initialize_function_name=initialize_function_name,
+            feature_group_ids=feature_group_ids,
+            cpu_size=cpu_size,
+            memory=memory,
+            package_requirements=package_requirements,
+            use_gpu=use_gpu,
+        )
 
-    def create_model_from_functions(self, project_id: str, train_function: callable, predict_function: callable = None, training_input_tables: list = None, predict_many_function: callable = None, initialize_function: callable = None, cpu_size: str = None, memory: int = None, training_config: dict = None, exclusive_run: bool = False, included_modules: list = None, package_requirements: list = None, name: str = None, use_gpu: bool = False, is_thread_safe: bool = None):
+    def create_model_from_functions(
+        self,
+        project_id: str,
+        train_function: callable,
+        predict_function: callable = None,
+        training_input_tables: list = None,
+        predict_many_function: callable = None,
+        initialize_function: callable = None,
+        cpu_size: str = None,
+        memory: int = None,
+        training_config: dict = None,
+        exclusive_run: bool = False,
+        included_modules: list = None,
+        package_requirements: list = None,
+        name: str = None,
+        use_gpu: bool = False,
+        is_thread_safe: bool = None,
+    ):
         """
         Creates a model from a python function
 
@@ -3570,13 +4698,47 @@ class ApiClient(ReadOnlyClient):
             use_gpu (bool): Whether this model needs gpu
             is_thread_safe (bool): Whether the model is thread safe
         """
-        function_source_code, train_function_name, predict_function_name, predict_many_function_name, initialize_function_name = get_source_code_info(
-            train_function, predict_function, predict_many_function, initialize_function)
-        function_source_code = include_modules(
-            function_source_code, included_modules)
-        return self.create_model_from_python(project_id=project_id, function_source_code=function_source_code, train_function_name=train_function_name, predict_function_name=predict_function_name, predict_many_function_name=predict_many_function_name, initialize_function_name=initialize_function_name, training_input_tables=training_input_tables, training_config=training_config, cpu_size=cpu_size, memory=memory, exclusive_run=exclusive_run, package_requirements=package_requirements, name=name, use_gpu=use_gpu, is_thread_safe=is_thread_safe)
+        (
+            function_source_code,
+            train_function_name,
+            predict_function_name,
+            predict_many_function_name,
+            initialize_function_name,
+        ) = get_source_code_info(train_function, predict_function, predict_many_function, initialize_function)
+        function_source_code = include_modules(function_source_code, included_modules)
+        return self.create_model_from_python(
+            project_id=project_id,
+            function_source_code=function_source_code,
+            train_function_name=train_function_name,
+            predict_function_name=predict_function_name,
+            predict_many_function_name=predict_many_function_name,
+            initialize_function_name=initialize_function_name,
+            training_input_tables=training_input_tables,
+            training_config=training_config,
+            cpu_size=cpu_size,
+            memory=memory,
+            exclusive_run=exclusive_run,
+            package_requirements=package_requirements,
+            name=name,
+            use_gpu=use_gpu,
+            is_thread_safe=is_thread_safe,
+        )
 
-    def update_model_from_functions(self, model_id: str, train_function: callable, predict_function: callable = None, predict_many_function: callable = None, initialize_function: callable = None, training_input_tables: list = None, cpu_size: str = None, memory: int = None, included_modules: list = None, package_requirements: list = None, use_gpu: bool = False, is_thread_safe: bool = None):
+    def update_model_from_functions(
+        self,
+        model_id: str,
+        train_function: callable,
+        predict_function: callable = None,
+        predict_many_function: callable = None,
+        initialize_function: callable = None,
+        training_input_tables: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        included_modules: list = None,
+        package_requirements: list = None,
+        use_gpu: bool = False,
+        is_thread_safe: bool = None,
+    ):
         """
         Creates a model from a python function. Please pass in all the functions, even if you don't update it.
 
@@ -3594,24 +4756,43 @@ class ApiClient(ReadOnlyClient):
             use_gpu (bool): Whether this model needs gpu
             is_thread_safe (bool): Whether the model is thread safe
         """
-        function_source_code, train_function_name, predict_function_name, predict_many_function_name, initialize_function_name = get_source_code_info(
-            train_function, predict_function, predict_many_function, initialize_function)
-        function_source_code = include_modules(
-            function_source_code, included_modules)
-        return self.update_python_model(model_id=model_id, function_source_code=function_source_code, train_function_name=train_function_name, predict_function_name=predict_function_name, predict_many_function_name=predict_many_function_name, initialize_function_name=initialize_function_name, training_input_tables=training_input_tables, cpu_size=cpu_size, memory=memory, package_requirements=package_requirements, use_gpu=use_gpu, is_thread_safe=is_thread_safe)
+        (
+            function_source_code,
+            train_function_name,
+            predict_function_name,
+            predict_many_function_name,
+            initialize_function_name,
+        ) = get_source_code_info(train_function, predict_function, predict_many_function, initialize_function)
+        function_source_code = include_modules(function_source_code, included_modules)
+        return self.update_python_model(
+            model_id=model_id,
+            function_source_code=function_source_code,
+            train_function_name=train_function_name,
+            predict_function_name=predict_function_name,
+            predict_many_function_name=predict_many_function_name,
+            initialize_function_name=initialize_function_name,
+            training_input_tables=training_input_tables,
+            cpu_size=cpu_size,
+            memory=memory,
+            package_requirements=package_requirements,
+            use_gpu=use_gpu,
+            is_thread_safe=is_thread_safe,
+        )
 
-    def create_pipeline_step_from_function(self,
-                                           pipeline_id: str,
-                                           step_name: str,
-                                           function: callable,
-                                           step_input_mappings: list = None,
-                                           output_variable_mappings: list = None,
-                                           step_dependencies: list = None,
-                                           package_requirements: list = None,
-                                           cpu_size: str = None,
-                                           memory: int = None,
-                                           included_modules: list = None,
-                                           timeout: int = None):
+    def create_pipeline_step_from_function(
+        self,
+        pipeline_id: str,
+        step_name: str,
+        function: callable,
+        step_input_mappings: list = None,
+        output_variable_mappings: list = None,
+        step_dependencies: list = None,
+        package_requirements: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        included_modules: list = None,
+        timeout: int = None,
+    ):
         """
         Creates a step in a given pipeline from a python function.
 
@@ -3632,29 +4813,33 @@ class ApiClient(ReadOnlyClient):
 
         source_code = include_modules(source_code, included_modules)
 
-        return self.create_pipeline_step(pipeline_id=pipeline_id,
-                                         step_name=step_name,
-                                         function_name=function.__name__,
-                                         source_code=source_code,
-                                         step_input_mappings=step_input_mappings,
-                                         output_variable_mappings=output_variable_mappings,
-                                         step_dependencies=step_dependencies,
-                                         package_requirements=package_requirements,
-                                         cpu_size=cpu_size,
-                                         memory=memory,
-                                         timeout=timeout)
+        return self.create_pipeline_step(
+            pipeline_id=pipeline_id,
+            step_name=step_name,
+            function_name=function.__name__,
+            source_code=source_code,
+            step_input_mappings=step_input_mappings,
+            output_variable_mappings=output_variable_mappings,
+            step_dependencies=step_dependencies,
+            package_requirements=package_requirements,
+            cpu_size=cpu_size,
+            memory=memory,
+            timeout=timeout,
+        )
 
-    def update_pipeline_step_from_function(self,
-                                           pipeline_step_id: str,
-                                           function: callable,
-                                           step_input_mappings: list = None,
-                                           output_variable_mappings: list = None,
-                                           step_dependencies: list = None,
-                                           package_requirements: list = None,
-                                           cpu_size: str = None,
-                                           memory: int = None,
-                                           included_modules: list = None,
-                                           timeout: int = None):
+    def update_pipeline_step_from_function(
+        self,
+        pipeline_step_id: str,
+        function: callable,
+        step_input_mappings: list = None,
+        output_variable_mappings: list = None,
+        step_dependencies: list = None,
+        package_requirements: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        included_modules: list = None,
+        timeout: int = None,
+    ):
         """
         Updates a pipeline step from a python function.
 
@@ -3674,24 +4859,28 @@ class ApiClient(ReadOnlyClient):
 
         source_code = include_modules(source_code, included_modules)
 
-        return self.update_pipeline_step(pipeline_step_id=pipeline_step_id,
-                                         function_name=function.__name__,
-                                         source_code=source_code,
-                                         step_input_mappings=step_input_mappings,
-                                         output_variable_mappings=output_variable_mappings,
-                                         step_dependencies=step_dependencies,
-                                         package_requirements=package_requirements,
-                                         cpu_size=cpu_size,
-                                         memory=memory,
-                                         timeout=timeout)
+        return self.update_pipeline_step(
+            pipeline_step_id=pipeline_step_id,
+            function_name=function.__name__,
+            source_code=source_code,
+            step_input_mappings=step_input_mappings,
+            output_variable_mappings=output_variable_mappings,
+            step_dependencies=step_dependencies,
+            package_requirements=package_requirements,
+            cpu_size=cpu_size,
+            memory=memory,
+            timeout=timeout,
+        )
 
-    def create_python_function_from_function(self,
-                                             name: str,
-                                             function: callable,
-                                             function_variable_mappings: list = None,
-                                             package_requirements: list = None,
-                                             function_type: str = PythonFunctionType.FEATURE_GROUP.value,
-                                             description: str = None):
+    def create_python_function_from_function(
+        self,
+        name: str,
+        function: callable,
+        function_variable_mappings: list = None,
+        package_requirements: list = None,
+        function_type: str = PythonFunctionType.FEATURE_GROUP.value,
+        description: str = None,
+    ):
         """
         Creates a custom Python function
 
@@ -3709,17 +4898,29 @@ class ApiClient(ReadOnlyClient):
             function_source = get_clean_function_source_code(function)
             python_function_name = function.__name__
         else:
-            raise MissingParameterError(
-                'Please provide a function to create a python function', http_status=400)
-        return self.create_python_function(name=name,
-                                           source_code=function_source,
-                                           function_name=python_function_name,
-                                           function_variable_mappings=function_variable_mappings,
-                                           package_requirements=package_requirements,
-                                           function_type=function_type,
-                                           description=description)
+            raise MissingParameterError('Please provide a function to create a python function', http_status=400)
+        return self.create_python_function(
+            name=name,
+            source_code=function_source,
+            function_name=python_function_name,
+            function_variable_mappings=function_variable_mappings,
+            package_requirements=package_requirements,
+            function_type=function_type,
+            description=description,
+        )
 
-    def create_feature_group_from_python_function(self, function: callable, table_name: str, input_tables: list = None, python_function_name: str = None, python_function_bindings: list = None, cpu_size: str = None, memory: int = None, package_requirements: list = None, included_modules: list = None):
+    def create_feature_group_from_python_function(
+        self,
+        function: callable,
+        table_name: str,
+        input_tables: list = None,
+        python_function_name: str = None,
+        python_function_bindings: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        package_requirements: list = None,
+        included_modules: list = None,
+    ):
         """
         Creates a feature group from a python function
 
@@ -3738,13 +4939,29 @@ class ApiClient(ReadOnlyClient):
         function_name = None
         if function:
             function_source = get_clean_function_source_code(function)
-            function_source = include_modules(
-                function_source, included_modules)
+            function_source = include_modules(function_source, included_modules)
             function_name = function.__name__
             python_function_name = python_function_name or function.__name__
-        return self.create_feature_group_from_function(table_name=table_name, function_source_code=function_source, input_feature_groups=input_tables, python_function_name=python_function_name, function_name=function_name, package_requirements=package_requirements, python_function_bindings=python_function_bindings, cpu_size=cpu_size, memory=memory)
+        return self.create_feature_group_from_function(
+            table_name=table_name,
+            function_source_code=function_source,
+            input_feature_groups=input_tables,
+            python_function_name=python_function_name,
+            function_name=function_name,
+            package_requirements=package_requirements,
+            python_function_bindings=python_function_bindings,
+            cpu_size=cpu_size,
+            memory=memory,
+        )
 
-    def update_python_function_code(self, name: str, function: callable = None, function_variable_mappings: list = None, package_requirements: list = None, included_modules: list = None):
+    def update_python_function_code(
+        self,
+        name: str,
+        function: callable = None,
+        function_variable_mappings: list = None,
+        package_requirements: list = None,
+        included_modules: list = None,
+    ):
         """
         Update custom python function with user inputs for the given python function.
 
@@ -3759,9 +4976,32 @@ class ApiClient(ReadOnlyClient):
         """
         source_code = get_clean_function_source_code(function)
         source_code = include_modules(source_code, included_modules)
-        return self.update_python_function(name=name, source_code=source_code, function_name=function.__name__, function_variable_mappings=function_variable_mappings, package_requirements=package_requirements)
+        return self.update_python_function(
+            name=name,
+            source_code=source_code,
+            function_name=function.__name__,
+            function_variable_mappings=function_variable_mappings,
+            package_requirements=package_requirements,
+        )
 
-    def create_algorithm_from_function(self, name: str, problem_type: str, training_data_parameter_names_mapping: dict = None, training_config_parameter_name: str = None, train_function: callable = None, predict_function: callable = None, predict_many_function: callable = None, initialize_function: callable = None, common_functions: list = None, config_options: dict = None, is_default_enabled: bool = False, project_id: str = None, use_gpu: bool = False, package_requirements: list = None, included_modules: list = None):
+    def create_algorithm_from_function(
+        self,
+        name: str,
+        problem_type: str,
+        training_data_parameter_names_mapping: dict = None,
+        training_config_parameter_name: str = None,
+        train_function: callable = None,
+        predict_function: callable = None,
+        predict_many_function: callable = None,
+        initialize_function: callable = None,
+        common_functions: list = None,
+        config_options: dict = None,
+        is_default_enabled: bool = False,
+        project_id: str = None,
+        use_gpu: bool = False,
+        package_requirements: list = None,
+        included_modules: list = None,
+    ):
         """
         Create a new algorithm, or update existing algorithm if the name already exists
 
@@ -3782,8 +5022,11 @@ class ApiClient(ReadOnlyClient):
             package_requirements (List): List of package requirement strings. For example: ['numpy==1.2.3', 'pandas>=1.4.0']
             included_modules (list): List of names of user-created modules that will be included, which is equivalent to 'from module import *'
         """
-        source_code, train_function_name, predict_function_name, predict_many_function_name, initialize_function_name = get_source_code_info(
-            train_function, predict_function, predict_many_function, initialize_function, common_functions)
+        source_code, train_function_name, predict_function_name, predict_many_function_name, initialize_function_name = (
+            get_source_code_info(
+                train_function, predict_function, predict_many_function, initialize_function, common_functions
+            )
+        )
         source_code = include_modules(source_code, included_modules)
         return self.create_algorithm(
             name=name,
@@ -3799,9 +5042,25 @@ class ApiClient(ReadOnlyClient):
             is_default_enabled=is_default_enabled,
             project_id=project_id,
             use_gpu=use_gpu,
-            package_requirements=package_requirements)
+            package_requirements=package_requirements,
+        )
 
-    def update_algorithm_from_function(self, algorithm: str, training_data_parameter_names_mapping: dict = None, training_config_parameter_name: str = None, train_function: callable = None, predict_function: callable = None, predict_many_function: callable = None, initialize_function: callable = None, common_functions: list = None, config_options: dict = None, is_default_enabled: bool = None, use_gpu: bool = None, package_requirements: list = None, included_modules: list = None):
+    def update_algorithm_from_function(
+        self,
+        algorithm: str,
+        training_data_parameter_names_mapping: dict = None,
+        training_config_parameter_name: str = None,
+        train_function: callable = None,
+        predict_function: callable = None,
+        predict_many_function: callable = None,
+        initialize_function: callable = None,
+        common_functions: list = None,
+        config_options: dict = None,
+        is_default_enabled: bool = None,
+        use_gpu: bool = None,
+        package_requirements: list = None,
+        included_modules: list = None,
+    ):
         """
         Create a new algorithm, or update existing algorithm if the name already exists
 
@@ -3821,8 +5080,11 @@ class ApiClient(ReadOnlyClient):
             included_modules (list): List of names of user-created modules that will be included, which is equivalent to 'from module import *'
 
         """
-        source_code, train_function_name, predict_function_name, predict_many_function_name, initialize_function_name = get_source_code_info(
-            train_function, predict_function, predict_many_function, initialize_function, common_functions)
+        source_code, train_function_name, predict_function_name, predict_many_function_name, initialize_function_name = (
+            get_source_code_info(
+                train_function, predict_function, predict_many_function, initialize_function, common_functions
+            )
+        )
         source_code = include_modules(source_code, included_modules)
         return self.update_algorithm(
             algorithm=algorithm,
@@ -3836,9 +5098,18 @@ class ApiClient(ReadOnlyClient):
             config_options=config_options,
             is_default_enabled=is_default_enabled,
             use_gpu=use_gpu,
-            package_requirements=package_requirements)
+            package_requirements=package_requirements,
+        )
 
-    def get_train_function_input(self, project_id: str, training_table_names: list = None, training_data_parameter_name_override: dict = None, training_config_parameter_name_override: str = None, training_config: dict = None, custom_algorithm_config: Any = None):
+    def get_train_function_input(
+        self,
+        project_id: str,
+        training_table_names: list = None,
+        training_data_parameter_name_override: dict = None,
+        training_config_parameter_name_override: str = None,
+        training_config: dict = None,
+        custom_algorithm_config: Any = None,
+    ):
         """
         Get the input data for the train function to test locally.
 
@@ -3854,18 +5125,27 @@ class ApiClient(ReadOnlyClient):
             A dictionary that maps train function parameter names to their values.
         """
 
-        train_function_info = self.get_custom_train_function_info(project_id=project_id, feature_group_names_for_training=training_table_names,
-                                                                  training_data_parameter_name_override=training_data_parameter_name_override, training_config=training_config, custom_algorithm_config=custom_algorithm_config)
+        train_function_info = self.get_custom_train_function_info(
+            project_id=project_id,
+            feature_group_names_for_training=training_table_names,
+            training_data_parameter_name_override=training_data_parameter_name_override,
+            training_config=training_config,
+            custom_algorithm_config=custom_algorithm_config,
+        )
         train_data_parameter_to_feature_group_ids = train_function_info.train_data_parameter_to_feature_group_ids
 
-        input = {parameter_name: self.describe_feature_group(fgid).load_as_pandas(
-        ) for parameter_name, fgid in train_data_parameter_to_feature_group_ids.items()}
+        input = {
+            parameter_name: self.describe_feature_group(fgid).load_as_pandas()
+            for parameter_name, fgid in train_data_parameter_to_feature_group_ids.items()
+        }
         input['schema_mappings'] = train_function_info.schema_mappings
         training_config_parameter_name = training_config_parameter_name_override or 'training_config'
         input[training_config_parameter_name] = train_function_info.training_config
         return input
 
-    def get_train_function_input_from_model_version(self, model_version: str, algorithm: str = None, training_config: dict = None, custom_algorithm_config: Any = None):
+    def get_train_function_input_from_model_version(
+        self, model_version: str, algorithm: str = None, training_config: dict = None, custom_algorithm_config: Any = None
+    ):
         """
         Get the input data for the train function to test locally, based on a trained model version.
 
@@ -3885,27 +5165,33 @@ class ApiClient(ReadOnlyClient):
 
         if not algorithm:
             deployable_algos = [
-                algo['name'] for algo in model_version.deployable_algorithms if algo['name'].startswith('USER.')]
+                algo['name'] for algo in model_version.deployable_algorithms if algo['name'].startswith('USER.')
+            ]
             algorithm = deployable_algos[0] if deployable_algos else None
         if not algorithm:
             raise ApiException(
-                'Please provide explicit algorithm name, can not resolve automatically', 400, 'InvalidParameterError')
+                'Please provide explicit algorithm name, can not resolve automatically', 400, 'InvalidParameterError'
+            )
 
         algo_obj = self.describe_algorithm(algorithm)
-        training_data_parameter_name_override = algo_obj.training_input_mappings.get(
-            'training_data_parameter_names_mapping')
-        training_config_parameter_name_override = algo_obj.training_input_mappings.get(
-            'training_config_parameter_name')
+        training_data_parameter_name_override = algo_obj.training_input_mappings.get('training_data_parameter_names_mapping')
+        training_config_parameter_name_override = algo_obj.training_input_mappings.get('training_config_parameter_name')
         training_config = training_config or model_version.model_config
-        custom_algorithm_config = custom_algorithm_config or model_version.custom_algorithm_configs.get(
-            algorithm)
+        custom_algorithm_config = custom_algorithm_config or model_version.custom_algorithm_configs.get(algorithm)
 
-        train_function_info = self.get_custom_train_function_info(project_id=project_id, feature_group_names_for_training=training_table_names,
-                                                                  training_data_parameter_name_override=training_data_parameter_name_override, training_config=training_config, custom_algorithm_config=custom_algorithm_config)
+        train_function_info = self.get_custom_train_function_info(
+            project_id=project_id,
+            feature_group_names_for_training=training_table_names,
+            training_data_parameter_name_override=training_data_parameter_name_override,
+            training_config=training_config,
+            custom_algorithm_config=custom_algorithm_config,
+        )
         train_data_parameter_to_feature_group_ids = train_function_info.train_data_parameter_to_feature_group_ids
 
-        input = {parameter_name: self.describe_feature_group(fgid).load_as_pandas(
-        ) for parameter_name, fgid in train_data_parameter_to_feature_group_ids.items()}
+        input = {
+            parameter_name: self.describe_feature_group(fgid).load_as_pandas()
+            for parameter_name, fgid in train_data_parameter_to_feature_group_ids.items()
+        }
         input['schema_mappings'] = train_function_info.schema_mappings
         training_config_parameter_name = training_config_parameter_name_override or 'training_config'
         input[training_config_parameter_name] = train_function_info.training_config
@@ -3928,11 +5214,11 @@ class ApiClient(ReadOnlyClient):
             AlreadyExistsError: If the loss function with the same name already exists in the organization
         """
         loss_function_name = loss_function.__name__
-        loss_function_source_code = get_clean_function_source_code(
-            loss_function)
+        loss_function_source_code = get_clean_function_source_code(loss_function)
         # Register the loss function
         clf = self.create_custom_loss_function_with_source_code(
-            name, loss_function_type, loss_function_name, loss_function_source_code)
+            name, loss_function_type, loss_function_name, loss_function_source_code
+        )
         return clf
 
     def update_custom_loss_function(self, name: str, loss_function: Callable):
@@ -3951,11 +5237,9 @@ class ApiClient(ReadOnlyClient):
             DataNotFoundError: If a loss function with given name is not found in the organization
         """
         loss_function_name = loss_function.__name__
-        loss_function_source_code = get_clean_function_source_code(
-            loss_function)
+        loss_function_source_code = get_clean_function_source_code(loss_function)
         # Register the loss function
-        clf = self.update_custom_loss_function_with_source_code(
-            name, loss_function_name, loss_function_source_code)
+        clf = self.update_custom_loss_function_with_source_code(name, loss_function_name, loss_function_source_code)
         return clf
 
     def create_custom_metric_from_function(self, name: str, problem_type: str, custom_metric_function: Callable):
@@ -3978,8 +5262,7 @@ class ApiClient(ReadOnlyClient):
         source_code = get_clean_function_source_code(custom_metric_function)
 
         # Register the custom metric
-        custom_metric = self.create_custom_metric(
-            name, problem_type, custom_metric_function_name, source_code)
+        custom_metric = self.create_custom_metric(name, problem_type, custom_metric_function_name, source_code)
         return custom_metric
 
     def update_custom_metric_from_function(self, name: str, custom_metric_function: Callable):
@@ -4000,8 +5283,7 @@ class ApiClient(ReadOnlyClient):
         custom_metric_function_name = custom_metric_function.__name__
         source_code = get_clean_function_source_code(custom_metric_function)
 
-        custom_metric = self.update_custom_metric(
-            name, custom_metric_function_name, source_code)
+        custom_metric = self.update_custom_metric(name, custom_metric_function_name, source_code)
         return custom_metric
 
     def create_module_from_notebook(self, file_path, name):
@@ -4048,8 +5330,7 @@ class ApiClient(ReadOnlyClient):
             module: the imported python module
         """
         if target_name and not target_name.isidentifier():
-            raise ValueError(
-                f'target_name "{target_name}" is not a valid python identifier')
+            raise ValueError(f'target_name "{target_name}" is not a valid python identifier')
         module = self.describe_module(name)
         temp_dir = tempfile.gettempdir()
         with open(os.path.join(temp_dir, name + '.py'), 'w') as file:
@@ -4057,12 +5338,14 @@ class ApiClient(ReadOnlyClient):
         if temp_dir not in sys.path:
             sys.path.insert(0, temp_dir)
         import importlib
+
         if name in sys.modules:
             module = importlib.reload(sys.modules[name])
         else:
             module = importlib.import_module(name)
 
         import __main__ as the_main
+
         if target_name:
             setattr(the_main, target_name, module)
             return module
@@ -4078,7 +5361,14 @@ class ApiClient(ReadOnlyClient):
                 setattr(the_main, attr_name, getattr(module, attr_name))
         return module
 
-    def run_workflow_graph(self, workflow_graph: WorkflowGraph, sample_user_inputs: dict = {}, agent_workflow_node_id: str = None, agent_interface: AgentInterface = None, package_requirements: list = None):
+    def run_workflow_graph(
+        self,
+        workflow_graph: WorkflowGraph,
+        sample_user_inputs: dict = {},
+        agent_workflow_node_id: str = None,
+        agent_interface: AgentInterface = None,
+        package_requirements: list = None,
+    ):
         """
         Validates the workflow graph by running the flow using sample user inputs for an AI Agent.
 
@@ -4093,13 +5383,19 @@ class ApiClient(ReadOnlyClient):
             dict: The output variables for every node in workflow which has executed.
         """
         graph_info = self.extract_agent_workflow_information(
-            workflow_graph=workflow_graph, agent_interface=agent_interface, package_requirements=package_requirements)
-        workflow_vars = get_object_from_context(
-            self, _request_context, 'workflow_vars', dict) or {}
-        topological_dfs_stack = get_object_from_context(
-            self, _request_context, 'topological_dfs_stack', list) or []
-        workflow_info = run(nodes=workflow_graph['nodes'], primary_start_node=workflow_graph['primary_start_node'], graph_info=graph_info,
-                            sample_user_inputs=sample_user_inputs, agent_workflow_node_id=agent_workflow_node_id, workflow_vars=workflow_vars, topological_dfs_stack=topological_dfs_stack)
+            workflow_graph=workflow_graph, agent_interface=agent_interface, package_requirements=package_requirements
+        )
+        workflow_vars = get_object_from_context(self, _request_context, 'workflow_vars', dict) or {}
+        topological_dfs_stack = get_object_from_context(self, _request_context, 'topological_dfs_stack', list) or []
+        workflow_info = run(
+            nodes=workflow_graph['nodes'],
+            primary_start_node=workflow_graph['primary_start_node'],
+            graph_info=graph_info,
+            sample_user_inputs=sample_user_inputs,
+            agent_workflow_node_id=agent_workflow_node_id,
+            workflow_vars=workflow_vars,
+            topological_dfs_stack=topological_dfs_stack,
+        )
         _request_context.workflow_vars = workflow_info['workflow_vars']
         _request_context.topological_dfs_stack = workflow_info['topological_dfs_stack']
         return workflow_info['run_info']
@@ -4120,19 +5416,20 @@ class ApiClient(ReadOnlyClient):
         if node.template_metadata:
             template_metadata = node.template_metadata
             template_name = template_metadata.get('template_name')
-            template = self._call_api('_getWorkflowNodeTemplate', 'GET', query_params={
-                                      'name': template_name}, parse_type=WorkflowNodeTemplate)
+            template = self._call_api(
+                '_getWorkflowNodeTemplate', 'GET', query_params={'name': template_name}, parse_type=WorkflowNodeTemplate
+            )
             if not template:
                 raise Exception(f'Template {template_name} not found')
             function_name = template.function_name
             configs = template_metadata.get('configs') or {}
-            template_configs = [WorkflowNodeTemplateConfig.from_dict(
-                template_config) for template_config in template.template_configs]
+            template_configs = [
+                WorkflowNodeTemplateConfig.from_dict(template_config) for template_config in template.template_configs
+            ]
             for template_config in template_configs:
                 if template_config.name not in configs:
                     if template_config.is_required:
-                        raise Exception(
-                            f'Missing value for required template config {template_config.name}')
+                        raise Exception(f'Missing value for required template config {template_config.name}')
                     else:
                         configs[template_config.name] = template_config.default_value
             source_code = template.source_code.format(**configs)
@@ -4143,7 +5440,17 @@ class ApiClient(ReadOnlyClient):
         func = eval(function_name)
         return func(**inputs)
 
-    def create_agent_from_function(self, project_id: str, agent_function: callable, name: str = None, memory: int = None, package_requirements: list = None, description: str = None, evaluation_feature_group_id: str = None, workflow_graph: WorkflowGraph = None):
+    def create_agent_from_function(
+        self,
+        project_id: str,
+        agent_function: callable,
+        name: str = None,
+        memory: int = None,
+        package_requirements: list = None,
+        description: str = None,
+        evaluation_feature_group_id: str = None,
+        workflow_graph: WorkflowGraph = None,
+    ):
         """
         [Deprecated]
         Creates the agent from a python function
@@ -4158,12 +5465,30 @@ class ApiClient(ReadOnlyClient):
             evaluation_feature_group_id (str): The ID of the feature group to use for evaluation.
             workflow_graph (WorkflowGraph): The workflow graph for the agent.
         """
-        function_source_code = get_clean_function_source_code_for_agent(
-            agent_function)
+        function_source_code = get_clean_function_source_code_for_agent(agent_function)
         agent_function_name = agent_function.__name__
-        return self.create_agent(project_id=project_id, function_source_code=function_source_code, agent_function_name=agent_function_name, name=name, memory=memory, package_requirements=package_requirements, description=description, evaluation_feature_group_id=evaluation_feature_group_id, workflow_graph=workflow_graph)
+        return self.create_agent(
+            project_id=project_id,
+            function_source_code=function_source_code,
+            agent_function_name=agent_function_name,
+            name=name,
+            memory=memory,
+            package_requirements=package_requirements,
+            description=description,
+            evaluation_feature_group_id=evaluation_feature_group_id,
+            workflow_graph=workflow_graph,
+        )
 
-    def update_agent_with_function(self, model_id: str, agent_function: callable, memory: int = None, package_requirements: list = None, enable_binary_input: bool = None, description: str = None, workflow_graph: WorkflowGraph = None):
+    def update_agent_with_function(
+        self,
+        model_id: str,
+        agent_function: callable,
+        memory: int = None,
+        package_requirements: list = None,
+        enable_binary_input: bool = None,
+        description: str = None,
+        workflow_graph: WorkflowGraph = None,
+    ):
         """
         [Deprecated]
         Updates the agent with a new agent function.
@@ -4177,10 +5502,18 @@ class ApiClient(ReadOnlyClient):
             description (str): A description of the agent.
             workflow_graph (WorkflowGraph): The workflow graph for the agent.
         """
-        function_source_code = get_clean_function_source_code_for_agent(
-            agent_function)
+        function_source_code = get_clean_function_source_code_for_agent(agent_function)
         agent_function_name = agent_function.__name__
-        return self.update_agent(model_id=model_id, function_source_code=function_source_code, agent_function_name=agent_function_name, memory=memory, package_requirements=package_requirements, enable_binary_input=enable_binary_input, description=description, workflow_graph=workflow_graph)
+        return self.update_agent(
+            model_id=model_id,
+            function_source_code=function_source_code,
+            agent_function_name=agent_function_name,
+            memory=memory,
+            package_requirements=package_requirements,
+            enable_binary_input=enable_binary_input,
+            description=description,
+            workflow_graph=workflow_graph,
+        )
 
     def _attempt_deployment_sql_execution(self, sql):
         deployment_id = os.environ.get('ABACUS_DEPLOYMENT_ID')
@@ -4188,7 +5521,12 @@ class ApiClient(ReadOnlyClient):
 
         @lru_cache()
         def _endpoint(deployment_id: str, ttl_hash: int):
-            return self._call_api('_executeFeatureGroupSqlInDeploymentParams', 'GET', query_params={'deploymentId': deployment_id}, retry_500=True)
+            return self._call_api(
+                '_executeFeatureGroupSqlInDeploymentParams',
+                'GET',
+                query_params={'deploymentId': deployment_id},
+                retry_500=True,
+            )
 
         if deployment_id:
             endpoint = _endpoint(deployment_id, time.time() // ttl_seconds)
@@ -4204,10 +5542,11 @@ class ApiClient(ReadOnlyClient):
                         error_message = error_json.get('error')
                         error_type = error_json.get('errorType')
                         request_id = error_json.get('requestId')
-                        raise _ApiExceptionFactory.from_response(
-                            error_message, response.status_code, error_type, request_id)
+                        raise _ApiExceptionFactory.from_response(error_message, response.status_code, error_type, request_id)
 
-    def execute_feature_group_sql(self, sql, fix_query_on_error: bool = False, timeout=3600, delay=2, use_latest_version=True):
+    def execute_feature_group_sql(
+        self, sql, fix_query_on_error: bool = False, timeout=3600, delay=2, use_latest_version=True
+    ):
         """
         Execute a SQL query on the feature groups
 
@@ -4224,7 +5563,8 @@ class ApiClient(ReadOnlyClient):
             if deployment_sql_result is not None:
                 return deployment_sql_result
         execute_query = self.execute_async_feature_group_operation(
-            sql, fix_query_on_error=fix_query_on_error, use_latest_version=use_latest_version)
+            sql, fix_query_on_error=fix_query_on_error, use_latest_version=use_latest_version
+        )
         execute_query.wait_for_execution(timeout=timeout, delay=delay)
         return execute_query.load_as_pandas()
 
@@ -4251,6 +5591,7 @@ class ApiClient(ReadOnlyClient):
             List[AgentChatMessage]: The chat history for the current request being processed by the Agent.
         """
         from .agent_chat_message import AgentChatMessage
+
         return get_object_from_context(self, _request_context, 'chat_history', List[AgentChatMessage]) or []
 
     def set_agent_context_chat_history(self, chat_history):
@@ -4367,19 +5708,15 @@ class ApiClient(ReadOnlyClient):
         Returns:
             dict: Containing email and name of the end user.
         """
-        user_info = get_object_from_context(
-            self, _request_context, 'user_info', dict)
+        user_info = get_object_from_context(self, _request_context, 'user_info', dict)
         if user_info:
             user_info['client_type'] = self._get_agent_client_type()
-            user_action_label = get_object_from_context(
-                self, _request_context, 'action_label', str)
+            user_action_label = get_object_from_context(self, _request_context, 'action_label', str)
             if user_action_label:
-                user_info['user_action_info'] = {
-                    'action_label': user_action_label}
+                user_info['user_action_info'] = {'action_label': user_action_label}
             return user_info
         else:
-            raise ValueError(
-                'User information not available. Please use UI interface for this agent to work.')
+            raise ValueError('User information not available. Please use UI interface for this agent to work.')
 
     def get_runtime_config(self, key: str):
         """
@@ -4393,8 +5730,7 @@ class ApiClient(ReadOnlyClient):
         Returns:
             str: The value associated with the specified configuration key, or None if the key does not exist.
         """
-        runtime_config = get_object_from_context(
-            self, _request_context, 'deployment_runtime_config', dict) or {}
+        runtime_config = get_object_from_context(self, _request_context, 'deployment_runtime_config', dict) or {}
         return runtime_config.get(key, None)
 
     def get_request_user_info(self):
@@ -4404,8 +5740,7 @@ class ApiClient(ReadOnlyClient):
         Returns:
             dict: Containing email and name of the end user.
         """
-        user_info = get_object_from_context(
-            self, _request_context, 'user_info', dict)
+        user_info = get_object_from_context(self, _request_context, 'user_info', dict)
         if user_info:
             return user_info
         else:
@@ -4435,8 +5770,7 @@ class ApiClient(ReadOnlyClient):
         proxy_caller = self._is_proxy_app_caller()
 
         if not request_id or not caller:
-            raise Exception(
-                'This function can only be called from within an agent execution context')
+            raise Exception('This function can only be called from within an agent execution context')
 
         if not caller.endswith('/'):
             caller = caller + '/'
@@ -4444,19 +5778,13 @@ class ApiClient(ReadOnlyClient):
         if proxy_caller:
             api_endpoint = f'{caller}_executeChatLLMComputerStreaming'
         else:
-            raise Exception(
-                'This function can only be called from within an agent execution context')
+            raise Exception('This function can only be called from within an agent execution context')
 
-        extra_args = {'stream_type': StreamType.MESSAGE.value,
-                      'response_version': '1.0', 'is_transient': is_transient}
+        extra_args = {'stream_type': StreamType.MESSAGE.value, 'response_version': '1.0', 'is_transient': is_transient}
         if hasattr(_request_context, 'agent_workflow_node_id'):
-            extra_args.update(
-                {'agent_workflow_node_id': _request_context.agent_workflow_node_id})
+            extra_args.update({'agent_workflow_node_id': _request_context.agent_workflow_node_id})
 
-        computer_use_args = {
-            'computerId': computer_id,
-            'prompt': prompt
-        }
+        computer_use_args = {'computerId': computer_id, 'prompt': prompt}
 
         body = {
             'requestId': request_id,
@@ -4468,8 +5796,7 @@ class ApiClient(ReadOnlyClient):
         headers = {'APIKEY': self.api_key}
         self._clean_api_objects(body)
         for _ in range(3):
-            response = self._request(
-                api_endpoint, method='POST', body=body, headers=headers)
+            response = self._request(api_endpoint, method='POST', body=body, headers=headers)
             if response.status_code == 200:
                 return StreamingHandler(response.json(), _request_context, is_transient=is_transient)
             elif response.status_code in (502, 503, 504):
@@ -4477,9 +5804,21 @@ class ApiClient(ReadOnlyClient):
             else:
                 break
         raise Exception(
-            f'Error calling ChatLLM computer streaming endpoint. Status code: {response.status_code}. Response: {response.text}')
+            f'Error calling ChatLLM computer streaming endpoint. Status code: {response.status_code}. Response: {response.text}'
+        )
 
-    def streaming_evaluate_prompt(self, prompt: str = None, system_message: str = None, llm_name: Union[LLMName, str] = None, max_tokens: int = None, temperature: float = 0.0, messages: list = None, response_type: str = None, json_response_schema: dict = None, section_key: str = None):
+    def streaming_evaluate_prompt(
+        self,
+        prompt: str = None,
+        system_message: str = None,
+        llm_name: Union[LLMName, str] = None,
+        max_tokens: int = None,
+        temperature: float = 0.0,
+        messages: list = None,
+        response_type: str = None,
+        json_response_schema: dict = None,
+        section_key: str = None,
+    ):
         """
         Generate response to the prompt using the specified model. This works the same as `evaluate_prompt` but would stream the text to the UI section while generating and returns the streamed text as an object of a `str` subclass.
 
@@ -4505,22 +5844,39 @@ class ApiClient(ReadOnlyClient):
             raise ValueError('system_message must be a string')
 
         if caller and request_id:
-            is_agent = get_object_from_context(
-                self, _request_context, 'is_agent', bool)
-            is_agent_api = get_object_from_context(
-                self, _request_context, 'is_agent_api', bool)
-            deployment_id = get_object_from_context(
-                self, _request_context, 'deployment_id', str)
+            is_agent = get_object_from_context(self, _request_context, 'is_agent', bool)
+            is_agent_api = get_object_from_context(self, _request_context, 'is_agent_api', bool)
+            deployment_id = get_object_from_context(self, _request_context, 'deployment_id', str)
             user_id = None
-            user_info = get_object_from_context(
-                self, _request_context, 'user_info', dict)
+            user_info = get_object_from_context(self, _request_context, 'user_info', dict)
             if user_info:
                 user_id = user_info.get('user_id')
-            result = self._stream_llm_call(prompt=prompt, system_message=system_message, llm_name=llm_name, max_tokens=max_tokens, temperature=temperature, messages=messages, response_type=response_type,
-                                           json_response_schema=json_response_schema, section_key=section_key, is_agent=is_agent, is_agent_api=is_agent_api, deployment_id=deployment_id, user_id=user_id)
+            result = self._stream_llm_call(
+                prompt=prompt,
+                system_message=system_message,
+                llm_name=llm_name,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                messages=messages,
+                response_type=response_type,
+                json_response_schema=json_response_schema,
+                section_key=section_key,
+                is_agent=is_agent,
+                is_agent_api=is_agent_api,
+                deployment_id=deployment_id,
+                user_id=user_id,
+            )
         else:
-            result = self.evaluate_prompt(prompt, system_message=system_message, llm_name=llm_name, max_tokens=max_tokens,
-                                          temperature=temperature, messages=messages, response_type=response_type, json_response_schema=json_response_schema).content
+            result = self.evaluate_prompt(
+                prompt,
+                system_message=system_message,
+                llm_name=llm_name,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                messages=messages,
+                response_type=response_type,
+                json_response_schema=json_response_schema,
+            ).content
         return StreamingHandler(result, _request_context, section_key=section_key)
 
     def execute_python(self, source_code: str):
@@ -4537,11 +5893,13 @@ class ApiClient(ReadOnlyClient):
         custom_globals = {}
         try:
             from abacus_internal.cloud_copy import original_builtin_print
+
             custom_globals['print'] = original_builtin_print
         except ImportError:
             pass
 
         from contextlib import redirect_stderr, redirect_stdout
+
         stdout_capture = io.StringIO()
         stderr_capture = io.StringIO()
         exec_exception = None
@@ -4574,7 +5932,9 @@ class ApiClient(ReadOnlyClient):
         Returns:
             str: The caller for the current request being processed by the Agent.
         """
-        return get_object_from_context(self, _request_context, 'async_app_caller', str) or get_object_from_context(self, _request_context, 'proxy_app_caller', str)
+        return get_object_from_context(self, _request_context, 'async_app_caller', str) or get_object_from_context(
+            self, _request_context, 'proxy_app_caller', str
+        )
 
     def _is_proxy_app_caller(self):
         """
@@ -4607,13 +5967,12 @@ class ApiClient(ReadOnlyClient):
         caller = self._get_agent_caller()
         proxy_caller = self._is_proxy_app_caller()
         if request_id and caller:
-            extra_args = {'stream_type': StreamType.MESSAGE.value,
-                          'response_version': '1.0', 'is_transient': is_transient}
+            extra_args = {'stream_type': StreamType.MESSAGE.value, 'response_version': '1.0', 'is_transient': is_transient}
             if hasattr(_request_context, 'agent_workflow_node_id'):
-                extra_args.update(
-                    {'agent_workflow_node_id': _request_context.agent_workflow_node_id})
+                extra_args.update({'agent_workflow_node_id': _request_context.agent_workflow_node_id})
             self._call_aiagent_app_send_message(
-                request_id, caller, message=message, extra_args=extra_args, proxy_caller=proxy_caller)
+                request_id, caller, message=message, extra_args=extra_args, proxy_caller=proxy_caller
+            )
         return StreamingHandler(message, _request_context, is_transient=is_transient)
 
     def stream_section_output(self, section_key: str, value: str) -> None:
@@ -4629,18 +5988,21 @@ class ApiClient(ReadOnlyClient):
         caller = self._get_agent_caller()
         proxy_caller = self._is_proxy_app_caller()
         if _is_json_serializable(value):
-            message_args = {'id': section_key,
-                            'type': 'text', 'mime_type': 'text/plain'}
+            message_args = {'id': section_key, 'type': 'text', 'mime_type': 'text/plain'}
         else:
             raise ValueError('The value is not json serializable')
         if request_id and caller:
-            extra_args = {
-                'stream_type': StreamType.SECTION_OUTPUT.value, 'response_version': '2.0'}
+            extra_args = {'stream_type': StreamType.SECTION_OUTPUT.value, 'response_version': '2.0'}
             if hasattr(_request_context, 'agent_workflow_node_id'):
-                extra_args.update(
-                    {'agent_workflow_node_id': _request_context.agent_workflow_node_id})
+                extra_args.update({'agent_workflow_node_id': _request_context.agent_workflow_node_id})
             self._call_aiagent_app_send_message(
-                request_id, caller, message=value, message_args=message_args, extra_args=extra_args, proxy_caller=proxy_caller)
+                request_id,
+                caller,
+                message=value,
+                message_args=message_args,
+                extra_args=extra_args,
+                proxy_caller=proxy_caller,
+            )
         return StreamingHandler(value, _request_context, section_key=section_key)
 
     def stream_response_section(self, response_section: ResponseSection):
@@ -4658,10 +6020,10 @@ class ApiClient(ReadOnlyClient):
         if request_id and caller:
             extra_args = {'stream_type': StreamType.SEGMENT.value}
             if hasattr(_request_context, 'agent_workflow_node_id'):
-                extra_args.update(
-                    {'agent_workflow_node_id': _request_context.agent_workflow_node_id})
+                extra_args.update({'agent_workflow_node_id': _request_context.agent_workflow_node_id})
             self._call_aiagent_app_send_message(
-                request_id, caller, segment=segment, extra_args=extra_args, proxy_caller=proxy_caller)
+                request_id, caller, segment=segment, extra_args=extra_args, proxy_caller=proxy_caller
+            )
         return StreamingHandler(segment, _request_context, data_type='segment')
 
     def _stream_llm_call(self, section_key=None, **kwargs):
@@ -4672,19 +6034,27 @@ class ApiClient(ReadOnlyClient):
             logging.info('Please use evaluate_prompt for local testing.')
             return
         message_args = {}
-        extra_args = {'stream_type': StreamType.MESSAGE.value,
-                      'response_version': '1.0'}
+        extra_args = {'stream_type': StreamType.MESSAGE.value, 'response_version': '1.0'}
         if section_key:
-            extra_args = {
-                'stream_type': StreamType.SECTION_OUTPUT.value, 'response_version': '2.0'}
-            message_args = {'id': section_key,
-                            'type': 'text', 'mime_type': 'text/plain'}
+            extra_args = {'stream_type': StreamType.SECTION_OUTPUT.value, 'response_version': '2.0'}
+            message_args = {'id': section_key, 'type': 'text', 'mime_type': 'text/plain'}
         if hasattr(_request_context, 'agent_workflow_node_id'):
-            extra_args.update(
-                {'agent_workflow_node_id': _request_context.agent_workflow_node_id})
-        return self._call_aiagent_app_send_message(request_id, caller, llm_args=kwargs, message_args=message_args, extra_args=extra_args, proxy_caller=proxy_caller)
+            extra_args.update({'agent_workflow_node_id': _request_context.agent_workflow_node_id})
+        return self._call_aiagent_app_send_message(
+            request_id, caller, llm_args=kwargs, message_args=message_args, extra_args=extra_args, proxy_caller=proxy_caller
+        )
 
-    def _call_aiagent_app_send_message(self, request_id, caller, message=None, segment=None, llm_args=None, message_args=None, extra_args=None, proxy_caller=False):
+    def _call_aiagent_app_send_message(
+        self,
+        request_id,
+        caller,
+        message=None,
+        segment=None,
+        llm_args=None,
+        message_args=None,
+        extra_args=None,
+        proxy_caller=False,
+    ):
         """
         Calls the AI Agent app send message endpoint.
 
@@ -4720,21 +6090,29 @@ class ApiClient(ReadOnlyClient):
         body['connectionId'] = uuid4().hex
         self._clean_api_objects(body)
         for _ in range(3):
-            response = self._request(
-                api_endpont, method='POST', body=body, headers=headers)
+            response = self._request(api_endpont, method='POST', body=body, headers=headers)
             if response.status_code == 200:
                 return response.json()
             elif response.status_code in (502, 503, 504):
                 continue
         raise Exception(
-            f'Error calling AI Agent app message endpoint. Status code: {response.status_code}. Response: {response.text}')
+            f'Error calling AI Agent app message endpoint. Status code: {response.status_code}. Response: {response.text}'
+        )
 
-    def _status_poll(self, url: str, wait_states: set, method: str, body: dict = {}, headers: dict = None, delay: int = 1, timeout: int = 1200):
+    def _status_poll(
+        self,
+        url: str,
+        wait_states: set,
+        method: str,
+        body: dict = {},
+        headers: dict = None,
+        delay: int = 1,
+        timeout: int = 1200,
+    ):
         start_time = time.time()
         while time.time() - start_time <= timeout:
             for _ in range(3):
-                response = self._request(
-                    url=url, method=method, body=body, headers=headers)
+                response = self._request(url=url, method=method, body=body, headers=headers)
                 if response.status_code < 500:
                     break
                 time.sleep(0.5)
@@ -4744,9 +6122,19 @@ class ApiClient(ReadOnlyClient):
             time.sleep(delay)
         raise Exception('Maximum timeout Exceeded')
 
-    def execute_data_query_using_llm(self, query: str, feature_group_ids: List[str], prompt_context: str = None, llm_name: str = None,
-                                     temperature: float = None, preview: bool = False, schema_document_retriever_ids: List[str] = None,
-                                     timeout=3600, delay=2, use_latest_version=True):
+    def execute_data_query_using_llm(
+        self,
+        query: str,
+        feature_group_ids: List[str],
+        prompt_context: str = None,
+        llm_name: str = None,
+        temperature: float = None,
+        preview: bool = False,
+        schema_document_retriever_ids: List[str] = None,
+        timeout=3600,
+        delay=2,
+        use_latest_version=True,
+    ):
         """
         Execute a data query using a large language model.
 
@@ -4766,20 +6154,30 @@ class ApiClient(ReadOnlyClient):
             LlmExecutionResult: The result of the query execution. Execution results could be loaded as pandas using 'load_as_pandas', i.e., result.execution.load_as_pandas().
         """
         code = self.generate_code_for_data_query_using_llm(
-            query=query, feature_group_ids=feature_group_ids, prompt_context=prompt_context, llm_name=llm_name, temperature=temperature, sql_dialect='Spark')
+            query=query,
+            feature_group_ids=feature_group_ids,
+            prompt_context=prompt_context,
+            llm_name=llm_name,
+            temperature=temperature,
+            sql_dialect='Spark',
+        )
         if 'SELECT' not in (code.sql or ''):
             result_dict = {
-                'error': 'Unable to generate SQL given current context and tables. Please clarify your prompt to generate a query'}
+                'error': 'Unable to generate SQL given current context and tables. Please clarify your prompt to generate a query'
+            }
 
         result_dict = {'preview': {'sql': code.sql}}
         if not preview:
-            execute_query = self.execute_async_feature_group_operation(
-                code.sql, use_latest_version=use_latest_version)
+            execute_query = self.execute_async_feature_group_operation(code.sql, use_latest_version=use_latest_version)
             execute_query.wait_for_execution(timeout=timeout, delay=delay)
-            execute_query_dict = {'error': execute_query.error} if execute_query.error else {
-                'featureGroupOperationRunId': execute_query.feature_group_operation_run_id,
-                'status': execute_query.status,
-            }
+            execute_query_dict = (
+                {'error': execute_query.error}
+                if execute_query.error
+                else {
+                    'featureGroupOperationRunId': execute_query.feature_group_operation_run_id,
+                    'status': execute_query.status,
+                }
+            )
             result_dict.update({'execution': execute_query_dict})
 
         return self._build_class(LlmExecutionResult, result_dict)
@@ -4789,17 +6187,35 @@ class ApiClient(ReadOnlyClient):
 
         @lru_cache()
         def _cached_doc_retriever_deployment_info(document_retriever_id: str, ttl_hash: int):
-            info = self._call_api('_getDocRetrieverDeploymentInfo', 'GET', query_params={
-                                  'documentRetrieverId': document_retriever_id}, server_override=self.api_endpoint)
+            info = self._call_api(
+                '_getDocRetrieverDeploymentInfo',
+                'GET',
+                query_params={'documentRetrieverId': document_retriever_id},
+                server_override=self.api_endpoint,
+            )
             deployment_token = info['deploymentToken']
             deployment_id = info['deploymentId']
             return deployment_token, deployment_id
+
         return _cached_doc_retriever_deployment_info(document_retriever_id, ttl_hash=time.time() // ttl_seconds)
 
-    def get_matching_documents(self, document_retriever_id: str, query: str, filters: dict = None, limit: int = None, result_columns: list = None, max_words: int = None, num_retrieval_margin_words: int = None,
-                               max_words_per_chunk: int = None, score_multiplier_column: str = None, min_score: float = None, required_phrases: list = None,
-                               filter_clause: str = None, crowding_limits: Dict[str, int] = None,
-                               include_text_search: bool = None) -> List[DocumentRetrieverLookupResult]:
+    def get_matching_documents(
+        self,
+        document_retriever_id: str,
+        query: str,
+        filters: dict = None,
+        limit: int = None,
+        result_columns: list = None,
+        max_words: int = None,
+        num_retrieval_margin_words: int = None,
+        max_words_per_chunk: int = None,
+        score_multiplier_column: str = None,
+        min_score: float = None,
+        required_phrases: list = None,
+        filter_clause: str = None,
+        crowding_limits: Dict[str, int] = None,
+        include_text_search: bool = None,
+    ) -> List[DocumentRetrieverLookupResult]:
         """Lookup document retrievers and return the matching documents from the document retriever deployed with given query.
 
         Original documents are splitted into chunks and stored in the document retriever. This lookup function will return the relevant chunks
@@ -4825,11 +6241,28 @@ class ApiClient(ReadOnlyClient):
         Returns:
             list[DocumentRetrieverLookupResult]: The relevant documentation results found from the document retriever."""
 
-        deployment_token, deployment_id = self._get_doc_retriever_deployment_info(
-            document_retriever_id)
-        return self.lookup_matches(deployment_token, deployment_id, query, filters, limit if limit is not None else 10, result_columns, max_words, num_retrieval_margin_words, max_words_per_chunk, score_multiplier_column, min_score, required_phrases, filter_clause, crowding_limits, include_text_search=include_text_search)
+        deployment_token, deployment_id = self._get_doc_retriever_deployment_info(document_retriever_id)
+        return self.lookup_matches(
+            deployment_token,
+            deployment_id,
+            query,
+            filters,
+            limit if limit is not None else 10,
+            result_columns,
+            max_words,
+            num_retrieval_margin_words,
+            max_words_per_chunk,
+            score_multiplier_column,
+            min_score,
+            required_phrases,
+            filter_clause,
+            crowding_limits,
+            include_text_search=include_text_search,
+        )
 
-    def create_model_from_files(self, project_id: str, location: str, name: str = None, custom_artifact_filenames: dict = {}, model_config: dict = {}) -> Model:
+    def create_model_from_files(
+        self, project_id: str, location: str, name: str = None, custom_artifact_filenames: dict = {}, model_config: dict = {}
+    ) -> Model:
         """Creates a new Model and returns Upload IDs for uploading the model artifacts.
 
         Use this in supported use cases to provide a pre-trained model and supporting artifacts to be hosted on our platform.
@@ -4844,9 +6277,23 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Model: The new model which is being trained."""
-        return self._call_api('createModelFromFiles', 'POST', query_params={}, body={'projectId': project_id, 'location': location, 'name': name, 'customArtifactFilenames': custom_artifact_filenames, 'modelConfig': model_config}, parse_type=Model)
+        return self._call_api(
+            'createModelFromFiles',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'location': location,
+                'name': name,
+                'customArtifactFilenames': custom_artifact_filenames,
+                'modelConfig': model_config,
+            },
+            parse_type=Model,
+        )
 
-    def create_model_from_local_files(self, project_id: str, name: str = None, optional_artifacts: list = None, model_config: dict = {}) -> ModelUpload:
+    def create_model_from_local_files(
+        self, project_id: str, name: str = None, optional_artifacts: list = None, model_config: dict = {}
+    ) -> ModelUpload:
         """Creates a new Model and returns Upload IDs for uploading the model artifacts.
 
         Use this in supported use cases to provide a pre-trained model and supporting artifacts to be hosted on our platform.
@@ -4860,7 +6307,18 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ModelUpload: Collection of upload IDs to upload the model artifacts."""
-        return self._call_api('createModelFromLocalFiles', 'POST', query_params={}, body={'projectId': project_id, 'name': name, 'optionalArtifacts': optional_artifacts, 'modelConfig': model_config}, parse_type=ModelUpload)
+        return self._call_api(
+            'createModelFromLocalFiles',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'name': name,
+                'optionalArtifacts': optional_artifacts,
+                'modelConfig': model_config,
+            },
+            parse_type=ModelUpload,
+        )
 
     def create_model_version_from_files(self, model_id: str) -> ModelVersion:
         """Creates a new Model Version by re-importing from the paths specified when the model was created.
@@ -4870,7 +6328,9 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ModelVersion: The updated model."""
-        return self._call_api('createModelVersionFromFiles', 'POST', query_params={}, body={'modelId': model_id}, parse_type=ModelVersion)
+        return self._call_api(
+            'createModelVersionFromFiles', 'POST', query_params={}, body={'modelId': model_id}, parse_type=ModelVersion
+        )
 
     def create_model_version_from_local_files(self, model_id: str, optional_artifacts: list = None) -> ModelUpload:
         """Creates a new Model Version and returns Upload IDs for uploading the associated model artifacts.
@@ -4881,9 +6341,31 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ModelUpload: Collection of upload IDs to upload the model artifacts."""
-        return self._call_api('createModelVersionFromLocalFiles', 'POST', query_params={}, body={'modelId': model_id, 'optionalArtifacts': optional_artifacts}, parse_type=ModelUpload)
+        return self._call_api(
+            'createModelVersionFromLocalFiles',
+            'POST',
+            query_params={},
+            body={'modelId': model_id, 'optionalArtifacts': optional_artifacts},
+            parse_type=ModelUpload,
+        )
 
-    def get_streaming_chat_response(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, exclude_thinking_segments: bool = False, user_info: dict = None):
+    def get_streaming_chat_response(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        messages: list,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = 0.0,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        ignore_documents: bool = False,
+        include_search_results: bool = False,
+        exclude_thinking_segments: bool = False,
+        user_info: dict = None,
+    ):
         """Return an asynchronous generator which continues the conversation based on the input messages and search results.
 
         Args:
@@ -4900,11 +6382,10 @@ class ApiClient(ReadOnlyClient):
             ignore_documents (bool): If True, will ignore any documents and search results, and only use the messages to generate a response.
             include_search_results (bool): If True, will also return search results, if relevant.
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the streaming output. Defaults to False.
-            user_info (dict): The information of the user to act on behalf of for user restricted data sources. """
+            user_info (dict): The information of the user to act on behalf of for user restricted data sources."""
         headers = {'APIKEY': self.api_key}
         if (system_message is not None) and ('behavior_instructions' not in (chat_config or {})):
-            chat_config = {**(chat_config or {}),
-                           'behavior_instructions': system_message}
+            chat_config = {**(chat_config or {}), 'behavior_instructions': system_message}
         body = {
             'deploymentToken': deployment_token,
             'deploymentId': deployment_id,
@@ -4918,15 +6399,34 @@ class ApiClient(ReadOnlyClient):
             'ignoreDocuments': ignore_documents,
             'includeSearchResults': include_search_results,
             'excludeThinkingSegments': exclude_thinking_segments,
-            'userInfo': user_info
+            'userInfo': user_info,
         }
         endpoint = self._get_proxy_endpoint(deployment_id, deployment_token)
         if endpoint is None:
             raise Exception(
-                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.')
+                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.'
+            )
         return sse_asynchronous_generator(f'{endpoint}/api/getStreamingChatResponse', headers, body)
 
-    def get_streaming_conversation_response(self, deployment_token: str, deployment_id: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, exclude_thinking_segments: bool = False, user_info: dict = None):
+    def get_streaming_conversation_response(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        message: str,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = 0.0,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        ignore_documents: bool = False,
+        include_search_results: bool = False,
+        exclude_thinking_segments: bool = False,
+        user_info: dict = None,
+    ):
         """Return an asynchronous generator which continues the conversation based on the input messages and search results.
 
         Args:
@@ -4945,11 +6445,10 @@ class ApiClient(ReadOnlyClient):
             ignore_documents (bool): If True, will ignore any documents and search results, and only use the messages to generate a response.
             include_search_results (bool): If True, will also return search results, if relevant.
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the streaming output. Defaults to False.
-            user_info (dict): The information of the user to act on behalf of for user restricted data sources. """
+            user_info (dict): The information of the user to act on behalf of for user restricted data sources."""
         headers = {'APIKEY': self.api_key}
         if (system_message is not None) and ('behavior_instructions' not in (chat_config or {})):
-            chat_config = {**(chat_config or {}),
-                           'behavior_instructions': system_message}
+            chat_config = {**(chat_config or {}), 'behavior_instructions': system_message}
         body = {
             'deploymentToken': deployment_token,
             'deploymentId': deployment_id,
@@ -4965,15 +6464,32 @@ class ApiClient(ReadOnlyClient):
             'ignoreDocuments': ignore_documents,
             'includeSearchResults': include_search_results,
             'excludeThinkingSegments': exclude_thinking_segments,
-            'userInfo': user_info
+            'userInfo': user_info,
         }
         endpoint = self._get_proxy_endpoint(deployment_id, deployment_token)
         if endpoint is None:
             raise Exception(
-                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.')
+                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.'
+            )
         return sse_asynchronous_generator(f'{endpoint}/api/getStreamingConversationResponse', headers, body)
 
-    def get_streaming_chat_response_with_binary_data(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, exclude_thinking_segments: bool = False, attachments: dict = None):
+    def get_streaming_chat_response_with_binary_data(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        messages: list,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = 0.0,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        ignore_documents: bool = False,
+        include_search_results: bool = False,
+        exclude_thinking_segments: bool = False,
+        attachments: dict = None,
+    ):
         """Return an asynchronous generator which continues the conversation based on the input messages, search results, and uploaded binary data.
 
         Args:
@@ -4990,11 +6506,10 @@ class ApiClient(ReadOnlyClient):
             ignore_documents (bool): If True, will ignore any documents and search results, and only use the messages to generate a response.
             include_search_results (bool): If True, will also return search results, if relevant.
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the streaming output. Defaults to False.
-            attachments (dict): A dictionary of binary data to use as input. The key is the filename, and the value is the binary data. """
+            attachments (dict): A dictionary of binary data to use as input. The key is the filename, and the value is the binary data."""
         headers = {'APIKEY': self.api_key}
         if (system_message is not None) and ('behavior_instructions' not in (chat_config or {})):
-            chat_config = {**(chat_config or {}),
-                           'behavior_instructions': system_message}
+            chat_config = {**(chat_config or {}), 'behavior_instructions': system_message}
         body = {
             'deploymentToken': deployment_token,
             'deploymentId': deployment_id,
@@ -5007,15 +6522,36 @@ class ApiClient(ReadOnlyClient):
             'chatConfig': chat_config,
             'ignoreDocuments': ignore_documents,
             'includeSearchResults': include_search_results,
-            'excludeThinkingSegments': exclude_thinking_segments
+            'excludeThinkingSegments': exclude_thinking_segments,
         }
         endpoint = self._get_proxy_endpoint(deployment_id, deployment_token)
         if endpoint is None:
             raise Exception(
-                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.')
-        return sse_asynchronous_generator_with_files(f'{endpoint}/api/getStreamingChatResponseWithBinaryData', headers, body, attachments)
+                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.'
+            )
+        return sse_asynchronous_generator_with_files(
+            f'{endpoint}/api/getStreamingChatResponseWithBinaryData', headers, body, attachments
+        )
 
-    def get_streaming_conversation_response_with_binary_data(self, deployment_token: str, deployment_id: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, exclude_thinking_segments: bool = False, attachments: dict = None):
+    def get_streaming_conversation_response_with_binary_data(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        message: str,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = 0.0,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        ignore_documents: bool = False,
+        include_search_results: bool = False,
+        exclude_thinking_segments: bool = False,
+        attachments: dict = None,
+    ):
         """Return an asynchronous generator which continues the conversation based on the input message, search results, and uploaded binary data.
 
         Args:
@@ -5034,11 +6570,10 @@ class ApiClient(ReadOnlyClient):
             ignore_documents (bool): If True, will ignore any documents and search results, and only use the messages to generate a response.
             include_search_results (bool): If True, will also return search results, if relevant.
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the streaming output. Defaults to False.
-            attachments (dict): A dictionary of binary data to use as input. The key is the filename, and the value is the binary data. """
+            attachments (dict): A dictionary of binary data to use as input. The key is the filename, and the value is the binary data."""
         headers = {'APIKEY': self.api_key}
         if (system_message is not None) and ('behavior_instructions' not in (chat_config or {})):
-            chat_config = {**(chat_config or {}),
-                           'behavior_instructions': system_message}
+            chat_config = {**(chat_config or {}), 'behavior_instructions': system_message}
         body = {
             'deploymentToken': deployment_token,
             'deploymentId': deployment_id,
@@ -5053,16 +6588,29 @@ class ApiClient(ReadOnlyClient):
             'chatConfig': chat_config,
             'ignoreDocuments': ignore_documents,
             'includeSearchResults': include_search_results,
-            'excludeThinkingSegments': exclude_thinking_segments
+            'excludeThinkingSegments': exclude_thinking_segments,
         }
         endpoint = self._get_proxy_endpoint(deployment_id, deployment_token)
         if endpoint is None:
             raise Exception(
-                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.')
-        return sse_asynchronous_generator_with_files(f'{endpoint}/api/getStreamingConversationResponseWithBinaryData', headers, body, attachments)
+                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.'
+            )
+        return sse_asynchronous_generator_with_files(
+            f'{endpoint}/api/getStreamingConversationResponseWithBinaryData', headers, body, attachments
+        )
 
-    def execute_conversation_agent_streaming(self, deployment_token: str, deployment_id: str, arguments: list = None, keyword_arguments: dict = None, deployment_conversation_id: str = None, external_session_id: str = None,
-                                             regenerate: bool = False, doc_infos: list = None, agent_workflow_node_id: str = None):
+    def execute_conversation_agent_streaming(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        arguments: list = None,
+        keyword_arguments: dict = None,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        regenerate: bool = False,
+        doc_infos: list = None,
+        agent_workflow_node_id: str = None,
+    ):
         """Return an asynchronous generator which gives out the agent response stream.
 
         Args:
@@ -5086,12 +6634,13 @@ class ApiClient(ReadOnlyClient):
             'externalSessionId': external_session_id,
             'regenerate': regenerate,
             'docInfos': doc_infos,
-            'agentWorkflowNodeId': agent_workflow_node_id
+            'agentWorkflowNodeId': agent_workflow_node_id,
         }
         endpoint = self._get_proxy_endpoint(deployment_id, deployment_token)
         if endpoint is None:
             raise Exception(
-                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.')
+                'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.'
+            )
         return sse_asynchronous_generator(f'{endpoint}/api/executeConversationAgentStreaming', headers, body)
 
     def set_cache_scope(self, scope: str):
@@ -5125,13 +6674,16 @@ class ApiClient(ReadOnlyClient):
         Raises:
             InvalidParameterError: If key, value or expiration_time is invalid.
         """
-        scope = self.cache_scope or os.getenv(
-            'ABACUS_EXEC_SERVICE_DEPLOYMENT_ID')
+        scope = self.cache_scope or os.getenv('ABACUS_EXEC_SERVICE_DEPLOYMENT_ID')
         if scope:
-            return self._proxy_request('_setScopedCacheValue', 'POST', body={'key': key, 'value': value, 'scope': scope, 'expirationTime': expiration_time}, is_sync=True)
+            return self._proxy_request(
+                '_setScopedCacheValue',
+                'POST',
+                body={'key': key, 'value': value, 'scope': scope, 'expirationTime': expiration_time},
+                is_sync=True,
+            )
         else:
-            warnings.warn(
-                'Using local cache as no deployment id set, expected for non-deployment environment.')
+            warnings.warn('Using local cache as no deployment id set, expected for non-deployment environment.')
             self._cache[key] = value
 
     def get_scoped_cache_value(self, key: str):
@@ -5146,13 +6698,13 @@ class ApiClient(ReadOnlyClient):
         Raises:
             Generic404Error: if the key doesn't exist.
         """
-        scope = self.cache_scope or os.getenv(
-            'ABACUS_EXEC_SERVICE_DEPLOYMENT_ID')
+        scope = self.cache_scope or os.getenv('ABACUS_EXEC_SERVICE_DEPLOYMENT_ID')
         if scope:
-            return self._proxy_request('_getScopedCacheValue', 'GET', query_params={'key': key, 'scope': scope}, is_sync=True)
+            return self._proxy_request(
+                '_getScopedCacheValue', 'GET', query_params={'key': key, 'scope': scope}, is_sync=True
+            )
         else:
-            warnings.warn(
-                'Using local cache as no deployment id set, expected for non-deployment environment.')
+            warnings.warn('Using local cache as no deployment id set, expected for non-deployment environment.')
             if key not in self._cache:
                 raise Generic404Error(f'Cache key {key} does not exist', 404)
             return self._cache.get(key)
@@ -5167,13 +6719,13 @@ class ApiClient(ReadOnlyClient):
         Returns:
             None
         """
-        scope = self.cache_scope or os.getenv(
-            'ABACUS_EXEC_SERVICE_DEPLOYMENT_ID')
+        scope = self.cache_scope or os.getenv('ABACUS_EXEC_SERVICE_DEPLOYMENT_ID')
         if scope:
-            return self._proxy_request('_deleteScopedCacheKey', 'POST', query_params={'key': key, 'scope': scope}, is_sync=True)
+            return self._proxy_request(
+                '_deleteScopedCacheKey', 'POST', query_params={'key': key, 'scope': scope}, is_sync=True
+            )
         else:
-            warnings.warn(
-                'Using local cache as no deployment id set, expected for non-deployment environment.')
+            warnings.warn('Using local cache as no deployment id set, expected for non-deployment environment.')
             self._cache.pop(key, None)
 
     def set_agent_response_document_sources(self, response_document_sources: List[DocumentRetrieverLookupResult]):
@@ -5187,28 +6739,40 @@ class ApiClient(ReadOnlyClient):
         """
         if hasattr(_request_context, 'response_document_sources'):
             raise Exception('Document sources cannot be set more than once')
-        _request_context.agent_response_document_sources = [{
-            'score': float(response_document_source.score),
-            'answer': response_document_source.document,
-            'source': response_document_source.document_source,
-            'image_ids': response_document_source.image_ids,
-            'pages': response_document_source.pages,
-            'bounding_boxes': response_document_source.bounding_boxes,
-            'metadata': response_document_source.metadata
-        } for response_document_source in response_document_sources]
+        _request_context.agent_response_document_sources = [
+            {
+                'score': float(response_document_source.score),
+                'answer': response_document_source.document,
+                'source': response_document_source.document_source,
+                'image_ids': response_document_source.image_ids,
+                'pages': response_document_source.pages,
+                'bounding_boxes': response_document_source.bounding_boxes,
+                'metadata': response_document_source.metadata,
+            }
+            for response_document_source in response_document_sources
+        ]
 
     def get_initialized_data(self):
         """
-            Returns the object returned by the initialize_function during agent creation.
-            Returns:
-                Object returned in the initialize_function.
+        Returns the object returned by the initialize_function during agent creation.
+        Returns:
+            Object returned in the initialize_function.
         """
         initialized_object = None
         if hasattr(_request_context, 'model_object'):
             initialized_object = _request_context.model_object
         return initialized_object
 
-    def execute_agent_with_binary_data(self, deployment_token: str, deployment_id: str, arguments: list = None, keyword_arguments: dict = None, deployment_conversation_id: str = None, external_session_id: str = None, blobs: None = None) -> AgentDataExecutionResult:
+    def execute_agent_with_binary_data(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        arguments: list = None,
+        keyword_arguments: dict = None,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        blobs: None = None,
+    ) -> AgentDataExecutionResult:
         """Executes a deployed AI agent function with binary data as inputs.
 
         Args:
@@ -5223,7 +6787,22 @@ class ApiClient(ReadOnlyClient):
         Returns:
             AgentDataExecutionResult: The result of the agent execution"""
 
-        return self._proxy_request('executeAgentWithBinaryData', 'POST', query_params={}, data={'deploymentToken': deployment_token, 'deploymentId': deployment_id, 'arguments': json.dumps(arguments) if arguments else None, 'keywordArguments': json.dumps(keyword_arguments) if keyword_arguments else None, 'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id}, files=blobs, parse_type=AgentDataExecutionResult, is_sync=True)
+        return self._proxy_request(
+            'executeAgentWithBinaryData',
+            'POST',
+            query_params={},
+            data={
+                'deploymentToken': deployment_token,
+                'deploymentId': deployment_id,
+                'arguments': json.dumps(arguments) if arguments else None,
+                'keywordArguments': json.dumps(keyword_arguments) if keyword_arguments else None,
+                'deploymentConversationId': deployment_conversation_id,
+                'externalSessionId': external_session_id,
+            },
+            files=blobs,
+            parse_type=AgentDataExecutionResult,
+            is_sync=True,
+        )
 
     def add_user_to_organization(self, email: str):
         """Invite a user to your organization. This method will send the specified email address an invitation link to join your organization.
@@ -5232,7 +6811,9 @@ class ApiClient(ReadOnlyClient):
             email (str): The email address to invite to your organization."""
         return self._call_api('addUserToOrganization', 'POST', query_params={}, body={'email': email})
 
-    def create_organization_group(self, group_name: str, permissions: list, default_group: bool = False) -> OrganizationGroup:
+    def create_organization_group(
+        self, group_name: str, permissions: list, default_group: bool = False
+    ) -> OrganizationGroup:
         """Creates a new Organization Group.
 
         Args:
@@ -5242,7 +6823,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             OrganizationGroup: Information about the created Organization Group."""
-        return self._call_api('createOrganizationGroup', 'POST', query_params={}, body={'groupName': group_name, 'permissions': permissions, 'defaultGroup': default_group}, parse_type=OrganizationGroup)
+        return self._call_api(
+            'createOrganizationGroup',
+            'POST',
+            query_params={},
+            body={'groupName': group_name, 'permissions': permissions, 'defaultGroup': default_group},
+            parse_type=OrganizationGroup,
+        )
 
     def add_organization_group_permission(self, organization_group_id: str, permission: str):
         """Adds a permission to the specified Organization Group.
@@ -5250,7 +6837,12 @@ class ApiClient(ReadOnlyClient):
         Args:
             organization_group_id (str): Unique string identifier of the Organization Group.
             permission (str): Permission to add to the Organization Group."""
-        return self._call_api('addOrganizationGroupPermission', 'POST', query_params={}, body={'organizationGroupId': organization_group_id, 'permission': permission})
+        return self._call_api(
+            'addOrganizationGroupPermission',
+            'POST',
+            query_params={},
+            body={'organizationGroupId': organization_group_id, 'permission': permission},
+        )
 
     def remove_organization_group_permission(self, organization_group_id: str, permission: str):
         """Removes a permission from the specified Organization Group.
@@ -5258,14 +6850,21 @@ class ApiClient(ReadOnlyClient):
         Args:
             organization_group_id (str): Unique string identifier of the Organization Group.
             permission (str): The permission to remove from the Organization Group."""
-        return self._call_api('removeOrganizationGroupPermission', 'POST', query_params={}, body={'organizationGroupId': organization_group_id, 'permission': permission})
+        return self._call_api(
+            'removeOrganizationGroupPermission',
+            'POST',
+            query_params={},
+            body={'organizationGroupId': organization_group_id, 'permission': permission},
+        )
 
     def delete_organization_group(self, organization_group_id: str):
         """Deletes the specified Organization Group
 
         Args:
             organization_group_id (str): Unique string identifier of the organization group."""
-        return self._call_api('deleteOrganizationGroup', 'DELETE', query_params={'organizationGroupId': organization_group_id})
+        return self._call_api(
+            'deleteOrganizationGroup', 'DELETE', query_params={'organizationGroupId': organization_group_id}
+        )
 
     def add_user_to_organization_group(self, organization_group_id: str, email: str):
         """Adds a user to the specified Organization Group.
@@ -5273,7 +6872,12 @@ class ApiClient(ReadOnlyClient):
         Args:
             organization_group_id (str): Unique string identifier of the Organization Group.
             email (str): Email of the user to be added to the group."""
-        return self._call_api('addUserToOrganizationGroup', 'POST', query_params={}, body={'organizationGroupId': organization_group_id, 'email': email})
+        return self._call_api(
+            'addUserToOrganizationGroup',
+            'POST',
+            query_params={},
+            body={'organizationGroupId': organization_group_id, 'email': email},
+        )
 
     def remove_user_from_organization_group(self, organization_group_id: str, email: str):
         """Removes a user from an Organization Group.
@@ -5281,14 +6885,20 @@ class ApiClient(ReadOnlyClient):
         Args:
             organization_group_id (str): Unique string identifier of the Organization Group.
             email (str): Email of the user to remove."""
-        return self._call_api('removeUserFromOrganizationGroup', 'DELETE', query_params={'organizationGroupId': organization_group_id, 'email': email})
+        return self._call_api(
+            'removeUserFromOrganizationGroup',
+            'DELETE',
+            query_params={'organizationGroupId': organization_group_id, 'email': email},
+        )
 
     def set_default_organization_group(self, organization_group_id: str):
         """Sets the default Organization Group to which all new users joining an organization are automatically added.
 
         Args:
             organization_group_id (str): Unique string identifier of the Organization Group."""
-        return self._call_api('setDefaultOrganizationGroup', 'POST', query_params={}, body={'organizationGroupId': organization_group_id})
+        return self._call_api(
+            'setDefaultOrganizationGroup', 'POST', query_params={}, body={'organizationGroupId': organization_group_id}
+        )
 
     def delete_api_key(self, api_key_id: str):
         """Delete a specified API key.
@@ -5322,7 +6932,18 @@ class ApiClient(ReadOnlyClient):
             body (str): The body of the email.
             is_html (bool): Whether the body is html or not.
             attachments (None): A dictionary where the key is the filename (including the file extension), and the value is either a file-like object (e.g., an open file in binary mode) or raw file data (e.g., bytes). The value can also be a (filename, data, content_type, headers) tuple; an attachment whose headers set a Content-ID is embedded inline so an HTML body can reference it as cid:<content-id>."""
-        return self._call_api('sendEmail', 'POST', query_params={}, data={'email': json.dumps(email) if (email is not None and not isinstance(email, str)) else email, 'subject': json.dumps(subject) if (subject is not None and not isinstance(subject, str)) else subject, 'body': json.dumps(body) if (body is not None and not isinstance(body, str)) else body, 'isHtml': json.dumps(is_html) if (is_html is not None and not isinstance(is_html, str)) else is_html}, files=attachments)
+        return self._call_api(
+            'sendEmail',
+            'POST',
+            query_params={},
+            data={
+                'email': json.dumps(email) if (email is not None and not isinstance(email, str)) else email,
+                'subject': json.dumps(subject) if (subject is not None and not isinstance(subject, str)) else subject,
+                'body': json.dumps(body) if (body is not None and not isinstance(body, str)) else body,
+                'isHtml': json.dumps(is_html) if (is_html is not None and not isinstance(is_html, str)) else is_html,
+            },
+            files=attachments,
+        )
 
     def set_user_role_to_platform(self, workspace: str, email: str):
         """Set the user's role to have the Abacus.AI platform access.
@@ -5330,9 +6951,13 @@ class ApiClient(ReadOnlyClient):
         Args:
             workspace (str): The workspace for the user that's getting platform access.
             email (str): The email for the user that's getting platform access."""
-        return self._call_api('setUserRoleToPlatform', 'PATCH', query_params={}, body={'workspace': workspace, 'email': email})
+        return self._call_api(
+            'setUserRoleToPlatform', 'PATCH', query_params={}, body={'workspace': workspace, 'email': email}
+        )
 
-    def create_deployment_webhook(self, deployment_id: str, endpoint: str, webhook_event_type: str, payload_template: dict = None) -> Webhook:
+    def create_deployment_webhook(
+        self, deployment_id: str, endpoint: str, webhook_event_type: str, payload_template: dict = None
+    ) -> Webhook:
         """Create a webhook attached to a given deployment ID.
 
         Args:
@@ -5343,9 +6968,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Webhook: The webhook attached to the deployment."""
-        return self._call_api('createDeploymentWebhook', 'POST', query_params={'deploymentId': deployment_id}, body={'endpoint': endpoint, 'webhookEventType': webhook_event_type, 'payloadTemplate': payload_template}, parse_type=Webhook)
+        return self._call_api(
+            'createDeploymentWebhook',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={'endpoint': endpoint, 'webhookEventType': webhook_event_type, 'payloadTemplate': payload_template},
+            parse_type=Webhook,
+        )
 
-    def update_webhook(self, webhook_id: str, endpoint: str = None, webhook_event_type: str = None, payload_template: dict = None):
+    def update_webhook(
+        self, webhook_id: str, endpoint: str = None, webhook_event_type: str = None, payload_template: dict = None
+    ):
         """Update the webhook
 
         Args:
@@ -5353,7 +6986,17 @@ class ApiClient(ReadOnlyClient):
             endpoint (str): If provided, changes the webhook's endpoint.
             webhook_event_type (str): If provided, changes the event type.
             payload_template (dict): If provided, changes the payload template."""
-        return self._call_api('updateWebhook', 'PATCH', query_params={}, body={'webhookId': webhook_id, 'endpoint': endpoint, 'webhookEventType': webhook_event_type, 'payloadTemplate': payload_template})
+        return self._call_api(
+            'updateWebhook',
+            'PATCH',
+            query_params={},
+            body={
+                'webhookId': webhook_id,
+                'endpoint': endpoint,
+                'webhookEventType': webhook_event_type,
+                'payloadTemplate': payload_template,
+            },
+        )
 
     def delete_webhook(self, webhook_id: str):
         """Delete the webhook
@@ -5371,9 +7014,20 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Project: This object represents the newly created project."""
-        return self._call_api('createProject', 'POST', query_params={}, body={'name': name, 'useCase': use_case}, parse_type=Project)
+        return self._call_api(
+            'createProject', 'POST', query_params={}, body={'name': name, 'useCase': use_case}, parse_type=Project
+        )
 
-    def list_projects_dashboard(self, updated_filter: int = None, limit: int = 50, since_project_id: str = None, search: str = None, starred: bool = None, tag: str = None, tags: list = None) -> dict:
+    def list_projects_dashboard(
+        self,
+        updated_filter: int = None,
+        limit: int = 50,
+        since_project_id: str = None,
+        search: str = None,
+        starred: bool = None,
+        tag: str = None,
+        tags: list = None,
+    ) -> dict:
         """Retrieves a list of projects for dashboard display with filtering and pagination support.
 
         Args:
@@ -5384,7 +7038,20 @@ class ApiClient(ReadOnlyClient):
             starred (bool): Filter by starred status (True for starred, False for non-starred).
             tag (str): Filter by a single tag (deprecated, use tags instead).
             tags (list): List of tags to filter projects by."""
-        return self._call_api('listProjectsDashboard', 'POST', query_params={}, body={'updatedFilter': updated_filter, 'limit': limit, 'sinceProjectId': since_project_id, 'search': search, 'starred': starred, 'tag': tag, 'tags': tags})
+        return self._call_api(
+            'listProjectsDashboard',
+            'POST',
+            query_params={},
+            body={
+                'updatedFilter': updated_filter,
+                'limit': limit,
+                'sinceProjectId': since_project_id,
+                'search': search,
+                'starred': starred,
+                'tag': tag,
+                'tags': tags,
+            },
+        )
 
     def rename_project(self, project_id: str, name: str):
         """This method renames a project after it is created.
@@ -5425,7 +7092,14 @@ class ApiClient(ReadOnlyClient):
             tags (list): The tags to remove from the project."""
         return self._call_api('removeProjectTags', 'DELETE', query_params={'projectId': project_id, 'tags': tags})
 
-    def get_raw_data_from_realtime_dataset(self, dataset_id: str, check_permissions: bool = False, start_time: str = None, end_time: str = None, column_filter: dict = None) -> Dict:
+    def get_raw_data_from_realtime_dataset(
+        self,
+        dataset_id: str,
+        check_permissions: bool = False,
+        start_time: str = None,
+        end_time: str = None,
+        column_filter: dict = None,
+    ) -> Dict:
         """Returns raw data from a realtime dataset. Only Microsoft Teams datasets are supported currently due to data size constraints in realtime datasets.
 
         Args:
@@ -5434,7 +7108,17 @@ class ApiClient(ReadOnlyClient):
             start_time (str): Start time filter (inclusive) for created_date_time_t in ISO 8601 format (e.g. 2025-05-13T08:25:11Z or 2025-05-13T08:25:11+00:00).
             end_time (str): End time filter (inclusive) for created_date_time_t in ISO 8601 format (e.g. 2025-05-13T08:25:11Z or 2025-05-13T08:25:11+00:00).
             column_filter (dict): Dictionary mapping column names to filter values. Only rows matching all column filters will be returned."""
-        return self._call_api('getRawDataFromRealtimeDataset', 'POST', query_params={'datasetId': dataset_id}, body={'checkPermissions': check_permissions, 'startTime': start_time, 'endTime': end_time, 'columnFilter': column_filter})
+        return self._call_api(
+            'getRawDataFromRealtimeDataset',
+            'POST',
+            query_params={'datasetId': dataset_id},
+            body={
+                'checkPermissions': check_permissions,
+                'startTime': start_time,
+                'endTime': end_time,
+                'columnFilter': column_filter,
+            },
+        )
 
     def add_feature_group_to_project(self, feature_group_id: str, project_id: str, feature_group_type: str = 'CUSTOM_TABLE'):
         """Adds a feature group to a project.
@@ -5443,16 +7127,28 @@ class ApiClient(ReadOnlyClient):
             feature_group_id (str): The unique ID associated with the feature group.
             project_id (str): The unique ID associated with the project.
             feature_group_type (str): The feature group type of the feature group, based on the use case under which the feature group is being created."""
-        return self._call_api('addFeatureGroupToProject', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'projectId': project_id, 'featureGroupType': feature_group_type})
+        return self._call_api(
+            'addFeatureGroupToProject',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'projectId': project_id, 'featureGroupType': feature_group_type},
+        )
 
-    def set_project_feature_group_config(self, feature_group_id: str, project_id: str, project_config: Union[dict, ProjectFeatureGroupConfig] = None):
+    def set_project_feature_group_config(
+        self, feature_group_id: str, project_id: str, project_config: Union[dict, ProjectFeatureGroupConfig] = None
+    ):
         """Sets a feature group's project config
 
         Args:
             feature_group_id (str): Unique string identifier for the feature group.
             project_id (str): Unique string identifier for the project.
             project_config (ProjectFeatureGroupConfig): Feature group's project configuration."""
-        return self._call_api('setProjectFeatureGroupConfig', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'projectId': project_id, 'projectConfig': project_config})
+        return self._call_api(
+            'setProjectFeatureGroupConfig',
+            'PATCH',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'projectId': project_id, 'projectConfig': project_config},
+        )
 
     def remove_feature_group_from_project(self, feature_group_id: str, project_id: str):
         """Removes a feature group from a project.
@@ -5460,7 +7156,11 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): The unique ID associated with the feature group.
             project_id (str): The unique ID associated with the project."""
-        return self._call_api('removeFeatureGroupFromProject', 'DELETE', query_params={'featureGroupId': feature_group_id, 'projectId': project_id})
+        return self._call_api(
+            'removeFeatureGroupFromProject',
+            'DELETE',
+            query_params={'featureGroupId': feature_group_id, 'projectId': project_id},
+        )
 
     def set_feature_group_type(self, feature_group_id: str, project_id: str, feature_group_type: str = 'CUSTOM_TABLE'):
         """Update the feature group type in a project. The feature group must already be added to the project.
@@ -5469,9 +7169,21 @@ class ApiClient(ReadOnlyClient):
             feature_group_id (str): Unique identifier associated with the feature group.
             project_id (str): Unique identifier associated with the project.
             feature_group_type (str): The feature group type to set the feature group as."""
-        return self._call_api('setFeatureGroupType', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'projectId': project_id, 'featureGroupType': feature_group_type})
+        return self._call_api(
+            'setFeatureGroupType',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'projectId': project_id, 'featureGroupType': feature_group_type},
+        )
 
-    def set_feature_mapping(self, project_id: str, feature_group_id: str, feature_name: str, feature_mapping: str = None, nested_column_name: str = None) -> List[Feature]:
+    def set_feature_mapping(
+        self,
+        project_id: str,
+        feature_group_id: str,
+        feature_name: str,
+        feature_mapping: str = None,
+        nested_column_name: str = None,
+    ) -> List[Feature]:
         """Set a column's feature mapping. If the column mapping is single-use and already set in another column in this feature group, this call will first remove the other column's mapping and move it to this column.
 
         Args:
@@ -5483,7 +7195,19 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             list[Feature]: A list of objects that describes the resulting feature group's schema after the feature's featureMapping is set."""
-        return self._call_api('setFeatureMapping', 'POST', query_params={}, body={'projectId': project_id, 'featureGroupId': feature_group_id, 'featureName': feature_name, 'featureMapping': feature_mapping, 'nestedColumnName': nested_column_name}, parse_type=Feature)
+        return self._call_api(
+            'setFeatureMapping',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'featureGroupId': feature_group_id,
+                'featureName': feature_name,
+                'featureMapping': feature_mapping,
+                'nestedColumnName': nested_column_name,
+            },
+            parse_type=Feature,
+        )
 
     def add_project_scope_for_user(self, project_id: str, email: str, scope: list):
         """Add a user to a project.
@@ -5492,9 +7216,24 @@ class ApiClient(ReadOnlyClient):
             project_id (str): The project's id.
             email (str): The user's email.
             scope (list): The list of project scopes."""
-        return self._call_api('addProjectScopeForUser', 'POST', query_params={}, body={'projectId': project_id, 'email': email, 'scope': scope})
+        return self._call_api(
+            'addProjectScopeForUser', 'POST', query_params={}, body={'projectId': project_id, 'email': email, 'scope': scope}
+        )
 
-    def add_annotation(self, annotation: dict, feature_group_id: str, feature_name: str, doc_id: str = None, feature_group_row_identifier: str = None, annotation_source: str = 'ui', status: str = None, comments: dict = None, project_id: str = None, save_metadata: bool = False, pages: list = None) -> AnnotationEntry:
+    def add_annotation(
+        self,
+        annotation: dict,
+        feature_group_id: str,
+        feature_name: str,
+        doc_id: str = None,
+        feature_group_row_identifier: str = None,
+        annotation_source: str = 'ui',
+        status: str = None,
+        comments: dict = None,
+        project_id: str = None,
+        save_metadata: bool = False,
+        pages: list = None,
+    ) -> AnnotationEntry:
         """Add an annotation entry to the database.
 
         Args:
@@ -5512,9 +7251,30 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             AnnotationEntry: The annotation entry that was added."""
-        return self._proxy_request('addAnnotation', 'POST', query_params={}, body={'annotation': annotation, 'featureGroupId': feature_group_id, 'featureName': feature_name, 'docId': doc_id, 'featureGroupRowIdentifier': feature_group_row_identifier, 'annotationSource': annotation_source, 'status': status, 'comments': comments, 'projectId': project_id, 'saveMetadata': save_metadata, 'pages': pages}, parse_type=AnnotationEntry, is_sync=True)
+        return self._proxy_request(
+            'addAnnotation',
+            'POST',
+            query_params={},
+            body={
+                'annotation': annotation,
+                'featureGroupId': feature_group_id,
+                'featureName': feature_name,
+                'docId': doc_id,
+                'featureGroupRowIdentifier': feature_group_row_identifier,
+                'annotationSource': annotation_source,
+                'status': status,
+                'comments': comments,
+                'projectId': project_id,
+                'saveMetadata': save_metadata,
+                'pages': pages,
+            },
+            parse_type=AnnotationEntry,
+            is_sync=True,
+        )
 
-    def describe_annotation(self, feature_group_id: str, feature_name: str = None, doc_id: str = None, feature_group_row_identifier: str = None) -> AnnotationEntry:
+    def describe_annotation(
+        self, feature_group_id: str, feature_name: str = None, doc_id: str = None, feature_group_row_identifier: str = None
+    ) -> AnnotationEntry:
         """Get the latest annotation entry for a given feature group, feature, and document.
 
         Args:
@@ -5525,9 +7285,28 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             AnnotationEntry: The latest annotation entry for the given feature group, feature, document, and/or annotation key value."""
-        return self._call_api('describeAnnotation', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'featureName': feature_name, 'docId': doc_id, 'featureGroupRowIdentifier': feature_group_row_identifier}, parse_type=AnnotationEntry)
+        return self._call_api(
+            'describeAnnotation',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'featureName': feature_name,
+                'docId': doc_id,
+                'featureGroupRowIdentifier': feature_group_row_identifier,
+            },
+            parse_type=AnnotationEntry,
+        )
 
-    def update_annotation_status(self, feature_group_id: str, feature_name: str, status: str, doc_id: str = None, feature_group_row_identifier: str = None, save_metadata: bool = False) -> AnnotationEntry:
+    def update_annotation_status(
+        self,
+        feature_group_id: str,
+        feature_name: str,
+        status: str,
+        doc_id: str = None,
+        feature_group_row_identifier: str = None,
+        save_metadata: bool = False,
+    ) -> AnnotationEntry:
         """Update the status of an annotation entry.
 
         Args:
@@ -5540,9 +7319,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             AnnotationEntry: The updated annotation entry."""
-        return self._call_api('updateAnnotationStatus', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'featureName': feature_name, 'status': status, 'docId': doc_id, 'featureGroupRowIdentifier': feature_group_row_identifier, 'saveMetadata': save_metadata}, parse_type=AnnotationEntry)
+        return self._call_api(
+            'updateAnnotationStatus',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'featureName': feature_name,
+                'status': status,
+                'docId': doc_id,
+                'featureGroupRowIdentifier': feature_group_row_identifier,
+                'saveMetadata': save_metadata,
+            },
+            parse_type=AnnotationEntry,
+        )
 
-    def get_document_to_annotate(self, feature_group_id: str, project_id: str, feature_name: str, feature_group_row_identifier: str = None, get_previous: bool = False) -> AnnotationDocument:
+    def get_document_to_annotate(
+        self,
+        feature_group_id: str,
+        project_id: str,
+        feature_name: str,
+        feature_group_row_identifier: str = None,
+        get_previous: bool = False,
+    ) -> AnnotationDocument:
         """Get an available document that needs to be annotated for a annotation feature group.
 
         Args:
@@ -5554,7 +7353,19 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             AnnotationDocument: The document to annotate."""
-        return self._call_api('getDocumentToAnnotate', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'projectId': project_id, 'featureName': feature_name, 'featureGroupRowIdentifier': feature_group_row_identifier, 'getPrevious': get_previous}, parse_type=AnnotationDocument)
+        return self._call_api(
+            'getDocumentToAnnotate',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'projectId': project_id,
+                'featureName': feature_name,
+                'featureGroupRowIdentifier': feature_group_row_identifier,
+                'getPrevious': get_previous,
+            },
+            parse_type=AnnotationDocument,
+        )
 
     def import_annotation_labels(self, feature_group_id: str, file: io.TextIOBase, annotation_type: str) -> AnnotationConfig:
         """Imports annotation labels from csv file. All valid values in the file will be imported as labels (including header row if present).
@@ -5566,9 +7377,25 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             AnnotationConfig: The annotation config for the feature group."""
-        return self._call_api('importAnnotationLabels', 'POST', query_params={}, data={'featureGroupId': json.dumps(feature_group_id) if (feature_group_id is not None and not isinstance(feature_group_id, str)) else feature_group_id, 'annotationType': json.dumps(annotation_type) if (annotation_type is not None and not isinstance(annotation_type, str)) else annotation_type}, parse_type=AnnotationConfig, files={'file': file})
+        return self._call_api(
+            'importAnnotationLabels',
+            'POST',
+            query_params={},
+            data={
+                'featureGroupId': json.dumps(feature_group_id)
+                if (feature_group_id is not None and not isinstance(feature_group_id, str))
+                else feature_group_id,
+                'annotationType': json.dumps(annotation_type)
+                if (annotation_type is not None and not isinstance(annotation_type, str))
+                else annotation_type,
+            },
+            parse_type=AnnotationConfig,
+            files={'file': file},
+        )
 
-    def create_feature_group(self, table_name: str, sql: str, description: str = None, version_limit: int = 30) -> FeatureGroup:
+    def create_feature_group(
+        self, table_name: str, sql: str, description: str = None, version_limit: int = 30
+    ) -> FeatureGroup:
         """Creates a new FeatureGroup from a SQL statement.
 
         Args:
@@ -5579,9 +7406,23 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The created FeatureGroup."""
-        return self._call_api('createFeatureGroup', 'POST', query_params={}, body={'tableName': table_name, 'sql': sql, 'description': description, 'versionLimit': version_limit}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createFeatureGroup',
+            'POST',
+            query_params={},
+            body={'tableName': table_name, 'sql': sql, 'description': description, 'versionLimit': version_limit},
+            parse_type=FeatureGroup,
+        )
 
-    def create_feature_group_from_template(self, table_name: str, feature_group_template_id: str, template_bindings: list = None, should_attach_feature_group_to_template: bool = True, description: str = None, version_limit: int = 30) -> FeatureGroup:
+    def create_feature_group_from_template(
+        self,
+        table_name: str,
+        feature_group_template_id: str,
+        template_bindings: list = None,
+        should_attach_feature_group_to_template: bool = True,
+        description: str = None,
+        version_limit: int = 30,
+    ) -> FeatureGroup:
         """Creates a new feature group from a SQL statement.
 
         Args:
@@ -5594,9 +7435,37 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The created feature group."""
-        return self._call_api('createFeatureGroupFromTemplate', 'POST', query_params={}, body={'tableName': table_name, 'featureGroupTemplateId': feature_group_template_id, 'templateBindings': template_bindings, 'shouldAttachFeatureGroupToTemplate': should_attach_feature_group_to_template, 'description': description, 'versionLimit': version_limit}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createFeatureGroupFromTemplate',
+            'POST',
+            query_params={},
+            body={
+                'tableName': table_name,
+                'featureGroupTemplateId': feature_group_template_id,
+                'templateBindings': template_bindings,
+                'shouldAttachFeatureGroupToTemplate': should_attach_feature_group_to_template,
+                'description': description,
+                'versionLimit': version_limit,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def create_feature_group_from_function(self, table_name: str, function_source_code: str = None, function_name: str = None, input_feature_groups: list = None, description: str = None, cpu_size: Union[CPUSize, str] = None, memory: Union[MemorySize, str] = None, package_requirements: list = None, use_original_csv_names: bool = False, python_function_name: str = None, python_function_bindings: List = None, use_gpu: bool = None, version_limit: int = 30) -> FeatureGroup:
+    def create_feature_group_from_function(
+        self,
+        table_name: str,
+        function_source_code: str = None,
+        function_name: str = None,
+        input_feature_groups: list = None,
+        description: str = None,
+        cpu_size: Union[CPUSize, str] = None,
+        memory: Union[MemorySize, str] = None,
+        package_requirements: list = None,
+        use_original_csv_names: bool = False,
+        python_function_name: str = None,
+        python_function_bindings: List = None,
+        use_gpu: bool = None,
+        version_limit: int = 30,
+    ) -> FeatureGroup:
         """Creates a new feature in a Feature Group from user-provided code. Currently supported code languages are Python.
 
         If a list of input feature groups are supplied, we will provide DataFrames (pandas, in the case of Python) with the materialized feature groups for those input feature groups as arguments to the function.
@@ -5621,9 +7490,31 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The created feature group"""
-        return self._call_api('createFeatureGroupFromFunction', 'POST', query_params={}, body={'tableName': table_name, 'functionSourceCode': function_source_code, 'functionName': function_name, 'inputFeatureGroups': input_feature_groups, 'description': description, 'cpuSize': cpu_size, 'memory': memory, 'packageRequirements': package_requirements, 'useOriginalCsvNames': use_original_csv_names, 'pythonFunctionName': python_function_name, 'pythonFunctionBindings': python_function_bindings, 'useGpu': use_gpu, 'versionLimit': version_limit}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createFeatureGroupFromFunction',
+            'POST',
+            query_params={},
+            body={
+                'tableName': table_name,
+                'functionSourceCode': function_source_code,
+                'functionName': function_name,
+                'inputFeatureGroups': input_feature_groups,
+                'description': description,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'packageRequirements': package_requirements,
+                'useOriginalCsvNames': use_original_csv_names,
+                'pythonFunctionName': python_function_name,
+                'pythonFunctionBindings': python_function_bindings,
+                'useGpu': use_gpu,
+                'versionLimit': version_limit,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def create_sampling_feature_group(self, feature_group_id: str, table_name: str, sampling_config: Union[dict, SamplingConfig], description: str = None) -> FeatureGroup:
+    def create_sampling_feature_group(
+        self, feature_group_id: str, table_name: str, sampling_config: Union[dict, SamplingConfig], description: str = None
+    ) -> FeatureGroup:
         """Creates a new Feature Group defined as a sample of rows from another Feature Group.
 
         For efficiency, sampling is approximate unless otherwise specified. (e.g. the number of rows may vary slightly from what was requested).
@@ -5637,9 +7528,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The created Feature Group."""
-        return self._call_api('createSamplingFeatureGroup', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'tableName': table_name, 'samplingConfig': sampling_config, 'description': description}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createSamplingFeatureGroup',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'tableName': table_name,
+                'samplingConfig': sampling_config,
+                'description': description,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def create_merge_feature_group(self, source_feature_group_id: str, table_name: str, merge_config: Union[dict, MergeConfig], description: str = None) -> FeatureGroup:
+    def create_merge_feature_group(
+        self, source_feature_group_id: str, table_name: str, merge_config: Union[dict, MergeConfig], description: str = None
+    ) -> FeatureGroup:
         """Creates a new feature group defined as the union of other feature group versions.
 
         Args:
@@ -5650,9 +7554,26 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The created feature group."""
-        return self._call_api('createMergeFeatureGroup', 'POST', query_params={}, body={'sourceFeatureGroupId': source_feature_group_id, 'tableName': table_name, 'mergeConfig': merge_config, 'description': description}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createMergeFeatureGroup',
+            'POST',
+            query_params={},
+            body={
+                'sourceFeatureGroupId': source_feature_group_id,
+                'tableName': table_name,
+                'mergeConfig': merge_config,
+                'description': description,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def create_operator_feature_group(self, source_feature_group_id: str, table_name: str, operator_config: Union[dict, OperatorConfig], description: str = None) -> FeatureGroup:
+    def create_operator_feature_group(
+        self,
+        source_feature_group_id: str,
+        table_name: str,
+        operator_config: Union[dict, OperatorConfig],
+        description: str = None,
+    ) -> FeatureGroup:
         """Creates a new Feature Group defined by a pre-defined operator applied to another Feature Group.
 
         Args:
@@ -5663,7 +7584,18 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The created Feature Group."""
-        return self._call_api('createOperatorFeatureGroup', 'POST', query_params={}, body={'sourceFeatureGroupId': source_feature_group_id, 'tableName': table_name, 'operatorConfig': operator_config, 'description': description}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createOperatorFeatureGroup',
+            'POST',
+            query_params={},
+            body={
+                'sourceFeatureGroupId': source_feature_group_id,
+                'tableName': table_name,
+                'operatorConfig': operator_config,
+                'description': description,
+            },
+            parse_type=FeatureGroup,
+        )
 
     def create_snapshot_feature_group(self, feature_group_version: str, table_name: str) -> FeatureGroup:
         """Creates a Snapshot Feature Group corresponding to a specific Feature Group version.
@@ -5674,7 +7606,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: Feature Group corresponding to the newly created Snapshot."""
-        return self._call_api('createSnapshotFeatureGroup', 'POST', query_params={}, body={'featureGroupVersion': feature_group_version, 'tableName': table_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createSnapshotFeatureGroup',
+            'POST',
+            query_params={},
+            body={'featureGroupVersion': feature_group_version, 'tableName': table_name},
+            parse_type=FeatureGroup,
+        )
 
     def create_online_feature_group(self, table_name: str, primary_key: str, description: str = None) -> FeatureGroup:
         """Creates an Online Feature Group.
@@ -5686,9 +7624,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The created online feature group."""
-        return self._call_api('createOnlineFeatureGroup', 'POST', query_params={}, body={'tableName': table_name, 'primaryKey': primary_key, 'description': description}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createOnlineFeatureGroup',
+            'POST',
+            query_params={},
+            body={'tableName': table_name, 'primaryKey': primary_key, 'description': description},
+            parse_type=FeatureGroup,
+        )
 
-    def set_feature_group_sampling_config(self, feature_group_id: str, sampling_config: Union[dict, SamplingConfig]) -> FeatureGroup:
+    def set_feature_group_sampling_config(
+        self, feature_group_id: str, sampling_config: Union[dict, SamplingConfig]
+    ) -> FeatureGroup:
         """Set a FeatureGroup’s sampling to the config values provided, so that the rows the FeatureGroup returns will be a sample of those it would otherwise have returned.
 
         Args:
@@ -5697,7 +7643,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The updated FeatureGroup."""
-        return self._call_api('setFeatureGroupSamplingConfig', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'samplingConfig': sampling_config}, parse_type=FeatureGroup)
+        return self._call_api(
+            'setFeatureGroupSamplingConfig',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'samplingConfig': sampling_config},
+            parse_type=FeatureGroup,
+        )
 
     def set_feature_group_merge_config(self, feature_group_id: str, merge_config: Union[dict, MergeConfig]) -> FeatureGroup:
         """Set a MergeFeatureGroup’s merge config to the values provided, so that the feature group only returns a bounded range of an incremental dataset.
@@ -5708,9 +7660,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The updated FeatureGroup."""
-        return self._call_api('setFeatureGroupMergeConfig', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'mergeConfig': merge_config}, parse_type=FeatureGroup)
+        return self._call_api(
+            'setFeatureGroupMergeConfig',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'mergeConfig': merge_config},
+            parse_type=FeatureGroup,
+        )
 
-    def set_feature_group_operator_config(self, feature_group_id: str, operator_config: Union[dict, OperatorConfig]) -> FeatureGroup:
+    def set_feature_group_operator_config(
+        self, feature_group_id: str, operator_config: Union[dict, OperatorConfig]
+    ) -> FeatureGroup:
         """Set a OperatorFeatureGroup’s operator config to the values provided.
 
         Args:
@@ -5719,7 +7679,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The updated FeatureGroup."""
-        return self._call_api('setFeatureGroupOperatorConfig', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'operatorConfig': operator_config}, parse_type=FeatureGroup)
+        return self._call_api(
+            'setFeatureGroupOperatorConfig',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'operatorConfig': operator_config},
+            parse_type=FeatureGroup,
+        )
 
     def set_feature_group_schema(self, feature_group_id: str, schema: list):
         """Creates a new schema and points the feature group to the new feature group schema ID.
@@ -5727,7 +7693,9 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): Unique string identifier associated with the feature group.
             schema (list): JSON string containing an array of objects with 'name' and 'dataType' properties."""
-        return self._call_api('setFeatureGroupSchema', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'schema': schema})
+        return self._call_api(
+            'setFeatureGroupSchema', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'schema': schema}
+        )
 
     def create_feature(self, feature_group_id: str, name: str, select_expression: str) -> FeatureGroup:
         """Creates a new feature in a Feature Group from a SQL select statement.
@@ -5739,7 +7707,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: A Feature Group object with the newly added feature."""
-        return self._call_api('createFeature', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'name': name, 'selectExpression': select_expression}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createFeature',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'name': name, 'selectExpression': select_expression},
+            parse_type=FeatureGroup,
+        )
 
     def add_feature_group_tag(self, feature_group_id: str, tag: str):
         """Adds a tag to the feature group
@@ -5747,7 +7721,9 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): Unique identifier of the feature group.
             tag (str): The tag to add to the feature group."""
-        return self._call_api('addFeatureGroupTag', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'tag': tag})
+        return self._call_api(
+            'addFeatureGroupTag', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'tag': tag}
+        )
 
     def remove_feature_group_tag(self, feature_group_id: str, tag: str):
         """Removes a tag from the specified feature group.
@@ -5755,7 +7731,9 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): Unique string identifier of the feature group.
             tag (str): The tag to remove from the feature group."""
-        return self._call_api('removeFeatureGroupTag', 'DELETE', query_params={'featureGroupId': feature_group_id, 'tag': tag})
+        return self._call_api(
+            'removeFeatureGroupTag', 'DELETE', query_params={'featureGroupId': feature_group_id, 'tag': tag}
+        )
 
     def add_annotatable_feature(self, feature_group_id: str, name: str, annotation_type: str) -> FeatureGroup:
         """Add an annotatable feature in a Feature Group
@@ -5767,9 +7745,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group after the feature has been set"""
-        return self._call_api('addAnnotatableFeature', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'name': name, 'annotationType': annotation_type}, parse_type=FeatureGroup)
+        return self._call_api(
+            'addAnnotatableFeature',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'name': name, 'annotationType': annotation_type},
+            parse_type=FeatureGroup,
+        )
 
-    def set_feature_as_annotatable_feature(self, feature_group_id: str, feature_name: str, annotation_type: str, feature_group_row_identifier_feature: str = None, doc_id_feature: str = None) -> FeatureGroup:
+    def set_feature_as_annotatable_feature(
+        self,
+        feature_group_id: str,
+        feature_name: str,
+        annotation_type: str,
+        feature_group_row_identifier_feature: str = None,
+        doc_id_feature: str = None,
+    ) -> FeatureGroup:
         """Sets an existing feature as an annotatable feature (Feature that can be annotated).
 
         Args:
@@ -5781,7 +7772,19 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: A feature group object with the newly added annotatable feature."""
-        return self._call_api('setFeatureAsAnnotatableFeature', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'featureName': feature_name, 'annotationType': annotation_type, 'featureGroupRowIdentifierFeature': feature_group_row_identifier_feature, 'docIdFeature': doc_id_feature}, parse_type=FeatureGroup)
+        return self._call_api(
+            'setFeatureAsAnnotatableFeature',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'featureName': feature_name,
+                'annotationType': annotation_type,
+                'featureGroupRowIdentifierFeature': feature_group_row_identifier_feature,
+                'docIdFeature': doc_id_feature,
+            },
+            parse_type=FeatureGroup,
+        )
 
     def set_annotation_status_feature(self, feature_group_id: str, feature_name: str) -> FeatureGroup:
         """Sets a feature as the annotation status feature for a feature group.
@@ -5792,7 +7795,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The updated feature group."""
-        return self._call_api('setAnnotationStatusFeature', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'featureName': feature_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'setAnnotationStatusFeature',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'featureName': feature_name},
+            parse_type=FeatureGroup,
+        )
 
     def unset_feature_as_annotatable_feature(self, feature_group_id: str, feature_name: str) -> FeatureGroup:
         """Unsets a feature as annotatable
@@ -5803,9 +7812,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group after unsetting the feature"""
-        return self._call_api('unsetFeatureAsAnnotatableFeature', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'featureName': feature_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'unsetFeatureAsAnnotatableFeature',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'featureName': feature_name},
+            parse_type=FeatureGroup,
+        )
 
-    def add_feature_group_annotation_label(self, feature_group_id: str, label_name: str, annotation_type: str, label_definition: str = None) -> FeatureGroup:
+    def add_feature_group_annotation_label(
+        self, feature_group_id: str, label_name: str, annotation_type: str, label_definition: str = None
+    ) -> FeatureGroup:
         """Adds an annotation label
 
         Args:
@@ -5816,7 +7833,18 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group after adding the annotation label"""
-        return self._call_api('addFeatureGroupAnnotationLabel', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'labelName': label_name, 'annotationType': annotation_type, 'labelDefinition': label_definition}, parse_type=FeatureGroup)
+        return self._call_api(
+            'addFeatureGroupAnnotationLabel',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'labelName': label_name,
+                'annotationType': annotation_type,
+                'labelDefinition': label_definition,
+            },
+            parse_type=FeatureGroup,
+        )
 
     def remove_feature_group_annotation_label(self, feature_group_id: str, label_name: str) -> FeatureGroup:
         """Removes an annotation label
@@ -5827,7 +7855,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group after adding the annotation label"""
-        return self._call_api('removeFeatureGroupAnnotationLabel', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'labelName': label_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'removeFeatureGroupAnnotationLabel',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'labelName': label_name},
+            parse_type=FeatureGroup,
+        )
 
     def add_feature_tag(self, feature_group_id: str, feature: str, tag: str):
         """Adds a tag on a feature
@@ -5836,7 +7870,12 @@ class ApiClient(ReadOnlyClient):
             feature_group_id (str): The unique string identifier of the feature group.
             feature (str): The feature to set the tag on.
             tag (str): The tag to set on the feature."""
-        return self._call_api('addFeatureTag', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'feature': feature, 'tag': tag})
+        return self._call_api(
+            'addFeatureTag',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'feature': feature, 'tag': tag},
+        )
 
     def remove_feature_tag(self, feature_group_id: str, feature: str, tag: str):
         """Removes a tag from a feature
@@ -5845,9 +7884,19 @@ class ApiClient(ReadOnlyClient):
             feature_group_id (str): The unique string identifier of the feature group.
             feature (str): The feature to remove the tag from.
             tag (str): The tag to remove."""
-        return self._call_api('removeFeatureTag', 'DELETE', query_params={'featureGroupId': feature_group_id, 'feature': feature, 'tag': tag})
+        return self._call_api(
+            'removeFeatureTag', 'DELETE', query_params={'featureGroupId': feature_group_id, 'feature': feature, 'tag': tag}
+        )
 
-    def create_nested_feature(self, feature_group_id: str, nested_feature_name: str, table_name: str, using_clause: str, where_clause: str = None, order_clause: str = None) -> FeatureGroup:
+    def create_nested_feature(
+        self,
+        feature_group_id: str,
+        nested_feature_name: str,
+        table_name: str,
+        using_clause: str,
+        where_clause: str = None,
+        order_clause: str = None,
+    ) -> FeatureGroup:
         """Creates a new nested feature in a feature group from a SQL statement.
 
         Args:
@@ -5860,9 +7909,31 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: A feature group object with the newly added nested feature."""
-        return self._call_api('createNestedFeature', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'nestedFeatureName': nested_feature_name, 'tableName': table_name, 'usingClause': using_clause, 'whereClause': where_clause, 'orderClause': order_clause}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createNestedFeature',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'nestedFeatureName': nested_feature_name,
+                'tableName': table_name,
+                'usingClause': using_clause,
+                'whereClause': where_clause,
+                'orderClause': order_clause,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def update_nested_feature(self, feature_group_id: str, nested_feature_name: str, table_name: str = None, using_clause: str = None, where_clause: str = None, order_clause: str = None, new_nested_feature_name: str = None) -> FeatureGroup:
+    def update_nested_feature(
+        self,
+        feature_group_id: str,
+        nested_feature_name: str,
+        table_name: str = None,
+        using_clause: str = None,
+        where_clause: str = None,
+        order_clause: str = None,
+        new_nested_feature_name: str = None,
+    ) -> FeatureGroup:
         """Updates a previously existing nested feature in a feature group.
 
         Args:
@@ -5876,7 +7947,21 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: A feature group object with the updated nested feature."""
-        return self._call_api('updateNestedFeature', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'nestedFeatureName': nested_feature_name, 'tableName': table_name, 'usingClause': using_clause, 'whereClause': where_clause, 'orderClause': order_clause, 'newNestedFeatureName': new_nested_feature_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updateNestedFeature',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'nestedFeatureName': nested_feature_name,
+                'tableName': table_name,
+                'usingClause': using_clause,
+                'whereClause': where_clause,
+                'orderClause': order_clause,
+                'newNestedFeatureName': new_nested_feature_name,
+            },
+            parse_type=FeatureGroup,
+        )
 
     def delete_nested_feature(self, feature_group_id: str, nested_feature_name: str) -> FeatureGroup:
         """Delete a nested feature.
@@ -5887,9 +7972,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: A feature group object without the specified nested feature."""
-        return self._call_api('deleteNestedFeature', 'DELETE', query_params={'featureGroupId': feature_group_id, 'nestedFeatureName': nested_feature_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'deleteNestedFeature',
+            'DELETE',
+            query_params={'featureGroupId': feature_group_id, 'nestedFeatureName': nested_feature_name},
+            parse_type=FeatureGroup,
+        )
 
-    def create_point_in_time_feature(self, feature_group_id: str, feature_name: str, history_table_name: str, aggregation_keys: list, timestamp_key: str, historical_timestamp_key: str, expression: str, lookback_window_seconds: float = None, lookback_window_lag_seconds: float = 0, lookback_count: int = None, lookback_until_position: int = 0) -> FeatureGroup:
+    def create_point_in_time_feature(
+        self,
+        feature_group_id: str,
+        feature_name: str,
+        history_table_name: str,
+        aggregation_keys: list,
+        timestamp_key: str,
+        historical_timestamp_key: str,
+        expression: str,
+        lookback_window_seconds: float = None,
+        lookback_window_lag_seconds: float = 0,
+        lookback_count: int = None,
+        lookback_until_position: int = 0,
+    ) -> FeatureGroup:
         """Creates a new point in time feature in a feature group using another historical feature group, window spec, and aggregate expression.
 
         We use the aggregation keys and either the lookbackWindowSeconds or the lookbackCount values to perform the window aggregation for every row in the current feature group.
@@ -5912,9 +8015,41 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: A feature group object with the newly added nested feature."""
-        return self._call_api('createPointInTimeFeature', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'featureName': feature_name, 'historyTableName': history_table_name, 'aggregationKeys': aggregation_keys, 'timestampKey': timestamp_key, 'historicalTimestampKey': historical_timestamp_key, 'expression': expression, 'lookbackWindowSeconds': lookback_window_seconds, 'lookbackWindowLagSeconds': lookback_window_lag_seconds, 'lookbackCount': lookback_count, 'lookbackUntilPosition': lookback_until_position}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createPointInTimeFeature',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'featureName': feature_name,
+                'historyTableName': history_table_name,
+                'aggregationKeys': aggregation_keys,
+                'timestampKey': timestamp_key,
+                'historicalTimestampKey': historical_timestamp_key,
+                'expression': expression,
+                'lookbackWindowSeconds': lookback_window_seconds,
+                'lookbackWindowLagSeconds': lookback_window_lag_seconds,
+                'lookbackCount': lookback_count,
+                'lookbackUntilPosition': lookback_until_position,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def update_point_in_time_feature(self, feature_group_id: str, feature_name: str, history_table_name: str = None, aggregation_keys: list = None, timestamp_key: str = None, historical_timestamp_key: str = None, expression: str = None, lookback_window_seconds: float = None, lookback_window_lag_seconds: float = None, lookback_count: int = None, lookback_until_position: int = None, new_feature_name: str = None) -> FeatureGroup:
+    def update_point_in_time_feature(
+        self,
+        feature_group_id: str,
+        feature_name: str,
+        history_table_name: str = None,
+        aggregation_keys: list = None,
+        timestamp_key: str = None,
+        historical_timestamp_key: str = None,
+        expression: str = None,
+        lookback_window_seconds: float = None,
+        lookback_window_lag_seconds: float = None,
+        lookback_count: int = None,
+        lookback_until_position: int = None,
+        new_feature_name: str = None,
+    ) -> FeatureGroup:
         """Updates an existing Point-in-Time (PiT) feature in a feature group. See `createPointInTimeFeature` for detailed semantics.
 
         Args:
@@ -5933,9 +8068,41 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: A feature group object with the newly added nested feature."""
-        return self._call_api('updatePointInTimeFeature', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'featureName': feature_name, 'historyTableName': history_table_name, 'aggregationKeys': aggregation_keys, 'timestampKey': timestamp_key, 'historicalTimestampKey': historical_timestamp_key, 'expression': expression, 'lookbackWindowSeconds': lookback_window_seconds, 'lookbackWindowLagSeconds': lookback_window_lag_seconds, 'lookbackCount': lookback_count, 'lookbackUntilPosition': lookback_until_position, 'newFeatureName': new_feature_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updatePointInTimeFeature',
+            'PATCH',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'featureName': feature_name,
+                'historyTableName': history_table_name,
+                'aggregationKeys': aggregation_keys,
+                'timestampKey': timestamp_key,
+                'historicalTimestampKey': historical_timestamp_key,
+                'expression': expression,
+                'lookbackWindowSeconds': lookback_window_seconds,
+                'lookbackWindowLagSeconds': lookback_window_lag_seconds,
+                'lookbackCount': lookback_count,
+                'lookbackUntilPosition': lookback_until_position,
+                'newFeatureName': new_feature_name,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def create_point_in_time_group(self, feature_group_id: str, group_name: str, window_key: str, aggregation_keys: list, history_table_name: str = None, history_window_key: str = None, history_aggregation_keys: list = None, lookback_window: float = None, lookback_window_lag: float = 0, lookback_count: int = None, lookback_until_position: int = 0) -> FeatureGroup:
+    def create_point_in_time_group(
+        self,
+        feature_group_id: str,
+        group_name: str,
+        window_key: str,
+        aggregation_keys: list,
+        history_table_name: str = None,
+        history_window_key: str = None,
+        history_aggregation_keys: list = None,
+        lookback_window: float = None,
+        lookback_window_lag: float = 0,
+        lookback_count: int = None,
+        lookback_until_position: int = 0,
+    ) -> FeatureGroup:
         """Create a Point-in-Time Group
 
         Args:
@@ -5953,9 +8120,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group after the point in time group has been created."""
-        return self._call_api('createPointInTimeGroup', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'groupName': group_name, 'windowKey': window_key, 'aggregationKeys': aggregation_keys, 'historyTableName': history_table_name, 'historyWindowKey': history_window_key, 'historyAggregationKeys': history_aggregation_keys, 'lookbackWindow': lookback_window, 'lookbackWindowLag': lookback_window_lag, 'lookbackCount': lookback_count, 'lookbackUntilPosition': lookback_until_position}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createPointInTimeGroup',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'groupName': group_name,
+                'windowKey': window_key,
+                'aggregationKeys': aggregation_keys,
+                'historyTableName': history_table_name,
+                'historyWindowKey': history_window_key,
+                'historyAggregationKeys': history_aggregation_keys,
+                'lookbackWindow': lookback_window,
+                'lookbackWindowLag': lookback_window_lag,
+                'lookbackCount': lookback_count,
+                'lookbackUntilPosition': lookback_until_position,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def generate_point_in_time_features(self, feature_group_id: str, group_name: str, columns: list, window_functions: list, prefix: str = None) -> FeatureGroup:
+    def generate_point_in_time_features(
+        self, feature_group_id: str, group_name: str, columns: list, window_functions: list, prefix: str = None
+    ) -> FeatureGroup:
         """Generates and adds PIT features given the selected columns to aggregate over, and the operations to include.
 
         Args:
@@ -5967,9 +8154,34 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: Feature group object with newly added point-in-time features."""
-        return self._call_api('generatePointInTimeFeatures', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'groupName': group_name, 'columns': columns, 'windowFunctions': window_functions, 'prefix': prefix}, parse_type=FeatureGroup)
+        return self._call_api(
+            'generatePointInTimeFeatures',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'groupName': group_name,
+                'columns': columns,
+                'windowFunctions': window_functions,
+                'prefix': prefix,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def update_point_in_time_group(self, feature_group_id: str, group_name: str, window_key: str = None, aggregation_keys: list = None, history_table_name: str = None, history_window_key: str = None, history_aggregation_keys: list = None, lookback_window: float = None, lookback_window_lag: float = None, lookback_count: int = None, lookback_until_position: int = None) -> FeatureGroup:
+    def update_point_in_time_group(
+        self,
+        feature_group_id: str,
+        group_name: str,
+        window_key: str = None,
+        aggregation_keys: list = None,
+        history_table_name: str = None,
+        history_window_key: str = None,
+        history_aggregation_keys: list = None,
+        lookback_window: float = None,
+        lookback_window_lag: float = None,
+        lookback_count: int = None,
+        lookback_until_position: int = None,
+    ) -> FeatureGroup:
         """Update Point-in-Time Group
 
         Args:
@@ -5987,7 +8199,25 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group after the update has been applied."""
-        return self._call_api('updatePointInTimeGroup', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'groupName': group_name, 'windowKey': window_key, 'aggregationKeys': aggregation_keys, 'historyTableName': history_table_name, 'historyWindowKey': history_window_key, 'historyAggregationKeys': history_aggregation_keys, 'lookbackWindow': lookback_window, 'lookbackWindowLag': lookback_window_lag, 'lookbackCount': lookback_count, 'lookbackUntilPosition': lookback_until_position}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updatePointInTimeGroup',
+            'PATCH',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'groupName': group_name,
+                'windowKey': window_key,
+                'aggregationKeys': aggregation_keys,
+                'historyTableName': history_table_name,
+                'historyWindowKey': history_window_key,
+                'historyAggregationKeys': history_aggregation_keys,
+                'lookbackWindow': lookback_window,
+                'lookbackWindowLag': lookback_window_lag,
+                'lookbackCount': lookback_count,
+                'lookbackUntilPosition': lookback_until_position,
+            },
+            parse_type=FeatureGroup,
+        )
 
     def delete_point_in_time_group(self, feature_group_id: str, group_name: str) -> FeatureGroup:
         """Delete point in time group
@@ -5998,9 +8228,16 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group after the point in time group has been deleted."""
-        return self._call_api('deletePointInTimeGroup', 'DELETE', query_params={'featureGroupId': feature_group_id, 'groupName': group_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'deletePointInTimeGroup',
+            'DELETE',
+            query_params={'featureGroupId': feature_group_id, 'groupName': group_name},
+            parse_type=FeatureGroup,
+        )
 
-    def create_point_in_time_group_feature(self, feature_group_id: str, group_name: str, name: str, expression: str) -> FeatureGroup:
+    def create_point_in_time_group_feature(
+        self, feature_group_id: str, group_name: str, name: str, expression: str
+    ) -> FeatureGroup:
         """Create point in time group feature
 
         Args:
@@ -6011,9 +8248,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group after the update has been applied."""
-        return self._call_api('createPointInTimeGroupFeature', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'groupName': group_name, 'name': name, 'expression': expression}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createPointInTimeGroupFeature',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'groupName': group_name, 'name': name, 'expression': expression},
+            parse_type=FeatureGroup,
+        )
 
-    def update_point_in_time_group_feature(self, feature_group_id: str, group_name: str, name: str, expression: str) -> FeatureGroup:
+    def update_point_in_time_group_feature(
+        self, feature_group_id: str, group_name: str, name: str, expression: str
+    ) -> FeatureGroup:
         """Update a feature's SQL expression in a point in time group
 
         Args:
@@ -6024,7 +8269,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group after the update has been applied."""
-        return self._call_api('updatePointInTimeGroupFeature', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'groupName': group_name, 'name': name, 'expression': expression}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updatePointInTimeGroupFeature',
+            'PATCH',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'groupName': group_name, 'name': name, 'expression': expression},
+            parse_type=FeatureGroup,
+        )
 
     def set_feature_type(self, feature_group_id: str, feature: str, feature_type: str, project_id: str = None) -> Schema:
         """Set the type of a feature in a feature group. Specify the feature group ID, feature name, and feature type, and the method will return the new column with the changes reflected.
@@ -6037,9 +8288,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Schema: The feature group after the data_type is applied."""
-        return self._call_api('setFeatureType', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'feature': feature, 'featureType': feature_type, 'projectId': project_id}, parse_type=Schema)
+        return self._call_api(
+            'setFeatureType',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'feature': feature,
+                'featureType': feature_type,
+                'projectId': project_id,
+            },
+            parse_type=Schema,
+        )
 
-    def concatenate_feature_group_data(self, feature_group_id: str, source_feature_group_id: str, merge_type: str = 'UNION', replace_until_timestamp: int = None, skip_materialize: bool = False):
+    def concatenate_feature_group_data(
+        self,
+        feature_group_id: str,
+        source_feature_group_id: str,
+        merge_type: str = 'UNION',
+        replace_until_timestamp: int = None,
+        skip_materialize: bool = False,
+    ):
         """Concatenates data from one Feature Group to another. Feature Groups can be merged if their schemas are compatible, they have the special `updateTimestampKey` column, and (if set) the `primaryKey` column. The second operand in the concatenate operation will be appended to the first operand (merge target).
 
         Args:
@@ -6048,7 +8317,18 @@ class ApiClient(ReadOnlyClient):
             merge_type (str): `UNION` or `INTERSECTION`.
             replace_until_timestamp (int): The UNIX timestamp to specify the point until which we will replace data from the source Feature Group.
             skip_materialize (bool): If `True`, will not materialize the concatenated Feature Group."""
-        return self._call_api('concatenateFeatureGroupData', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'sourceFeatureGroupId': source_feature_group_id, 'mergeType': merge_type, 'replaceUntilTimestamp': replace_until_timestamp, 'skipMaterialize': skip_materialize})
+        return self._call_api(
+            'concatenateFeatureGroupData',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'sourceFeatureGroupId': source_feature_group_id,
+                'mergeType': merge_type,
+                'replaceUntilTimestamp': replace_until_timestamp,
+                'skipMaterialize': skip_materialize,
+            },
+        )
 
     def remove_concatenation_config(self, feature_group_id: str):
         """Removes the concatenation config on a destination feature group.
@@ -6057,7 +8337,9 @@ class ApiClient(ReadOnlyClient):
             feature_group_id (str): Unique identifier of the destination feature group to remove the concatenation configuration from."""
         return self._call_api('removeConcatenationConfig', 'DELETE', query_params={'featureGroupId': feature_group_id})
 
-    def set_feature_group_indexing_config(self, feature_group_id: str, primary_key: str = None, update_timestamp_key: str = None, lookup_keys: list = None):
+    def set_feature_group_indexing_config(
+        self, feature_group_id: str, primary_key: str = None, update_timestamp_key: str = None, lookup_keys: list = None
+    ):
         """Sets various attributes of the feature group used for primary key, deployment lookups and streaming updates.
 
         Args:
@@ -6065,9 +8347,21 @@ class ApiClient(ReadOnlyClient):
             primary_key (str): Name of the feature which defines the primary key of the feature group.
             update_timestamp_key (str): Name of the feature which defines the update timestamp of the feature group. Used in concatenation and primary key deduplication.
             lookup_keys (list): List of feature names which can be used in the lookup API to restrict the computation to a set of dataset rows. These feature names have to correspond to underlying dataset columns."""
-        return self._call_api('setFeatureGroupIndexingConfig', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'primaryKey': primary_key, 'updateTimestampKey': update_timestamp_key, 'lookupKeys': lookup_keys})
+        return self._call_api(
+            'setFeatureGroupIndexingConfig',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'primaryKey': primary_key,
+                'updateTimestampKey': update_timestamp_key,
+                'lookupKeys': lookup_keys,
+            },
+        )
 
-    def execute_async_feature_group_operation(self, query: str = None, fix_query_on_error: bool = False, use_latest_version: bool = True) -> ExecuteFeatureGroupOperation:
+    def execute_async_feature_group_operation(
+        self, query: str = None, fix_query_on_error: bool = False, use_latest_version: bool = True
+    ) -> ExecuteFeatureGroupOperation:
         """Starts the execution of fg operation
 
         Args:
@@ -6077,7 +8371,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ExecuteFeatureGroupOperation: A dict that contains the execution status"""
-        return self._call_api('executeAsyncFeatureGroupOperation', 'POST', query_params={}, body={'query': query, 'fixQueryOnError': fix_query_on_error, 'useLatestVersion': use_latest_version}, parse_type=ExecuteFeatureGroupOperation)
+        return self._call_api(
+            'executeAsyncFeatureGroupOperation',
+            'POST',
+            query_params={},
+            body={'query': query, 'fixQueryOnError': fix_query_on_error, 'useLatestVersion': use_latest_version},
+            parse_type=ExecuteFeatureGroupOperation,
+        )
 
     def describe_async_feature_group_operation(self, feature_group_operation_run_id: str) -> ExecuteFeatureGroupOperation:
         """Gets the status of the execution of fg operation
@@ -6087,7 +8387,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ExecuteFeatureGroupOperation: A dict that contains the execution status"""
-        return self._call_api('describeAsyncFeatureGroupOperation', 'POST', query_params={}, body={'featureGroupOperationRunId': feature_group_operation_run_id}, parse_type=ExecuteFeatureGroupOperation)
+        return self._call_api(
+            'describeAsyncFeatureGroupOperation',
+            'POST',
+            query_params={},
+            body={'featureGroupOperationRunId': feature_group_operation_run_id},
+            parse_type=ExecuteFeatureGroupOperation,
+        )
 
     def update_feature_group(self, feature_group_id: str, description: str = None) -> FeatureGroup:
         """Modify an existing Feature Group.
@@ -6098,7 +8404,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: Updated Feature Group object."""
-        return self._call_api('updateFeatureGroup', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'description': description}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updateFeatureGroup',
+            'PATCH',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'description': description},
+            parse_type=FeatureGroup,
+        )
 
     def detach_feature_group_from_template(self, feature_group_id: str) -> FeatureGroup:
         """Update a feature group to detach it from a template.
@@ -6108,7 +8420,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The updated feature group."""
-        return self._call_api('detachFeatureGroupFromTemplate', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id}, parse_type=FeatureGroup)
+        return self._call_api(
+            'detachFeatureGroupFromTemplate',
+            'PATCH',
+            query_params={},
+            body={'featureGroupId': feature_group_id},
+            parse_type=FeatureGroup,
+        )
 
     def update_feature_group_template_bindings(self, feature_group_id: str, template_bindings: list = None) -> FeatureGroup:
         """Update the feature group template bindings for a template feature group.
@@ -6119,7 +8437,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: Updated feature group."""
-        return self._call_api('updateFeatureGroupTemplateBindings', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'templateBindings': template_bindings}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updateFeatureGroupTemplateBindings',
+            'PATCH',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'templateBindings': template_bindings},
+            parse_type=FeatureGroup,
+        )
 
     def update_feature_group_python_function_bindings(self, feature_group_id: str, python_function_bindings: List):
         """Updates an existing Feature Group's Python function bindings from a user-provided Python Function. If a list of feature groups are supplied within the Python function bindings, we will provide DataFrames (Pandas in the case of Python) with the materialized feature groups for those input feature groups as arguments to the function.
@@ -6127,9 +8451,23 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): The unique ID associated with the feature group.
             python_function_bindings (List): List of python function arguments."""
-        return self._call_api('updateFeatureGroupPythonFunctionBindings', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'pythonFunctionBindings': python_function_bindings})
+        return self._call_api(
+            'updateFeatureGroupPythonFunctionBindings',
+            'PATCH',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'pythonFunctionBindings': python_function_bindings},
+        )
 
-    def update_feature_group_python_function(self, feature_group_id: str, python_function_name: str, python_function_bindings: List = None, cpu_size: Union[CPUSize, str] = None, memory: Union[MemorySize, str] = None, use_gpu: bool = None, use_original_csv_names: bool = None):
+    def update_feature_group_python_function(
+        self,
+        feature_group_id: str,
+        python_function_name: str,
+        python_function_bindings: List = None,
+        cpu_size: Union[CPUSize, str] = None,
+        memory: Union[MemorySize, str] = None,
+        use_gpu: bool = None,
+        use_original_csv_names: bool = None,
+    ):
         """Updates an existing Feature Group's python function from a user provided Python Function. If a list of feature groups are supplied within the python function
 
         bindings, we will provide as arguments to the function DataFrame's (pandas in the case of Python) with the materialized
@@ -6144,7 +8482,20 @@ class ApiClient(ReadOnlyClient):
             memory (MemorySize): Memory (in GB) for the feature group python function.
             use_gpu (bool): Whether the feature group needs a gpu or not. Otherwise default to CPU.
             use_original_csv_names (bool): If enabled, it uses the original column names for input feature groups from CSV datasets."""
-        return self._call_api('updateFeatureGroupPythonFunction', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'pythonFunctionName': python_function_name, 'pythonFunctionBindings': python_function_bindings, 'cpuSize': cpu_size, 'memory': memory, 'useGpu': use_gpu, 'useOriginalCsvNames': use_original_csv_names})
+        return self._call_api(
+            'updateFeatureGroupPythonFunction',
+            'PATCH',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'pythonFunctionName': python_function_name,
+                'pythonFunctionBindings': python_function_bindings,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'useGpu': use_gpu,
+                'useOriginalCsvNames': use_original_csv_names,
+            },
+        )
 
     def update_feature_group_sql_definition(self, feature_group_id: str, sql: str) -> FeatureGroup:
         """Updates the SQL statement for a feature group.
@@ -6155,9 +8506,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The updated feature group."""
-        return self._call_api('updateFeatureGroupSqlDefinition', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'sql': sql}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updateFeatureGroupSqlDefinition',
+            'PATCH',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'sql': sql},
+            parse_type=FeatureGroup,
+        )
 
-    def update_dataset_feature_group_feature_expression(self, feature_group_id: str, feature_expression: str) -> FeatureGroup:
+    def update_dataset_feature_group_feature_expression(
+        self, feature_group_id: str, feature_expression: str
+    ) -> FeatureGroup:
         """Updates the SQL feature expression for a Dataset FeatureGroup's custom features
 
         Args:
@@ -6166,9 +8525,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The updated feature group."""
-        return self._call_api('updateDatasetFeatureGroupFeatureExpression', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'featureExpression': feature_expression}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updateDatasetFeatureGroupFeatureExpression',
+            'PATCH',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'featureExpression': feature_expression},
+            parse_type=FeatureGroup,
+        )
 
-    def update_feature(self, feature_group_id: str, name: str, select_expression: str = None, new_name: str = None) -> FeatureGroup:
+    def update_feature(
+        self, feature_group_id: str, name: str, select_expression: str = None, new_name: str = None
+    ) -> FeatureGroup:
         """Modifies an existing feature in a feature group.
 
         Args:
@@ -6179,9 +8546,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: Updated feature group object."""
-        return self._call_api('updateFeature', 'PATCH', query_params={}, body={'featureGroupId': feature_group_id, 'name': name, 'selectExpression': select_expression, 'newName': new_name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'updateFeature',
+            'PATCH',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'name': name,
+                'selectExpression': select_expression,
+                'newName': new_name,
+            },
+            parse_type=FeatureGroup,
+        )
 
-    def export_feature_group_version_to_file_connector(self, feature_group_version: str, location: str, export_file_format: str, overwrite: bool = False) -> FeatureGroupExport:
+    def export_feature_group_version_to_file_connector(
+        self, feature_group_version: str, location: str, export_file_format: str, overwrite: bool = False
+    ) -> FeatureGroupExport:
         """Export Feature group to File Connector.
 
         Args:
@@ -6192,9 +8572,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroupExport: The FeatureGroupExport instance."""
-        return self._call_api('exportFeatureGroupVersionToFileConnector', 'POST', query_params={}, body={'featureGroupVersion': feature_group_version, 'location': location, 'exportFileFormat': export_file_format, 'overwrite': overwrite}, parse_type=FeatureGroupExport)
+        return self._call_api(
+            'exportFeatureGroupVersionToFileConnector',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupVersion': feature_group_version,
+                'location': location,
+                'exportFileFormat': export_file_format,
+                'overwrite': overwrite,
+            },
+            parse_type=FeatureGroupExport,
+        )
 
-    def export_feature_group_version_to_database_connector(self, feature_group_version: str, database_connector_id: str, object_name: str, write_mode: str, database_feature_mapping: dict, id_column: str = None, additional_id_columns: list = None) -> FeatureGroupExport:
+    def export_feature_group_version_to_database_connector(
+        self,
+        feature_group_version: str,
+        database_connector_id: str,
+        object_name: str,
+        write_mode: str,
+        database_feature_mapping: dict,
+        id_column: str = None,
+        additional_id_columns: list = None,
+    ) -> FeatureGroupExport:
         """Export Feature group to Database Connector.
 
         Args:
@@ -6208,9 +8608,25 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroupExport: The FeatureGroupExport instance."""
-        return self._call_api('exportFeatureGroupVersionToDatabaseConnector', 'POST', query_params={}, body={'featureGroupVersion': feature_group_version, 'databaseConnectorId': database_connector_id, 'objectName': object_name, 'writeMode': write_mode, 'databaseFeatureMapping': database_feature_mapping, 'idColumn': id_column, 'additionalIdColumns': additional_id_columns}, parse_type=FeatureGroupExport)
+        return self._call_api(
+            'exportFeatureGroupVersionToDatabaseConnector',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupVersion': feature_group_version,
+                'databaseConnectorId': database_connector_id,
+                'objectName': object_name,
+                'writeMode': write_mode,
+                'databaseFeatureMapping': database_feature_mapping,
+                'idColumn': id_column,
+                'additionalIdColumns': additional_id_columns,
+            },
+            parse_type=FeatureGroupExport,
+        )
 
-    def export_feature_group_version_to_console(self, feature_group_version: str, export_file_format: str) -> FeatureGroupExport:
+    def export_feature_group_version_to_console(
+        self, feature_group_version: str, export_file_format: str
+    ) -> FeatureGroupExport:
         """Export Feature group to console.
 
         Args:
@@ -6219,7 +8635,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroupExport: The FeatureGroupExport instance."""
-        return self._call_api('exportFeatureGroupVersionToConsole', 'POST', query_params={}, body={'featureGroupVersion': feature_group_version, 'exportFileFormat': export_file_format}, parse_type=FeatureGroupExport)
+        return self._call_api(
+            'exportFeatureGroupVersionToConsole',
+            'POST',
+            query_params={},
+            body={'featureGroupVersion': feature_group_version, 'exportFileFormat': export_file_format},
+            parse_type=FeatureGroupExport,
+        )
 
     def set_feature_group_modifier_lock(self, feature_group_id: str, locked: bool = True):
         """Lock a feature group to prevent modification.
@@ -6227,7 +8649,12 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): The unique ID associated with the feature group.
             locked (bool): Whether to disable or enable feature group modification (True or False)."""
-        return self._call_api('setFeatureGroupModifierLock', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'locked': locked})
+        return self._call_api(
+            'setFeatureGroupModifierLock',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'locked': locked},
+        )
 
     def add_user_to_feature_group_modifiers(self, feature_group_id: str, email: str):
         """Adds a user to a feature group.
@@ -6235,7 +8662,12 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): The unique ID associated with the feature group.
             email (str): The email address of the user to be added."""
-        return self._call_api('addUserToFeatureGroupModifiers', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'email': email})
+        return self._call_api(
+            'addUserToFeatureGroupModifiers',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'email': email},
+        )
 
     def add_organization_group_to_feature_group_modifiers(self, feature_group_id: str, organization_group_id: str):
         """Add OrganizationGroup to a feature group modifiers list
@@ -6243,7 +8675,12 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): Unique string identifier of the feature group.
             organization_group_id (str): Unique string identifier of the organization group."""
-        return self._call_api('addOrganizationGroupToFeatureGroupModifiers', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'organizationGroupId': organization_group_id})
+        return self._call_api(
+            'addOrganizationGroupToFeatureGroupModifiers',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'organizationGroupId': organization_group_id},
+        )
 
     def remove_user_from_feature_group_modifiers(self, feature_group_id: str, email: str):
         """Removes a user from a specified feature group.
@@ -6251,7 +8688,11 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): The unique ID associated with the feature group.
             email (str): The email address of the user to be removed."""
-        return self._call_api('removeUserFromFeatureGroupModifiers', 'DELETE', query_params={'featureGroupId': feature_group_id, 'email': email})
+        return self._call_api(
+            'removeUserFromFeatureGroupModifiers',
+            'DELETE',
+            query_params={'featureGroupId': feature_group_id, 'email': email},
+        )
 
     def remove_organization_group_from_feature_group_modifiers(self, feature_group_id: str, organization_group_id: str):
         """Removes an OrganizationGroup from a feature group modifiers list
@@ -6259,7 +8700,11 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): The unique ID associated with the feature group.
             organization_group_id (str): The unique ID associated with the organization group."""
-        return self._call_api('removeOrganizationGroupFromFeatureGroupModifiers', 'DELETE', query_params={'featureGroupId': feature_group_id, 'organizationGroupId': organization_group_id})
+        return self._call_api(
+            'removeOrganizationGroupFromFeatureGroupModifiers',
+            'DELETE',
+            query_params={'featureGroupId': feature_group_id, 'organizationGroupId': organization_group_id},
+        )
 
     def delete_feature(self, feature_group_id: str, name: str) -> FeatureGroup:
         """Removes a feature from the feature group.
@@ -6270,7 +8715,12 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: Updated feature group object."""
-        return self._call_api('deleteFeature', 'DELETE', query_params={'featureGroupId': feature_group_id, 'name': name}, parse_type=FeatureGroup)
+        return self._call_api(
+            'deleteFeature',
+            'DELETE',
+            query_params={'featureGroupId': feature_group_id, 'name': name},
+            parse_type=FeatureGroup,
+        )
 
     def delete_feature_group(self, feature_group_id: str):
         """Deletes a Feature Group.
@@ -6284,7 +8734,9 @@ class ApiClient(ReadOnlyClient):
 
         Args:
             feature_group_version (str): String identifier for the feature group version to be removed."""
-        return self._call_api('deleteFeatureGroupVersion', 'DELETE', query_params={'featureGroupVersion': feature_group_version})
+        return self._call_api(
+            'deleteFeatureGroupVersion', 'DELETE', query_params={'featureGroupVersion': feature_group_version}
+        )
 
     def create_feature_group_version(self, feature_group_id: str, variable_bindings: dict = None) -> FeatureGroupVersion:
         """Creates a snapshot for a specified feature group. Triggers materialization of the feature group. The new version of the feature group is created after it has materialized.
@@ -6295,15 +8747,28 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroupVersion: A feature group version."""
-        return self._call_api('createFeatureGroupVersion', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'variableBindings': variable_bindings}, parse_type=FeatureGroupVersion)
+        return self._call_api(
+            'createFeatureGroupVersion',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'variableBindings': variable_bindings},
+            parse_type=FeatureGroupVersion,
+        )
 
-    def set_feature_group_export_connector_config(self, feature_group_id: str, feature_group_export_config: Union[dict, FeatureGroupExportConfig] = None):
+    def set_feature_group_export_connector_config(
+        self, feature_group_id: str, feature_group_export_config: Union[dict, FeatureGroupExportConfig] = None
+    ):
         """Sets FG export config for the given feature group.
 
         Args:
             feature_group_id (str): The unique ID associated with the pre-existing Feature Group for which export config is to be set.
             feature_group_export_config (FeatureGroupExportConfig): The export config to be set for the given feature group."""
-        return self._call_api('setFeatureGroupExportConnectorConfig', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'featureGroupExportConfig': feature_group_export_config})
+        return self._call_api(
+            'setFeatureGroupExportConnectorConfig',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'featureGroupExportConfig': feature_group_export_config},
+        )
 
     def set_export_on_materialization(self, feature_group_id: str, enable: bool):
         """Can be used to enable or disable exporting feature group data to the export connector associated with the feature group.
@@ -6311,9 +8776,23 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): The unique ID associated with the pre-existing Feature Group for which export config is to be set.
             enable (bool): If true, will enable exporting feature group to the connector. If false, will disable."""
-        return self._call_api('setExportOnMaterialization', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'enable': enable})
+        return self._call_api(
+            'setExportOnMaterialization',
+            'POST',
+            query_params={},
+            body={'featureGroupId': feature_group_id, 'enable': enable},
+        )
 
-    def create_feature_group_template(self, feature_group_id: str, name: str, template_sql: str, template_variables: list, description: str = None, template_bindings: list = None, should_attach_feature_group_to_template: bool = False) -> FeatureGroupTemplate:
+    def create_feature_group_template(
+        self,
+        feature_group_id: str,
+        name: str,
+        template_sql: str,
+        template_variables: list,
+        description: str = None,
+        template_bindings: list = None,
+        should_attach_feature_group_to_template: bool = False,
+    ) -> FeatureGroupTemplate:
         """Create a feature group template.
 
         Args:
@@ -6327,16 +8806,39 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroupTemplate: The created feature group template."""
-        return self._call_api('createFeatureGroupTemplate', 'POST', query_params={}, body={'featureGroupId': feature_group_id, 'name': name, 'templateSql': template_sql, 'templateVariables': template_variables, 'description': description, 'templateBindings': template_bindings, 'shouldAttachFeatureGroupToTemplate': should_attach_feature_group_to_template}, parse_type=FeatureGroupTemplate)
+        return self._call_api(
+            'createFeatureGroupTemplate',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupId': feature_group_id,
+                'name': name,
+                'templateSql': template_sql,
+                'templateVariables': template_variables,
+                'description': description,
+                'templateBindings': template_bindings,
+                'shouldAttachFeatureGroupToTemplate': should_attach_feature_group_to_template,
+            },
+            parse_type=FeatureGroupTemplate,
+        )
 
     def delete_feature_group_template(self, feature_group_template_id: str):
         """Delete an existing feature group template.
 
         Args:
             feature_group_template_id (str): Unique string identifier associated with the feature group template."""
-        return self._call_api('deleteFeatureGroupTemplate', 'DELETE', query_params={'featureGroupTemplateId': feature_group_template_id})
+        return self._call_api(
+            'deleteFeatureGroupTemplate', 'DELETE', query_params={'featureGroupTemplateId': feature_group_template_id}
+        )
 
-    def update_feature_group_template(self, feature_group_template_id: str, template_sql: str = None, template_variables: list = None, description: str = None, name: str = None) -> FeatureGroupTemplate:
+    def update_feature_group_template(
+        self,
+        feature_group_template_id: str,
+        template_sql: str = None,
+        template_variables: list = None,
+        description: str = None,
+        name: str = None,
+    ) -> FeatureGroupTemplate:
         """Update a feature group template.
 
         Args:
@@ -6348,9 +8850,28 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroupTemplate: The updated feature group template."""
-        return self._call_api('updateFeatureGroupTemplate', 'POST', query_params={}, body={'featureGroupTemplateId': feature_group_template_id, 'templateSql': template_sql, 'templateVariables': template_variables, 'description': description, 'name': name}, parse_type=FeatureGroupTemplate)
+        return self._call_api(
+            'updateFeatureGroupTemplate',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupTemplateId': feature_group_template_id,
+                'templateSql': template_sql,
+                'templateVariables': template_variables,
+                'description': description,
+                'name': name,
+            },
+            parse_type=FeatureGroupTemplate,
+        )
 
-    def preview_feature_group_template_resolution(self, feature_group_template_id: str = None, template_bindings: list = None, template_sql: str = None, template_variables: list = None, should_validate: bool = True) -> ResolvedFeatureGroupTemplate:
+    def preview_feature_group_template_resolution(
+        self,
+        feature_group_template_id: str = None,
+        template_bindings: list = None,
+        template_sql: str = None,
+        template_variables: list = None,
+        should_validate: bool = True,
+    ) -> ResolvedFeatureGroupTemplate:
         """Resolve template sql using template variables and template bindings.
 
         Args:
@@ -6362,7 +8883,19 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ResolvedFeatureGroupTemplate: The resolved template"""
-        return self._call_api('previewFeatureGroupTemplateResolution', 'POST', query_params={}, body={'featureGroupTemplateId': feature_group_template_id, 'templateBindings': template_bindings, 'templateSql': template_sql, 'templateVariables': template_variables, 'shouldValidate': should_validate}, parse_type=ResolvedFeatureGroupTemplate)
+        return self._call_api(
+            'previewFeatureGroupTemplateResolution',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupTemplateId': feature_group_template_id,
+                'templateBindings': template_bindings,
+                'templateSql': template_sql,
+                'templateVariables': template_variables,
+                'shouldValidate': should_validate,
+            },
+            parse_type=ResolvedFeatureGroupTemplate,
+        )
 
     def cancel_upload(self, upload_id: str):
         """Cancels an upload.
@@ -6381,7 +8914,15 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             UploadPart: The object 'UploadPart' which encapsulates the hash and the etag for the part that got uploaded."""
-        return self._proxy_request('uploadPart', 'POST', query_params={}, data={'uploadId': upload_id, 'partNumber': part_number}, files={'partData': part_data}, parse_type=UploadPart, is_sync=True)
+        return self._proxy_request(
+            'uploadPart',
+            'POST',
+            query_params={},
+            data={'uploadId': upload_id, 'partNumber': part_number},
+            files={'partData': part_data},
+            parse_type=UploadPart,
+            is_sync=True,
+        )
 
     def mark_upload_complete(self, upload_id: str) -> Upload:
         """Marks an upload process as complete.
@@ -6393,7 +8934,28 @@ class ApiClient(ReadOnlyClient):
             Upload: The upload object associated with the process, containing details of the file."""
         return self._call_api('markUploadComplete', 'POST', query_params={}, body={'uploadId': upload_id}, parse_type=Upload)
 
-    def create_dataset_from_file_connector(self, table_name: str, location: str, file_format: str = None, refresh_schedule: str = None, csv_delimiter: str = None, filename_column: str = None, start_prefix: str = None, until_prefix: str = None, sql_query: str = None, location_date_format: str = None, date_format_lookback_days: int = None, incremental: bool = False, is_documentset: bool = False, extract_bounding_boxes: bool = False, document_processing_config: Union[dict, DatasetDocumentProcessingConfig] = None, merge_file_schemas: bool = False, reference_only_documentset: bool = False, parsing_config: Union[dict, ParsingConfig] = None, version_limit: int = 30) -> Dataset:
+    def create_dataset_from_file_connector(
+        self,
+        table_name: str,
+        location: str,
+        file_format: str = None,
+        refresh_schedule: str = None,
+        csv_delimiter: str = None,
+        filename_column: str = None,
+        start_prefix: str = None,
+        until_prefix: str = None,
+        sql_query: str = None,
+        location_date_format: str = None,
+        date_format_lookback_days: int = None,
+        incremental: bool = False,
+        is_documentset: bool = False,
+        extract_bounding_boxes: bool = False,
+        document_processing_config: Union[dict, DatasetDocumentProcessingConfig] = None,
+        merge_file_schemas: bool = False,
+        reference_only_documentset: bool = False,
+        parsing_config: Union[dict, ParsingConfig] = None,
+        version_limit: int = 30,
+    ) -> Dataset:
         """Creates a dataset from a file located in a cloud storage, such as Amazon AWS S3, using the specified dataset name and location.
 
         Args:
@@ -6419,9 +8981,44 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Dataset: The dataset created."""
-        return self._call_api('createDatasetFromFileConnector', 'POST', query_params={}, body={'tableName': table_name, 'location': location, 'fileFormat': file_format, 'refreshSchedule': refresh_schedule, 'csvDelimiter': csv_delimiter, 'filenameColumn': filename_column, 'startPrefix': start_prefix, 'untilPrefix': until_prefix, 'sqlQuery': sql_query, 'locationDateFormat': location_date_format, 'dateFormatLookbackDays': date_format_lookback_days, 'incremental': incremental, 'isDocumentset': is_documentset, 'extractBoundingBoxes': extract_bounding_boxes, 'documentProcessingConfig': document_processing_config, 'mergeFileSchemas': merge_file_schemas, 'referenceOnlyDocumentset': reference_only_documentset, 'parsingConfig': parsing_config, 'versionLimit': version_limit}, parse_type=Dataset)
+        return self._call_api(
+            'createDatasetFromFileConnector',
+            'POST',
+            query_params={},
+            body={
+                'tableName': table_name,
+                'location': location,
+                'fileFormat': file_format,
+                'refreshSchedule': refresh_schedule,
+                'csvDelimiter': csv_delimiter,
+                'filenameColumn': filename_column,
+                'startPrefix': start_prefix,
+                'untilPrefix': until_prefix,
+                'sqlQuery': sql_query,
+                'locationDateFormat': location_date_format,
+                'dateFormatLookbackDays': date_format_lookback_days,
+                'incremental': incremental,
+                'isDocumentset': is_documentset,
+                'extractBoundingBoxes': extract_bounding_boxes,
+                'documentProcessingConfig': document_processing_config,
+                'mergeFileSchemas': merge_file_schemas,
+                'referenceOnlyDocumentset': reference_only_documentset,
+                'parsingConfig': parsing_config,
+                'versionLimit': version_limit,
+            },
+            parse_type=Dataset,
+        )
 
-    def create_dataset_version_from_file_connector(self, dataset_id: str, location: str = None, file_format: str = None, csv_delimiter: str = None, merge_file_schemas: bool = None, parsing_config: Union[dict, ParsingConfig] = None, sql_query: str = None) -> DatasetVersion:
+    def create_dataset_version_from_file_connector(
+        self,
+        dataset_id: str,
+        location: str = None,
+        file_format: str = None,
+        csv_delimiter: str = None,
+        merge_file_schemas: bool = None,
+        parsing_config: Union[dict, ParsingConfig] = None,
+        sql_query: str = None,
+    ) -> DatasetVersion:
         """Creates a new version of the specified dataset.
 
         Args:
@@ -6435,9 +9032,38 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DatasetVersion: The new Dataset Version created."""
-        return self._call_api('createDatasetVersionFromFileConnector', 'POST', query_params={'datasetId': dataset_id}, body={'location': location, 'fileFormat': file_format, 'csvDelimiter': csv_delimiter, 'mergeFileSchemas': merge_file_schemas, 'parsingConfig': parsing_config, 'sqlQuery': sql_query}, parse_type=DatasetVersion)
+        return self._call_api(
+            'createDatasetVersionFromFileConnector',
+            'POST',
+            query_params={'datasetId': dataset_id},
+            body={
+                'location': location,
+                'fileFormat': file_format,
+                'csvDelimiter': csv_delimiter,
+                'mergeFileSchemas': merge_file_schemas,
+                'parsingConfig': parsing_config,
+                'sqlQuery': sql_query,
+            },
+            parse_type=DatasetVersion,
+        )
 
-    def create_dataset_from_database_connector(self, table_name: str, database_connector_id: str, object_name: str = None, columns: str = None, query_arguments: str = None, refresh_schedule: str = None, sql_query: str = None, incremental: bool = False, attachment_parsing_config: Union[dict, AttachmentParsingConfig] = None, incremental_database_connector_config: Union[dict, IncrementalDatabaseConnectorConfig] = None, document_processing_config: Union[dict, DatasetDocumentProcessingConfig] = None, version_limit: int = 30, semantic_view: bool = False, semantic_view_import_mode: Union[SemanticViewImportMode, str] = None) -> Dataset:
+    def create_dataset_from_database_connector(
+        self,
+        table_name: str,
+        database_connector_id: str,
+        object_name: str = None,
+        columns: str = None,
+        query_arguments: str = None,
+        refresh_schedule: str = None,
+        sql_query: str = None,
+        incremental: bool = False,
+        attachment_parsing_config: Union[dict, AttachmentParsingConfig] = None,
+        incremental_database_connector_config: Union[dict, IncrementalDatabaseConnectorConfig] = None,
+        document_processing_config: Union[dict, DatasetDocumentProcessingConfig] = None,
+        version_limit: int = 30,
+        semantic_view: bool = False,
+        semantic_view_import_mode: Union[SemanticViewImportMode, str] = None,
+    ) -> Dataset:
         """Creates a dataset from a Database Connector.
 
         Args:
@@ -6458,9 +9084,38 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Dataset: The created dataset."""
-        return self._call_api('createDatasetFromDatabaseConnector', 'POST', query_params={}, body={'tableName': table_name, 'databaseConnectorId': database_connector_id, 'objectName': object_name, 'columns': columns, 'queryArguments': query_arguments, 'refreshSchedule': refresh_schedule, 'sqlQuery': sql_query, 'incremental': incremental, 'attachmentParsingConfig': attachment_parsing_config, 'incrementalDatabaseConnectorConfig': incremental_database_connector_config, 'documentProcessingConfig': document_processing_config, 'versionLimit': version_limit, 'semanticView': semantic_view, 'semanticViewImportMode': semantic_view_import_mode}, parse_type=Dataset)
+        return self._call_api(
+            'createDatasetFromDatabaseConnector',
+            'POST',
+            query_params={},
+            body={
+                'tableName': table_name,
+                'databaseConnectorId': database_connector_id,
+                'objectName': object_name,
+                'columns': columns,
+                'queryArguments': query_arguments,
+                'refreshSchedule': refresh_schedule,
+                'sqlQuery': sql_query,
+                'incremental': incremental,
+                'attachmentParsingConfig': attachment_parsing_config,
+                'incrementalDatabaseConnectorConfig': incremental_database_connector_config,
+                'documentProcessingConfig': document_processing_config,
+                'versionLimit': version_limit,
+                'semanticView': semantic_view,
+                'semanticViewImportMode': semantic_view_import_mode,
+            },
+            parse_type=Dataset,
+        )
 
-    def create_dataset_from_application_connector(self, table_name: str, application_connector_id: str, dataset_config: Union[dict, ApplicationConnectorDatasetConfig] = None, refresh_schedule: str = None, version_limit: int = 30, incremental: bool = False) -> Dataset:
+    def create_dataset_from_application_connector(
+        self,
+        table_name: str,
+        application_connector_id: str,
+        dataset_config: Union[dict, ApplicationConnectorDatasetConfig] = None,
+        refresh_schedule: str = None,
+        version_limit: int = 30,
+        incremental: bool = False,
+    ) -> Dataset:
         """Creates a dataset from an Application Connector.
 
         Args:
@@ -6473,9 +9128,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Dataset: The created dataset."""
-        return self._call_api('createDatasetFromApplicationConnector', 'POST', query_params={}, body={'tableName': table_name, 'applicationConnectorId': application_connector_id, 'datasetConfig': dataset_config, 'refreshSchedule': refresh_schedule, 'versionLimit': version_limit, 'incremental': incremental}, parse_type=Dataset)
+        return self._call_api(
+            'createDatasetFromApplicationConnector',
+            'POST',
+            query_params={},
+            body={
+                'tableName': table_name,
+                'applicationConnectorId': application_connector_id,
+                'datasetConfig': dataset_config,
+                'refreshSchedule': refresh_schedule,
+                'versionLimit': version_limit,
+                'incremental': incremental,
+            },
+            parse_type=Dataset,
+        )
 
-    def create_dataset_version_from_database_connector(self, dataset_id: str, object_name: str = None, columns: str = None, query_arguments: str = None, sql_query: str = None) -> DatasetVersion:
+    def create_dataset_version_from_database_connector(
+        self,
+        dataset_id: str,
+        object_name: str = None,
+        columns: str = None,
+        query_arguments: str = None,
+        sql_query: str = None,
+    ) -> DatasetVersion:
         """Creates a new version of the specified dataset.
 
         Args:
@@ -6487,9 +9162,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DatasetVersion: The new Dataset Version created."""
-        return self._call_api('createDatasetVersionFromDatabaseConnector', 'POST', query_params={'datasetId': dataset_id}, body={'objectName': object_name, 'columns': columns, 'queryArguments': query_arguments, 'sqlQuery': sql_query}, parse_type=DatasetVersion)
+        return self._call_api(
+            'createDatasetVersionFromDatabaseConnector',
+            'POST',
+            query_params={'datasetId': dataset_id},
+            body={'objectName': object_name, 'columns': columns, 'queryArguments': query_arguments, 'sqlQuery': sql_query},
+            parse_type=DatasetVersion,
+        )
 
-    def create_dataset_version_from_application_connector(self, dataset_id: str, dataset_config: Union[dict, ApplicationConnectorDatasetConfig] = None) -> DatasetVersion:
+    def create_dataset_version_from_application_connector(
+        self, dataset_id: str, dataset_config: Union[dict, ApplicationConnectorDatasetConfig] = None
+    ) -> DatasetVersion:
         """Creates a new version of the specified dataset.
 
         Args:
@@ -6498,9 +9181,26 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DatasetVersion: The new Dataset Version created."""
-        return self._call_api('createDatasetVersionFromApplicationConnector', 'POST', query_params={'datasetId': dataset_id}, body={'datasetConfig': dataset_config}, parse_type=DatasetVersion)
+        return self._call_api(
+            'createDatasetVersionFromApplicationConnector',
+            'POST',
+            query_params={'datasetId': dataset_id},
+            body={'datasetConfig': dataset_config},
+            parse_type=DatasetVersion,
+        )
 
-    def create_dataset_from_upload(self, table_name: str, file_format: str = None, csv_delimiter: str = None, is_documentset: bool = False, extract_bounding_boxes: bool = False, parsing_config: Union[dict, ParsingConfig] = None, merge_file_schemas: bool = False, document_processing_config: Union[dict, DatasetDocumentProcessingConfig] = None, version_limit: int = 30) -> Upload:
+    def create_dataset_from_upload(
+        self,
+        table_name: str,
+        file_format: str = None,
+        csv_delimiter: str = None,
+        is_documentset: bool = False,
+        extract_bounding_boxes: bool = False,
+        parsing_config: Union[dict, ParsingConfig] = None,
+        merge_file_schemas: bool = False,
+        document_processing_config: Union[dict, DatasetDocumentProcessingConfig] = None,
+        version_limit: int = 30,
+    ) -> Upload:
         """Creates a dataset and returns an upload ID that can be used to upload a file.
 
         Args:
@@ -6516,9 +9216,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Upload: A reference to be used when uploading file parts."""
-        return self._call_api('createDatasetFromUpload', 'POST', query_params={}, body={'tableName': table_name, 'fileFormat': file_format, 'csvDelimiter': csv_delimiter, 'isDocumentset': is_documentset, 'extractBoundingBoxes': extract_bounding_boxes, 'parsingConfig': parsing_config, 'mergeFileSchemas': merge_file_schemas, 'documentProcessingConfig': document_processing_config, 'versionLimit': version_limit}, parse_type=Upload)
+        return self._call_api(
+            'createDatasetFromUpload',
+            'POST',
+            query_params={},
+            body={
+                'tableName': table_name,
+                'fileFormat': file_format,
+                'csvDelimiter': csv_delimiter,
+                'isDocumentset': is_documentset,
+                'extractBoundingBoxes': extract_bounding_boxes,
+                'parsingConfig': parsing_config,
+                'mergeFileSchemas': merge_file_schemas,
+                'documentProcessingConfig': document_processing_config,
+                'versionLimit': version_limit,
+            },
+            parse_type=Upload,
+        )
 
-    def create_dataset_version_from_upload(self, dataset_id: str, file_format: str = None, parsing_config: Union[dict, ParsingConfig] = None) -> Upload:
+    def create_dataset_version_from_upload(
+        self, dataset_id: str, file_format: str = None, parsing_config: Union[dict, ParsingConfig] = None
+    ) -> Upload:
         """Creates a new version of the specified dataset using a local file upload.
 
         Args:
@@ -6528,9 +9246,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Upload: Token to be used when uploading file parts."""
-        return self._call_api('createDatasetVersionFromUpload', 'POST', query_params={'datasetId': dataset_id}, body={'fileFormat': file_format, 'parsingConfig': parsing_config}, parse_type=Upload)
+        return self._call_api(
+            'createDatasetVersionFromUpload',
+            'POST',
+            query_params={'datasetId': dataset_id},
+            body={'fileFormat': file_format, 'parsingConfig': parsing_config},
+            parse_type=Upload,
+        )
 
-    def create_dataset_version_from_document_reprocessing(self, dataset_id: str, document_processing_config: Union[dict, DatasetDocumentProcessingConfig] = None) -> DatasetVersion:
+    def create_dataset_version_from_document_reprocessing(
+        self, dataset_id: str, document_processing_config: Union[dict, DatasetDocumentProcessingConfig] = None
+    ) -> DatasetVersion:
         """Creates a new dataset version for a source docstore dataset with the provided document processing configuration. This does not re-import the data but uses the same data which is imported in the latest dataset version and only performs document processing on it.
 
         Args:
@@ -6539,9 +9265,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DatasetVersion: The new dataset version created."""
-        return self._call_api('createDatasetVersionFromDocumentReprocessing', 'POST', query_params={'datasetId': dataset_id}, body={'documentProcessingConfig': document_processing_config}, parse_type=DatasetVersion)
+        return self._call_api(
+            'createDatasetVersionFromDocumentReprocessing',
+            'POST',
+            query_params={'datasetId': dataset_id},
+            body={'documentProcessingConfig': document_processing_config},
+            parse_type=DatasetVersion,
+        )
 
-    def create_streaming_dataset(self, table_name: str, primary_key: str = None, update_timestamp_key: str = None, lookup_keys: list = None, version_limit: int = 30) -> Dataset:
+    def create_streaming_dataset(
+        self,
+        table_name: str,
+        primary_key: str = None,
+        update_timestamp_key: str = None,
+        lookup_keys: list = None,
+        version_limit: int = 30,
+    ) -> Dataset:
         """Creates an online feature group backed dataset that accepts writes over an extended period of time.
 
         Legacy streaming datasets are deprecated: every dataset created by this method is an online
@@ -6558,9 +9297,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Dataset: The dataset created."""
-        return self._call_api('createStreamingDataset', 'POST', query_params={}, body={'tableName': table_name, 'primaryKey': primary_key, 'updateTimestampKey': update_timestamp_key, 'lookupKeys': lookup_keys, 'versionLimit': version_limit}, parse_type=Dataset)
+        return self._call_api(
+            'createStreamingDataset',
+            'POST',
+            query_params={},
+            body={
+                'tableName': table_name,
+                'primaryKey': primary_key,
+                'updateTimestampKey': update_timestamp_key,
+                'lookupKeys': lookup_keys,
+                'versionLimit': version_limit,
+            },
+            parse_type=Dataset,
+        )
 
-    def create_realtime_content_store(self, table_name: str, application_connector_id: str, dataset_config: Union[dict, ApplicationConnectorDatasetConfig] = None, realtime_content_store_config: Union[dict, RealtimeContentStoreConfig] = None) -> Dataset:
+    def create_realtime_content_store(
+        self,
+        table_name: str,
+        application_connector_id: str,
+        dataset_config: Union[dict, ApplicationConnectorDatasetConfig] = None,
+        realtime_content_store_config: Union[dict, RealtimeContentStoreConfig] = None,
+    ) -> Dataset:
         """Creates a real-time content store dataset.
 
         Args:
@@ -6571,7 +9328,18 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Dataset: The created dataset."""
-        return self._call_api('createRealtimeContentStore', 'POST', query_params={}, body={'tableName': table_name, 'applicationConnectorId': application_connector_id, 'datasetConfig': dataset_config, 'realtimeContentStoreConfig': realtime_content_store_config}, parse_type=Dataset)
+        return self._call_api(
+            'createRealtimeContentStore',
+            'POST',
+            query_params={},
+            body={
+                'tableName': table_name,
+                'applicationConnectorId': application_connector_id,
+                'datasetConfig': dataset_config,
+                'realtimeContentStoreConfig': realtime_content_store_config,
+            },
+            parse_type=Dataset,
+        )
 
     def snapshot_streaming_data(self, dataset_id: str) -> DatasetVersion:
         """Snapshots the current data in the streaming dataset.
@@ -6581,7 +9349,9 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DatasetVersion: The new Dataset Version created by taking a snapshot of the current data in the streaming dataset."""
-        return self._call_api('snapshotStreamingData', 'POST', query_params={'datasetId': dataset_id}, body={}, parse_type=DatasetVersion)
+        return self._call_api(
+            'snapshotStreamingData', 'POST', query_params={'datasetId': dataset_id}, body={}, parse_type=DatasetVersion
+        )
 
     def set_dataset_column_data_type(self, dataset_id: str, column: str, data_type: Union[DataType, str]) -> Dataset:
         """Set a Dataset's column type.
@@ -6593,9 +9363,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Dataset: The dataset and schema after the data type has been set."""
-        return self._call_api('setDatasetColumnDataType', 'POST', query_params={'datasetId': dataset_id}, body={'column': column, 'dataType': data_type}, parse_type=Dataset)
+        return self._call_api(
+            'setDatasetColumnDataType',
+            'POST',
+            query_params={'datasetId': dataset_id},
+            body={'column': column, 'dataType': data_type},
+            parse_type=Dataset,
+        )
 
-    def create_dataset_from_streaming_connector(self, table_name: str, streaming_connector_id: str, dataset_config: Union[dict, StreamingConnectorDatasetConfig] = None, refresh_schedule: str = None, version_limit: int = 30) -> Dataset:
+    def create_dataset_from_streaming_connector(
+        self,
+        table_name: str,
+        streaming_connector_id: str,
+        dataset_config: Union[dict, StreamingConnectorDatasetConfig] = None,
+        refresh_schedule: str = None,
+        version_limit: int = 30,
+    ) -> Dataset:
         """Creates a dataset from a Streaming Connector
 
         Args:
@@ -6607,9 +9390,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Dataset: The created dataset."""
-        return self._call_api('createDatasetFromStreamingConnector', 'POST', query_params={}, body={'tableName': table_name, 'streamingConnectorId': streaming_connector_id, 'datasetConfig': dataset_config, 'refreshSchedule': refresh_schedule, 'versionLimit': version_limit}, parse_type=Dataset)
+        return self._call_api(
+            'createDatasetFromStreamingConnector',
+            'POST',
+            query_params={},
+            body={
+                'tableName': table_name,
+                'streamingConnectorId': streaming_connector_id,
+                'datasetConfig': dataset_config,
+                'refreshSchedule': refresh_schedule,
+                'versionLimit': version_limit,
+            },
+            parse_type=Dataset,
+        )
 
-    def set_streaming_retention_policy(self, dataset_id: str, retention_hours: int = None, retention_row_count: int = None, ignore_records_before_timestamp: int = None):
+    def set_streaming_retention_policy(
+        self,
+        dataset_id: str,
+        retention_hours: int = None,
+        retention_row_count: int = None,
+        ignore_records_before_timestamp: int = None,
+    ):
         """Sets the streaming retention policy.
 
         Args:
@@ -6617,7 +9418,16 @@ class ApiClient(ReadOnlyClient):
             retention_hours (int): Number of hours to retain streamed data in memory.
             retention_row_count (int): Number of rows to retain streamed data in memory.
             ignore_records_before_timestamp (int): The Unix timestamp (in seconds) to use as a cutoff to ignore all entries sent before it"""
-        return self._call_api('setStreamingRetentionPolicy', 'POST', query_params={'datasetId': dataset_id}, body={'retentionHours': retention_hours, 'retentionRowCount': retention_row_count, 'ignoreRecordsBeforeTimestamp': ignore_records_before_timestamp})
+        return self._call_api(
+            'setStreamingRetentionPolicy',
+            'POST',
+            query_params={'datasetId': dataset_id},
+            body={
+                'retentionHours': retention_hours,
+                'retentionRowCount': retention_row_count,
+                'ignoreRecordsBeforeTimestamp': ignore_records_before_timestamp,
+            },
+        )
 
     def rename_database_connector(self, database_connector_id: str, name: str):
         """Renames a Database Connector
@@ -6625,7 +9435,12 @@ class ApiClient(ReadOnlyClient):
         Args:
             database_connector_id (str): The unique identifier for the database connector.
             name (str): The new name for the Database Connector."""
-        return self._call_api('renameDatabaseConnector', 'PATCH', query_params={}, body={'databaseConnectorId': database_connector_id, 'name': name})
+        return self._call_api(
+            'renameDatabaseConnector',
+            'PATCH',
+            query_params={},
+            body={'databaseConnectorId': database_connector_id, 'name': name},
+        )
 
     def rename_application_connector(self, application_connector_id: str, name: str):
         """Renames a Application Connector
@@ -6633,14 +9448,21 @@ class ApiClient(ReadOnlyClient):
         Args:
             application_connector_id (str): The unique identifier for the application connector.
             name (str): A new name for the application connector."""
-        return self._call_api('renameApplicationConnector', 'PATCH', query_params={}, body={'applicationConnectorId': application_connector_id, 'name': name})
+        return self._call_api(
+            'renameApplicationConnector',
+            'PATCH',
+            query_params={},
+            body={'applicationConnectorId': application_connector_id, 'name': name},
+        )
 
     def verify_database_connector(self, database_connector_id: str):
         """Checks if Abacus.AI can access the specified database.
 
         Args:
             database_connector_id (str): Unique string identifier for the database connector."""
-        return self._call_api('verifyDatabaseConnector', 'POST', query_params={}, body={'databaseConnectorId': database_connector_id})
+        return self._call_api(
+            'verifyDatabaseConnector', 'POST', query_params={}, body={'databaseConnectorId': database_connector_id}
+        )
 
     def verify_file_connector(self, bucket: str) -> FileConnectorVerification:
         """Checks to see if Abacus.AI can access the given bucket.
@@ -6650,21 +9472,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FileConnectorVerification: The result of the verification."""
-        return self._call_api('verifyFileConnector', 'POST', query_params={}, body={'bucket': bucket}, parse_type=FileConnectorVerification)
+        return self._call_api(
+            'verifyFileConnector', 'POST', query_params={}, body={'bucket': bucket}, parse_type=FileConnectorVerification
+        )
 
     def delete_database_connector(self, database_connector_id: str):
         """Delete a database connector.
 
         Args:
             database_connector_id (str): The unique identifier for the database connector."""
-        return self._call_api('deleteDatabaseConnector', 'DELETE', query_params={'databaseConnectorId': database_connector_id})
+        return self._call_api(
+            'deleteDatabaseConnector', 'DELETE', query_params={'databaseConnectorId': database_connector_id}
+        )
 
     def delete_application_connector(self, application_connector_id: str):
         """Delete an application connector.
 
         Args:
             application_connector_id (str): The unique identifier for the application connector."""
-        return self._call_api('deleteApplicationConnector', 'DELETE', query_params={'applicationConnectorId': application_connector_id})
+        return self._call_api(
+            'deleteApplicationConnector', 'DELETE', query_params={'applicationConnectorId': application_connector_id}
+        )
 
     def delete_file_connector(self, bucket: str):
         """Deletes a file connector
@@ -6678,7 +9506,9 @@ class ApiClient(ReadOnlyClient):
 
         Args:
             application_connector_id (str): Unique string identifier for the application connector."""
-        return self._call_api('verifyApplicationConnector', 'POST', query_params={}, body={'applicationConnectorId': application_connector_id})
+        return self._call_api(
+            'verifyApplicationConnector', 'POST', query_params={}, body={'applicationConnectorId': application_connector_id}
+        )
 
     def set_azure_blob_connection_string(self, bucket: str, connection_string: str) -> FileConnectorVerification:
         """Authenticates the specified Azure Blob Storage bucket using an authenticated Connection String.
@@ -6689,14 +9519,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FileConnectorVerification: An object with the roleArn and verification status for the specified bucket."""
-        return self._call_api('setAzureBlobConnectionString', 'POST', query_params={}, body={'bucket': bucket, 'connectionString': connection_string}, parse_type=FileConnectorVerification)
+        return self._call_api(
+            'setAzureBlobConnectionString',
+            'POST',
+            query_params={},
+            body={'bucket': bucket, 'connectionString': connection_string},
+            parse_type=FileConnectorVerification,
+        )
 
     def verify_streaming_connector(self, streaming_connector_id: str):
         """Checks to see if Abacus.AI can access the streaming connector.
 
         Args:
             streaming_connector_id (str): Unique string identifier for the streaming connector to be checked for Abacus.AI access."""
-        return self._call_api('verifyStreamingConnector', 'POST', query_params={}, body={'streamingConnectorId': streaming_connector_id})
+        return self._call_api(
+            'verifyStreamingConnector', 'POST', query_params={}, body={'streamingConnectorId': streaming_connector_id}
+        )
 
     def rename_streaming_connector(self, streaming_connector_id: str, name: str):
         """Renames a Streaming Connector
@@ -6704,14 +9542,21 @@ class ApiClient(ReadOnlyClient):
         Args:
             streaming_connector_id (str): The unique identifier for the streaming connector.
             name (str): A new name for the streaming connector."""
-        return self._call_api('renameStreamingConnector', 'PATCH', query_params={}, body={'streamingConnectorId': streaming_connector_id, 'name': name})
+        return self._call_api(
+            'renameStreamingConnector',
+            'PATCH',
+            query_params={},
+            body={'streamingConnectorId': streaming_connector_id, 'name': name},
+        )
 
     def delete_streaming_connector(self, streaming_connector_id: str):
         """Delete a streaming connector.
 
         Args:
             streaming_connector_id (str): The unique identifier for the streaming connector."""
-        return self._call_api('deleteStreamingConnector', 'DELETE', query_params={'streamingConnectorId': streaming_connector_id})
+        return self._call_api(
+            'deleteStreamingConnector', 'DELETE', query_params={'streamingConnectorId': streaming_connector_id}
+        )
 
     def create_streaming_token(self) -> StreamingAuthToken:
         """Creates a streaming token for the specified project. Streaming tokens are used to authenticate requests when appending data to streaming datasets.
@@ -6741,7 +9586,13 @@ class ApiClient(ReadOnlyClient):
             dataset_version (str): String identifier of the dataset version to delete."""
         return self._call_api('deleteDatasetVersion', 'DELETE', query_params={'datasetVersion': dataset_version})
 
-    def get_docstore_page_data(self, doc_id: str, page: int, document_processing_config: Union[dict, DocumentProcessingConfig] = None, document_processing_version: str = None) -> PageData:
+    def get_docstore_page_data(
+        self,
+        doc_id: str,
+        page: int,
+        document_processing_config: Union[dict, DocumentProcessingConfig] = None,
+        document_processing_version: str = None,
+    ) -> PageData:
         """Returns the extracted page data for a document page.
 
         Args:
@@ -6752,9 +9603,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PageData: The extracted page data."""
-        return self._proxy_request('getDocstorePageData', 'POST', query_params={}, body={'docId': doc_id, 'page': page, 'documentProcessingConfig': document_processing_config, 'documentProcessingVersion': document_processing_version}, parse_type=PageData, is_sync=True)
+        return self._proxy_request(
+            'getDocstorePageData',
+            'POST',
+            query_params={},
+            body={
+                'docId': doc_id,
+                'page': page,
+                'documentProcessingConfig': document_processing_config,
+                'documentProcessingVersion': document_processing_version,
+            },
+            parse_type=PageData,
+            is_sync=True,
+        )
 
-    def get_docstore_document_data(self, doc_id: str, document_processing_config: Union[dict, DocumentProcessingConfig] = None, document_processing_version: str = None, return_extracted_page_text: bool = False) -> DocumentData:
+    def get_docstore_document_data(
+        self,
+        doc_id: str,
+        document_processing_config: Union[dict, DocumentProcessingConfig] = None,
+        document_processing_version: str = None,
+        return_extracted_page_text: bool = False,
+    ) -> DocumentData:
         """Returns the extracted data for a document.
 
         Args:
@@ -6765,9 +9634,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DocumentData: The extracted document data."""
-        return self._proxy_request('getDocstoreDocumentData', 'POST', query_params={}, body={'docId': doc_id, 'documentProcessingConfig': document_processing_config, 'documentProcessingVersion': document_processing_version, 'returnExtractedPageText': return_extracted_page_text}, parse_type=DocumentData, is_sync=True)
+        return self._proxy_request(
+            'getDocstoreDocumentData',
+            'POST',
+            query_params={},
+            body={
+                'docId': doc_id,
+                'documentProcessingConfig': document_processing_config,
+                'documentProcessingVersion': document_processing_version,
+                'returnExtractedPageText': return_extracted_page_text,
+            },
+            parse_type=DocumentData,
+            is_sync=True,
+        )
 
-    def extract_document_data(self, document: io.TextIOBase = None, doc_id: str = None, document_processing_config: Union[dict, DocumentProcessingConfig] = None, start_page: int = None, end_page: int = None, return_extracted_page_text: bool = False) -> DocumentData:
+    def extract_document_data(
+        self,
+        document: io.TextIOBase = None,
+        doc_id: str = None,
+        document_processing_config: Union[dict, DocumentProcessingConfig] = None,
+        start_page: int = None,
+        end_page: int = None,
+        return_extracted_page_text: bool = False,
+    ) -> DocumentData:
         """Extracts data from a document using either OCR (for scanned documents/images) or embedded text extraction (for digital documents like .docx). Configure the extraction method through DocumentProcessingConfig
 
         Args:
@@ -6780,9 +9669,30 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DocumentData: The extracted document data."""
-        return self._proxy_request('ExtractDocumentData', 'POST', query_params={}, data={'docId': doc_id, 'documentProcessingConfig': json.dumps(document_processing_config.to_dict()) if hasattr(document_processing_config, 'to_dict') else json.dumps(document_processing_config), 'startPage': start_page, 'endPage': end_page, 'returnExtractedPageText': return_extracted_page_text}, files={'document': document}, parse_type=DocumentData)
+        return self._proxy_request(
+            'ExtractDocumentData',
+            'POST',
+            query_params={},
+            data={
+                'docId': doc_id,
+                'documentProcessingConfig': json.dumps(document_processing_config.to_dict())
+                if hasattr(document_processing_config, 'to_dict')
+                else json.dumps(document_processing_config),
+                'startPage': start_page,
+                'endPage': end_page,
+                'returnExtractedPageText': return_extracted_page_text,
+            },
+            files={'document': document},
+            parse_type=DocumentData,
+        )
 
-    def get_training_config_options(self, project_id: str, feature_group_ids: List = None, for_retrain: bool = False, current_training_config: Union[dict, TrainingConfig] = None) -> List[TrainingConfigOptions]:
+    def get_training_config_options(
+        self,
+        project_id: str,
+        feature_group_ids: List = None,
+        for_retrain: bool = False,
+        current_training_config: Union[dict, TrainingConfig] = None,
+    ) -> List[TrainingConfigOptions]:
         """Retrieves the full initial description of the model training configuration options available for the specified project. The configuration options available are determined by the use case associated with the specified project. Refer to the [Use Case Documentation]({USE_CASES_URL}) for more information on use cases and use case-specific configuration options.
 
         Args:
@@ -6793,9 +9703,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             list[TrainingConfigOptions]: An array of options that can be specified when training a model in this project."""
-        return self._call_api('getTrainingConfigOptions', 'POST', query_params={}, body={'projectId': project_id, 'featureGroupIds': feature_group_ids, 'forRetrain': for_retrain, 'currentTrainingConfig': current_training_config}, parse_type=TrainingConfigOptions)
+        return self._call_api(
+            'getTrainingConfigOptions',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'featureGroupIds': feature_group_ids,
+                'forRetrain': for_retrain,
+                'currentTrainingConfig': current_training_config,
+            },
+            parse_type=TrainingConfigOptions,
+        )
 
-    def create_train_test_data_split_feature_group(self, project_id: str, training_config: Union[dict, TrainingConfig], feature_group_ids: List) -> FeatureGroup:
+    def create_train_test_data_split_feature_group(
+        self, project_id: str, training_config: Union[dict, TrainingConfig], feature_group_ids: List
+    ) -> FeatureGroup:
         """Get the train and test data split without training the model. Only supported for models with custom algorithms.
 
         Args:
@@ -6805,9 +9728,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The feature group containing the training data and folds information."""
-        return self._call_api('createTrainTestDataSplitFeatureGroup', 'POST', query_params={}, body={'projectId': project_id, 'trainingConfig': training_config, 'featureGroupIds': feature_group_ids}, parse_type=FeatureGroup)
+        return self._call_api(
+            'createTrainTestDataSplitFeatureGroup',
+            'POST',
+            query_params={},
+            body={'projectId': project_id, 'trainingConfig': training_config, 'featureGroupIds': feature_group_ids},
+            parse_type=FeatureGroup,
+        )
 
-    def train_model(self, project_id: str, name: str = None, training_config: Union[dict, TrainingConfig] = None, feature_group_ids: List = None, refresh_schedule: str = None, custom_algorithms: list = None, custom_algorithms_only: bool = False, custom_algorithm_configs: dict = None, builtin_algorithms: list = None, cpu_size: str = None, memory: int = None, algorithm_training_configs: list = None) -> Model:
+    def train_model(
+        self,
+        project_id: str,
+        name: str = None,
+        training_config: Union[dict, TrainingConfig] = None,
+        feature_group_ids: List = None,
+        refresh_schedule: str = None,
+        custom_algorithms: list = None,
+        custom_algorithms_only: bool = False,
+        custom_algorithm_configs: dict = None,
+        builtin_algorithms: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        algorithm_training_configs: list = None,
+    ) -> Model:
         """Create a new model and start its training in the given project.
 
         Args:
@@ -6826,9 +9769,45 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Model: The new model which is being trained."""
-        return self._call_api('trainModel', 'POST', query_params={}, body={'projectId': project_id, 'name': name, 'trainingConfig': training_config, 'featureGroupIds': feature_group_ids, 'refreshSchedule': refresh_schedule, 'customAlgorithms': custom_algorithms, 'customAlgorithmsOnly': custom_algorithms_only, 'customAlgorithmConfigs': custom_algorithm_configs, 'builtinAlgorithms': builtin_algorithms, 'cpuSize': cpu_size, 'memory': memory, 'algorithmTrainingConfigs': algorithm_training_configs}, parse_type=Model)
+        return self._call_api(
+            'trainModel',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'name': name,
+                'trainingConfig': training_config,
+                'featureGroupIds': feature_group_ids,
+                'refreshSchedule': refresh_schedule,
+                'customAlgorithms': custom_algorithms,
+                'customAlgorithmsOnly': custom_algorithms_only,
+                'customAlgorithmConfigs': custom_algorithm_configs,
+                'builtinAlgorithms': builtin_algorithms,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'algorithmTrainingConfigs': algorithm_training_configs,
+            },
+            parse_type=Model,
+        )
 
-    def create_model_from_python(self, project_id: str, function_source_code: str, train_function_name: str, training_input_tables: list, predict_function_name: str = None, predict_many_function_name: str = None, initialize_function_name: str = None, name: str = None, cpu_size: str = None, memory: int = None, training_config: Union[dict, TrainingConfig] = None, exclusive_run: bool = False, package_requirements: list = None, use_gpu: bool = False, is_thread_safe: bool = None) -> Model:
+    def create_model_from_python(
+        self,
+        project_id: str,
+        function_source_code: str,
+        train_function_name: str,
+        training_input_tables: list,
+        predict_function_name: str = None,
+        predict_many_function_name: str = None,
+        initialize_function_name: str = None,
+        name: str = None,
+        cpu_size: str = None,
+        memory: int = None,
+        training_config: Union[dict, TrainingConfig] = None,
+        exclusive_run: bool = False,
+        package_requirements: list = None,
+        use_gpu: bool = False,
+        is_thread_safe: bool = None,
+    ) -> Model:
         """Initializes a new Model from user-provided Python code. If a list of input feature groups is supplied, they will be provided as arguments to the train and predict functions with the materialized feature groups for those input feature groups.
 
         This method expects `functionSourceCode` to be a valid language source file which contains the functions named `trainFunctionName` and `predictFunctionName`. `trainFunctionName` returns the ModelVersion that is the result of training the model using `trainFunctionName` and `predictFunctionName` has no well-defined return type, as it returns the prediction made by the `predictFunctionName`, which can be anything.
@@ -6853,7 +9832,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Model: The new model, which has not been trained."""
-        return self._call_api('createModelFromPython', 'POST', query_params={}, body={'projectId': project_id, 'functionSourceCode': function_source_code, 'trainFunctionName': train_function_name, 'trainingInputTables': training_input_tables, 'predictFunctionName': predict_function_name, 'predictManyFunctionName': predict_many_function_name, 'initializeFunctionName': initialize_function_name, 'name': name, 'cpuSize': cpu_size, 'memory': memory, 'trainingConfig': training_config, 'exclusiveRun': exclusive_run, 'packageRequirements': package_requirements, 'useGpu': use_gpu, 'isThreadSafe': is_thread_safe}, parse_type=Model)
+        return self._call_api(
+            'createModelFromPython',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'functionSourceCode': function_source_code,
+                'trainFunctionName': train_function_name,
+                'trainingInputTables': training_input_tables,
+                'predictFunctionName': predict_function_name,
+                'predictManyFunctionName': predict_many_function_name,
+                'initializeFunctionName': initialize_function_name,
+                'name': name,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'trainingConfig': training_config,
+                'exclusiveRun': exclusive_run,
+                'packageRequirements': package_requirements,
+                'useGpu': use_gpu,
+                'isThreadSafe': is_thread_safe,
+            },
+            parse_type=Model,
+        )
 
     def rename_model(self, model_id: str, name: str):
         """Renames a model
@@ -6863,7 +9864,22 @@ class ApiClient(ReadOnlyClient):
             name (str): The new name to assign to the model."""
         return self._call_api('renameModel', 'PATCH', query_params={}, body={'modelId': model_id, 'name': name})
 
-    def update_python_model(self, model_id: str, function_source_code: str = None, train_function_name: str = None, predict_function_name: str = None, predict_many_function_name: str = None, initialize_function_name: str = None, training_input_tables: list = None, cpu_size: str = None, memory: int = None, package_requirements: list = None, use_gpu: bool = None, is_thread_safe: bool = None, training_config: Union[dict, TrainingConfig] = None) -> Model:
+    def update_python_model(
+        self,
+        model_id: str,
+        function_source_code: str = None,
+        train_function_name: str = None,
+        predict_function_name: str = None,
+        predict_many_function_name: str = None,
+        initialize_function_name: str = None,
+        training_input_tables: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        package_requirements: list = None,
+        use_gpu: bool = None,
+        is_thread_safe: bool = None,
+        training_config: Union[dict, TrainingConfig] = None,
+    ) -> Model:
         """Updates an existing Python Model using user-provided Python code. If a list of input feature groups is supplied, they will be provided as arguments to the `train` and `predict` functions with the materialized feature groups for those input feature groups.
 
         This method expects `functionSourceCode` to be a valid language source file which contains the functions named `trainFunctionName` and `predictFunctionName`. `trainFunctionName` returns the ModelVersion that is the result of training the model using `trainFunctionName`. `predictFunctionName` has no well-defined return type, as it returns the prediction made by the `predictFunctionName`, which can be anything.
@@ -6886,9 +9902,31 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Model: The updated model."""
-        return self._call_api('updatePythonModel', 'POST', query_params={}, body={'modelId': model_id, 'functionSourceCode': function_source_code, 'trainFunctionName': train_function_name, 'predictFunctionName': predict_function_name, 'predictManyFunctionName': predict_many_function_name, 'initializeFunctionName': initialize_function_name, 'trainingInputTables': training_input_tables, 'cpuSize': cpu_size, 'memory': memory, 'packageRequirements': package_requirements, 'useGpu': use_gpu, 'isThreadSafe': is_thread_safe, 'trainingConfig': training_config}, parse_type=Model)
+        return self._call_api(
+            'updatePythonModel',
+            'POST',
+            query_params={},
+            body={
+                'modelId': model_id,
+                'functionSourceCode': function_source_code,
+                'trainFunctionName': train_function_name,
+                'predictFunctionName': predict_function_name,
+                'predictManyFunctionName': predict_many_function_name,
+                'initializeFunctionName': initialize_function_name,
+                'trainingInputTables': training_input_tables,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'packageRequirements': package_requirements,
+                'useGpu': use_gpu,
+                'isThreadSafe': is_thread_safe,
+                'trainingConfig': training_config,
+            },
+            parse_type=Model,
+        )
 
-    def set_model_training_config(self, model_id: str, training_config: Union[dict, TrainingConfig], feature_group_ids: List = None) -> Model:
+    def set_model_training_config(
+        self, model_id: str, training_config: Union[dict, TrainingConfig], feature_group_ids: List = None
+    ) -> Model:
         """Edits the default model training config
 
         Args:
@@ -6898,7 +9936,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Model: The model object corresponding to the updated training config."""
-        return self._call_api('setModelTrainingConfig', 'PATCH', query_params={}, body={'modelId': model_id, 'trainingConfig': training_config, 'featureGroupIds': feature_group_ids}, parse_type=Model)
+        return self._call_api(
+            'setModelTrainingConfig',
+            'PATCH',
+            query_params={},
+            body={'modelId': model_id, 'trainingConfig': training_config, 'featureGroupIds': feature_group_ids},
+            parse_type=Model,
+        )
 
     def set_model_objective(self, model_version: str, metric: str = None):
         """Sets the best model for all model instances of the model based on the specified metric, and updates the training configuration to use the specified metric for any future model versions.
@@ -6909,7 +9953,9 @@ class ApiClient(ReadOnlyClient):
         Args:
             model_version (str): The model version to set as the best model.
             metric (str): The metric to use to determine the best model."""
-        return self._call_api('setModelObjective', 'POST', query_params={}, body={'modelVersion': model_version, 'metric': metric})
+        return self._call_api(
+            'setModelObjective', 'POST', query_params={}, body={'modelVersion': model_version, 'metric': metric}
+        )
 
     def set_model_prediction_params(self, model_id: str, prediction_config: dict) -> Model:
         """Sets the model prediction config for the model
@@ -6920,9 +9966,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Model: Model object after the prediction configuration is applied."""
-        return self._call_api('setModelPredictionParams', 'PATCH', query_params={}, body={'modelId': model_id, 'predictionConfig': prediction_config}, parse_type=Model)
+        return self._call_api(
+            'setModelPredictionParams',
+            'PATCH',
+            query_params={},
+            body={'modelId': model_id, 'predictionConfig': prediction_config},
+            parse_type=Model,
+        )
 
-    def retrain_model(self, model_id: str, deployment_ids: List = None, feature_group_ids: List = None, custom_algorithms: list = None, builtin_algorithms: list = None, custom_algorithm_configs: dict = None, cpu_size: str = None, memory: int = None, training_config: Union[dict, TrainingConfig] = None, algorithm_training_configs: list = None) -> Model:
+    def retrain_model(
+        self,
+        model_id: str,
+        deployment_ids: List = None,
+        feature_group_ids: List = None,
+        custom_algorithms: list = None,
+        builtin_algorithms: list = None,
+        custom_algorithm_configs: dict = None,
+        cpu_size: str = None,
+        memory: int = None,
+        training_config: Union[dict, TrainingConfig] = None,
+        algorithm_training_configs: list = None,
+    ) -> Model:
         """Retrains the specified model, with an option to choose the deployments to which the retraining will be deployed.
 
         Args:
@@ -6939,7 +10003,24 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Model: The model that is being retrained."""
-        return self._call_api('retrainModel', 'POST', query_params={}, body={'modelId': model_id, 'deploymentIds': deployment_ids, 'featureGroupIds': feature_group_ids, 'customAlgorithms': custom_algorithms, 'builtinAlgorithms': builtin_algorithms, 'customAlgorithmConfigs': custom_algorithm_configs, 'cpuSize': cpu_size, 'memory': memory, 'trainingConfig': training_config, 'algorithmTrainingConfigs': algorithm_training_configs}, parse_type=Model)
+        return self._call_api(
+            'retrainModel',
+            'POST',
+            query_params={},
+            body={
+                'modelId': model_id,
+                'deploymentIds': deployment_ids,
+                'featureGroupIds': feature_group_ids,
+                'customAlgorithms': custom_algorithms,
+                'builtinAlgorithms': builtin_algorithms,
+                'customAlgorithmConfigs': custom_algorithm_configs,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'trainingConfig': training_config,
+                'algorithmTrainingConfigs': algorithm_training_configs,
+            },
+            parse_type=Model,
+        )
 
     def delete_model(self, model_id: str):
         """Deletes the specified model and all its versions. Models which are currently used in deployments cannot be deleted.
@@ -6955,7 +10036,9 @@ class ApiClient(ReadOnlyClient):
             model_version (str): The unique identifier of the model version to delete."""
         return self._call_api('deleteModelVersion', 'DELETE', query_params={'modelVersion': model_version})
 
-    def export_model_artifact_as_feature_group(self, model_version: str, table_name: str, artifact_type: Union[EvalArtifactType, str] = None) -> FeatureGroup:
+    def export_model_artifact_as_feature_group(
+        self, model_version: str, table_name: str, artifact_type: Union[EvalArtifactType, str] = None
+    ) -> FeatureGroup:
         """Exports metric artifact data for a model as a feature group.
 
         Args:
@@ -6965,7 +10048,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroup: The created feature group."""
-        return self._call_api('exportModelArtifactAsFeatureGroup', 'POST', query_params={}, body={'modelVersion': model_version, 'tableName': table_name, 'artifactType': artifact_type}, parse_type=FeatureGroup)
+        return self._call_api(
+            'exportModelArtifactAsFeatureGroup',
+            'POST',
+            query_params={},
+            body={'modelVersion': model_version, 'tableName': table_name, 'artifactType': artifact_type},
+            parse_type=FeatureGroup,
+        )
 
     def set_default_model_algorithm(self, model_id: str, algorithm: str = None, data_cluster_type: str = None):
         """Sets the model's algorithm to default for all new deployments
@@ -6974,9 +10063,21 @@ class ApiClient(ReadOnlyClient):
             model_id (str): Unique identifier of the model to set.
             algorithm (str): Algorithm to pin in the model.
             data_cluster_type (str): Data cluster type to set the lead model for."""
-        return self._call_api('setDefaultModelAlgorithm', 'POST', query_params={}, body={'modelId': model_id, 'algorithm': algorithm, 'dataClusterType': data_cluster_type})
+        return self._call_api(
+            'setDefaultModelAlgorithm',
+            'POST',
+            query_params={},
+            body={'modelId': model_id, 'algorithm': algorithm, 'dataClusterType': data_cluster_type},
+        )
 
-    def get_custom_train_function_info(self, project_id: str, feature_group_names_for_training: list = None, training_data_parameter_name_override: dict = None, training_config: Union[dict, TrainingConfig] = None, custom_algorithm_config: dict = None) -> CustomTrainFunctionInfo:
+    def get_custom_train_function_info(
+        self,
+        project_id: str,
+        feature_group_names_for_training: list = None,
+        training_data_parameter_name_override: dict = None,
+        training_config: Union[dict, TrainingConfig] = None,
+        custom_algorithm_config: dict = None,
+    ) -> CustomTrainFunctionInfo:
         """Returns information about how to call the custom train function.
 
         Args:
@@ -6988,9 +10089,23 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             CustomTrainFunctionInfo: Information about how to call the customer-provided train function."""
-        return self._call_api('getCustomTrainFunctionInfo', 'POST', query_params={}, body={'projectId': project_id, 'featureGroupNamesForTraining': feature_group_names_for_training, 'trainingDataParameterNameOverride': training_data_parameter_name_override, 'trainingConfig': training_config, 'customAlgorithmConfig': custom_algorithm_config}, parse_type=CustomTrainFunctionInfo)
+        return self._call_api(
+            'getCustomTrainFunctionInfo',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'featureGroupNamesForTraining': feature_group_names_for_training,
+                'trainingDataParameterNameOverride': training_data_parameter_name_override,
+                'trainingConfig': training_config,
+                'customAlgorithmConfig': custom_algorithm_config,
+            },
+            parse_type=CustomTrainFunctionInfo,
+        )
 
-    def export_custom_model_version(self, model_version: str, output_location: str, algorithm: str = None) -> ModelArtifactsExport:
+    def export_custom_model_version(
+        self, model_version: str, output_location: str, algorithm: str = None
+    ) -> ModelArtifactsExport:
         """Bundle custom model artifacts to a zip file, and export to the specified location.
 
         Args:
@@ -7000,9 +10115,35 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ModelArtifactsExport: Object describing the export and its status."""
-        return self._call_api('exportCustomModelVersion', 'POST', query_params={}, body={'modelVersion': model_version, 'outputLocation': output_location, 'algorithm': algorithm}, parse_type=ModelArtifactsExport)
+        return self._call_api(
+            'exportCustomModelVersion',
+            'POST',
+            query_params={},
+            body={'modelVersion': model_version, 'outputLocation': output_location, 'algorithm': algorithm},
+            parse_type=ModelArtifactsExport,
+        )
 
-    def create_model_monitor(self, project_id: str, prediction_feature_group_id: str, training_feature_group_id: str = None, name: str = None, refresh_schedule: str = None, target_value: str = None, target_value_bias: str = None, target_value_performance: str = None, feature_mappings: dict = None, model_id: str = None, training_feature_mappings: dict = None, feature_group_base_monitor_config: dict = None, feature_group_comparison_monitor_config: dict = None, exclude_interactive_performance_analysis: bool = True, exclude_bias_analysis: bool = None, exclude_performance_analysis: bool = None, exclude_feature_drift_analysis: bool = None, exclude_data_integrity_analysis: bool = None) -> ModelMonitor:
+    def create_model_monitor(
+        self,
+        project_id: str,
+        prediction_feature_group_id: str,
+        training_feature_group_id: str = None,
+        name: str = None,
+        refresh_schedule: str = None,
+        target_value: str = None,
+        target_value_bias: str = None,
+        target_value_performance: str = None,
+        feature_mappings: dict = None,
+        model_id: str = None,
+        training_feature_mappings: dict = None,
+        feature_group_base_monitor_config: dict = None,
+        feature_group_comparison_monitor_config: dict = None,
+        exclude_interactive_performance_analysis: bool = True,
+        exclude_bias_analysis: bool = None,
+        exclude_performance_analysis: bool = None,
+        exclude_feature_drift_analysis: bool = None,
+        exclude_data_integrity_analysis: bool = None,
+    ) -> ModelMonitor:
         """Runs a model monitor for the specified project.
 
         Args:
@@ -7027,7 +10168,32 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ModelMonitor: The new model monitor that was created."""
-        return self._call_api('createModelMonitor', 'POST', query_params={}, body={'projectId': project_id, 'predictionFeatureGroupId': prediction_feature_group_id, 'trainingFeatureGroupId': training_feature_group_id, 'name': name, 'refreshSchedule': refresh_schedule, 'targetValue': target_value, 'targetValueBias': target_value_bias, 'targetValuePerformance': target_value_performance, 'featureMappings': feature_mappings, 'modelId': model_id, 'trainingFeatureMappings': training_feature_mappings, 'featureGroupBaseMonitorConfig': feature_group_base_monitor_config, 'featureGroupComparisonMonitorConfig': feature_group_comparison_monitor_config, 'excludeInteractivePerformanceAnalysis': exclude_interactive_performance_analysis, 'excludeBiasAnalysis': exclude_bias_analysis, 'excludePerformanceAnalysis': exclude_performance_analysis, 'excludeFeatureDriftAnalysis': exclude_feature_drift_analysis, 'excludeDataIntegrityAnalysis': exclude_data_integrity_analysis}, parse_type=ModelMonitor)
+        return self._call_api(
+            'createModelMonitor',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'predictionFeatureGroupId': prediction_feature_group_id,
+                'trainingFeatureGroupId': training_feature_group_id,
+                'name': name,
+                'refreshSchedule': refresh_schedule,
+                'targetValue': target_value,
+                'targetValueBias': target_value_bias,
+                'targetValuePerformance': target_value_performance,
+                'featureMappings': feature_mappings,
+                'modelId': model_id,
+                'trainingFeatureMappings': training_feature_mappings,
+                'featureGroupBaseMonitorConfig': feature_group_base_monitor_config,
+                'featureGroupComparisonMonitorConfig': feature_group_comparison_monitor_config,
+                'excludeInteractivePerformanceAnalysis': exclude_interactive_performance_analysis,
+                'excludeBiasAnalysis': exclude_bias_analysis,
+                'excludePerformanceAnalysis': exclude_performance_analysis,
+                'excludeFeatureDriftAnalysis': exclude_feature_drift_analysis,
+                'excludeDataIntegrityAnalysis': exclude_data_integrity_analysis,
+            },
+            parse_type=ModelMonitor,
+        )
 
     def rerun_model_monitor(self, model_monitor_id: str) -> ModelMonitor:
         """Re-runs the specified model monitor.
@@ -7037,7 +10203,9 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ModelMonitor: The model monitor that is being re-run."""
-        return self._call_api('rerunModelMonitor', 'POST', query_params={}, body={'modelMonitorId': model_monitor_id}, parse_type=ModelMonitor)
+        return self._call_api(
+            'rerunModelMonitor', 'POST', query_params={}, body={'modelMonitorId': model_monitor_id}, parse_type=ModelMonitor
+        )
 
     def rename_model_monitor(self, model_monitor_id: str, name: str):
         """Renames a model monitor
@@ -7045,7 +10213,9 @@ class ApiClient(ReadOnlyClient):
         Args:
             model_monitor_id (str): Unique identifier of the model monitor to rename.
             name (str): The new name to apply to the model monitor."""
-        return self._call_api('renameModelMonitor', 'PATCH', query_params={}, body={'modelMonitorId': model_monitor_id, 'name': name})
+        return self._call_api(
+            'renameModelMonitor', 'PATCH', query_params={}, body={'modelMonitorId': model_monitor_id, 'name': name}
+        )
 
     def delete_model_monitor(self, model_monitor_id: str):
         """Deletes the specified Model Monitor and all its versions.
@@ -7059,9 +10229,21 @@ class ApiClient(ReadOnlyClient):
 
         Args:
             model_monitor_version (str): Unique identifier of the model monitor version to delete."""
-        return self._call_api('deleteModelMonitorVersion', 'DELETE', query_params={'modelMonitorVersion': model_monitor_version})
+        return self._call_api(
+            'deleteModelMonitorVersion', 'DELETE', query_params={'modelMonitorVersion': model_monitor_version}
+        )
 
-    def create_vision_drift_monitor(self, project_id: str, prediction_feature_group_id: str, training_feature_group_id: str, name: str, feature_mappings: dict, training_feature_mappings: dict, target_value_performance: str = None, refresh_schedule: str = None) -> ModelMonitor:
+    def create_vision_drift_monitor(
+        self,
+        project_id: str,
+        prediction_feature_group_id: str,
+        training_feature_group_id: str,
+        name: str,
+        feature_mappings: dict,
+        training_feature_mappings: dict,
+        target_value_performance: str = None,
+        refresh_schedule: str = None,
+    ) -> ModelMonitor:
         """Runs a vision drift monitor for the specified project.
 
         Args:
@@ -7076,9 +10258,34 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ModelMonitor: The new model monitor that was created."""
-        return self._call_api('createVisionDriftMonitor', 'POST', query_params={}, body={'projectId': project_id, 'predictionFeatureGroupId': prediction_feature_group_id, 'trainingFeatureGroupId': training_feature_group_id, 'name': name, 'featureMappings': feature_mappings, 'trainingFeatureMappings': training_feature_mappings, 'targetValuePerformance': target_value_performance, 'refreshSchedule': refresh_schedule}, parse_type=ModelMonitor)
+        return self._call_api(
+            'createVisionDriftMonitor',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'predictionFeatureGroupId': prediction_feature_group_id,
+                'trainingFeatureGroupId': training_feature_group_id,
+                'name': name,
+                'featureMappings': feature_mappings,
+                'trainingFeatureMappings': training_feature_mappings,
+                'targetValuePerformance': target_value_performance,
+                'refreshSchedule': refresh_schedule,
+            },
+            parse_type=ModelMonitor,
+        )
 
-    def create_nlp_drift_monitor(self, project_id: str, prediction_feature_group_id: str, training_feature_group_id: str, name: str, feature_mappings: dict, training_feature_mappings: dict, target_value_performance: str = None, refresh_schedule: str = None) -> ModelMonitor:
+    def create_nlp_drift_monitor(
+        self,
+        project_id: str,
+        prediction_feature_group_id: str,
+        training_feature_group_id: str,
+        name: str,
+        feature_mappings: dict,
+        training_feature_mappings: dict,
+        target_value_performance: str = None,
+        refresh_schedule: str = None,
+    ) -> ModelMonitor:
         """Runs an NLP drift monitor for the specified project.
 
         Args:
@@ -7093,9 +10300,34 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ModelMonitor: The new model monitor that was created."""
-        return self._call_api('createNlpDriftMonitor', 'POST', query_params={}, body={'projectId': project_id, 'predictionFeatureGroupId': prediction_feature_group_id, 'trainingFeatureGroupId': training_feature_group_id, 'name': name, 'featureMappings': feature_mappings, 'trainingFeatureMappings': training_feature_mappings, 'targetValuePerformance': target_value_performance, 'refreshSchedule': refresh_schedule}, parse_type=ModelMonitor)
+        return self._call_api(
+            'createNlpDriftMonitor',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'predictionFeatureGroupId': prediction_feature_group_id,
+                'trainingFeatureGroupId': training_feature_group_id,
+                'name': name,
+                'featureMappings': feature_mappings,
+                'trainingFeatureMappings': training_feature_mappings,
+                'targetValuePerformance': target_value_performance,
+                'refreshSchedule': refresh_schedule,
+            },
+            parse_type=ModelMonitor,
+        )
 
-    def create_forecasting_monitor(self, project_id: str, name: str, prediction_feature_group_id: str, training_feature_group_id: str, training_forecast_config: Union[dict, ForecastingMonitorConfig], prediction_forecast_config: Union[dict, ForecastingMonitorConfig], forecast_frequency: str, refresh_schedule: str = None) -> ModelMonitor:
+    def create_forecasting_monitor(
+        self,
+        project_id: str,
+        name: str,
+        prediction_feature_group_id: str,
+        training_feature_group_id: str,
+        training_forecast_config: Union[dict, ForecastingMonitorConfig],
+        prediction_forecast_config: Union[dict, ForecastingMonitorConfig],
+        forecast_frequency: str,
+        refresh_schedule: str = None,
+    ) -> ModelMonitor:
         """Runs a forecasting monitor for the specified project.
 
         Args:
@@ -7110,9 +10342,38 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ModelMonitor: The new model monitor that was created."""
-        return self._call_api('createForecastingMonitor', 'POST', query_params={}, body={'projectId': project_id, 'name': name, 'predictionFeatureGroupId': prediction_feature_group_id, 'trainingFeatureGroupId': training_feature_group_id, 'trainingForecastConfig': training_forecast_config, 'predictionForecastConfig': prediction_forecast_config, 'forecastFrequency': forecast_frequency, 'refreshSchedule': refresh_schedule}, parse_type=ModelMonitor)
+        return self._call_api(
+            'createForecastingMonitor',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'name': name,
+                'predictionFeatureGroupId': prediction_feature_group_id,
+                'trainingFeatureGroupId': training_feature_group_id,
+                'trainingForecastConfig': training_forecast_config,
+                'predictionForecastConfig': prediction_forecast_config,
+                'forecastFrequency': forecast_frequency,
+                'refreshSchedule': refresh_schedule,
+            },
+            parse_type=ModelMonitor,
+        )
 
-    def create_eda(self, project_id: str, feature_group_id: str, name: str, refresh_schedule: str = None, include_collinearity: bool = False, include_data_consistency: bool = False, collinearity_keys: list = None, primary_keys: list = None, data_consistency_test_config: dict = None, data_consistency_reference_config: dict = None, feature_mappings: dict = None, forecast_frequency: str = None) -> Eda:
+    def create_eda(
+        self,
+        project_id: str,
+        feature_group_id: str,
+        name: str,
+        refresh_schedule: str = None,
+        include_collinearity: bool = False,
+        include_data_consistency: bool = False,
+        collinearity_keys: list = None,
+        primary_keys: list = None,
+        data_consistency_test_config: dict = None,
+        data_consistency_reference_config: dict = None,
+        feature_mappings: dict = None,
+        forecast_frequency: str = None,
+    ) -> Eda:
         """Run an Exploratory Data Analysis (EDA) for the specified project.
 
         Args:
@@ -7131,7 +10392,26 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Eda: The new EDA object that was created."""
-        return self._call_api('createEda', 'POST', query_params={}, body={'projectId': project_id, 'featureGroupId': feature_group_id, 'name': name, 'refreshSchedule': refresh_schedule, 'includeCollinearity': include_collinearity, 'includeDataConsistency': include_data_consistency, 'collinearityKeys': collinearity_keys, 'primaryKeys': primary_keys, 'dataConsistencyTestConfig': data_consistency_test_config, 'dataConsistencyReferenceConfig': data_consistency_reference_config, 'featureMappings': feature_mappings, 'forecastFrequency': forecast_frequency}, parse_type=Eda)
+        return self._call_api(
+            'createEda',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'featureGroupId': feature_group_id,
+                'name': name,
+                'refreshSchedule': refresh_schedule,
+                'includeCollinearity': include_collinearity,
+                'includeDataConsistency': include_data_consistency,
+                'collinearityKeys': collinearity_keys,
+                'primaryKeys': primary_keys,
+                'dataConsistencyTestConfig': data_consistency_test_config,
+                'dataConsistencyReferenceConfig': data_consistency_reference_config,
+                'featureMappings': feature_mappings,
+                'forecastFrequency': forecast_frequency,
+            },
+            parse_type=Eda,
+        )
 
     def rerun_eda(self, eda_id: str) -> Eda:
         """Reruns the specified EDA object.
@@ -7165,7 +10445,9 @@ class ApiClient(ReadOnlyClient):
             eda_version (str): Unique string identifier of the EDA version to delete."""
         return self._call_api('deleteEdaVersion', 'DELETE', query_params={'edaVersion': eda_version})
 
-    def create_holdout_analysis(self, name: str, model_id: str, feature_group_ids: List, model_version: str = None, algorithm: str = None) -> HoldoutAnalysis:
+    def create_holdout_analysis(
+        self, name: str, model_id: str, feature_group_ids: List, model_version: str = None, algorithm: str = None
+    ) -> HoldoutAnalysis:
         """Create a holdout analysis for a model
 
         Args:
@@ -7177,9 +10459,23 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             HoldoutAnalysis: The created holdout analysis"""
-        return self._call_api('createHoldoutAnalysis', 'POST', query_params={}, body={'name': name, 'modelId': model_id, 'featureGroupIds': feature_group_ids, 'modelVersion': model_version, 'algorithm': algorithm}, parse_type=HoldoutAnalysis)
+        return self._call_api(
+            'createHoldoutAnalysis',
+            'POST',
+            query_params={},
+            body={
+                'name': name,
+                'modelId': model_id,
+                'featureGroupIds': feature_group_ids,
+                'modelVersion': model_version,
+                'algorithm': algorithm,
+            },
+            parse_type=HoldoutAnalysis,
+        )
 
-    def rerun_holdout_analysis(self, holdout_analysis_id: str, model_version: str = None, algorithm: str = None) -> HoldoutAnalysisVersion:
+    def rerun_holdout_analysis(
+        self, holdout_analysis_id: str, model_version: str = None, algorithm: str = None
+    ) -> HoldoutAnalysisVersion:
         """Rerun a holdout analysis. A different model version and algorithm can be specified which should be under the same model.
 
         Args:
@@ -7189,9 +10485,23 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             HoldoutAnalysisVersion: The created holdout analysis version"""
-        return self._call_api('rerunHoldoutAnalysis', 'POST', query_params={}, body={'holdoutAnalysisId': holdout_analysis_id, 'modelVersion': model_version, 'algorithm': algorithm}, parse_type=HoldoutAnalysisVersion)
+        return self._call_api(
+            'rerunHoldoutAnalysis',
+            'POST',
+            query_params={},
+            body={'holdoutAnalysisId': holdout_analysis_id, 'modelVersion': model_version, 'algorithm': algorithm},
+            parse_type=HoldoutAnalysisVersion,
+        )
 
-    def create_monitor_alert(self, project_id: str, alert_name: str, condition_config: Union[dict, AlertConditionConfig], action_config: Union[dict, AlertActionConfig], model_monitor_id: str = None, realtime_monitor_id: str = None) -> MonitorAlert:
+    def create_monitor_alert(
+        self,
+        project_id: str,
+        alert_name: str,
+        condition_config: Union[dict, AlertConditionConfig],
+        action_config: Union[dict, AlertActionConfig],
+        model_monitor_id: str = None,
+        realtime_monitor_id: str = None,
+    ) -> MonitorAlert:
         """Create a monitor alert for the given conditions and monitor. We can create monitor alert either for model monitor or real-time monitor.
 
         Args:
@@ -7204,9 +10514,28 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             MonitorAlert: Object describing the monitor alert."""
-        return self._call_api('createMonitorAlert', 'POST', query_params={}, body={'projectId': project_id, 'alertName': alert_name, 'conditionConfig': condition_config, 'actionConfig': action_config, 'modelMonitorId': model_monitor_id, 'realtimeMonitorId': realtime_monitor_id}, parse_type=MonitorAlert)
+        return self._call_api(
+            'createMonitorAlert',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'alertName': alert_name,
+                'conditionConfig': condition_config,
+                'actionConfig': action_config,
+                'modelMonitorId': model_monitor_id,
+                'realtimeMonitorId': realtime_monitor_id,
+            },
+            parse_type=MonitorAlert,
+        )
 
-    def update_monitor_alert(self, monitor_alert_id: str, alert_name: str = None, condition_config: Union[dict, AlertConditionConfig] = None, action_config: Union[dict, AlertActionConfig] = None) -> MonitorAlert:
+    def update_monitor_alert(
+        self,
+        monitor_alert_id: str,
+        alert_name: str = None,
+        condition_config: Union[dict, AlertConditionConfig] = None,
+        action_config: Union[dict, AlertActionConfig] = None,
+    ) -> MonitorAlert:
         """Update monitor alert
 
         Args:
@@ -7217,7 +10546,18 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             MonitorAlert: Object describing the monitor alert."""
-        return self._call_api('updateMonitorAlert', 'POST', query_params={}, body={'monitorAlertId': monitor_alert_id, 'alertName': alert_name, 'conditionConfig': condition_config, 'actionConfig': action_config}, parse_type=MonitorAlert)
+        return self._call_api(
+            'updateMonitorAlert',
+            'POST',
+            query_params={},
+            body={
+                'monitorAlertId': monitor_alert_id,
+                'alertName': alert_name,
+                'conditionConfig': condition_config,
+                'actionConfig': action_config,
+            },
+            parse_type=MonitorAlert,
+        )
 
     def run_monitor_alert(self, monitor_alert_id: str) -> MonitorAlert:
         """Reruns a given monitor alert from latest monitor instance
@@ -7227,7 +10567,9 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             MonitorAlert: Object describing the monitor alert."""
-        return self._call_api('runMonitorAlert', 'POST', query_params={}, body={'monitorAlertId': monitor_alert_id}, parse_type=MonitorAlert)
+        return self._call_api(
+            'runMonitorAlert', 'POST', query_params={}, body={'monitorAlertId': monitor_alert_id}, parse_type=MonitorAlert
+        )
 
     def delete_monitor_alert(self, monitor_alert_id: str):
         """Delets a monitor alert
@@ -7236,7 +10578,19 @@ class ApiClient(ReadOnlyClient):
             monitor_alert_id (str): The unique string identifier of the alert to delete."""
         return self._call_api('deleteMonitorAlert', 'DELETE', query_params={'monitorAlertId': monitor_alert_id})
 
-    def create_prediction_operator(self, name: str, project_id: str, source_code: str = None, predict_function_name: str = None, initialize_function_name: str = None, feature_group_ids: List = None, cpu_size: str = None, memory: int = None, package_requirements: list = None, use_gpu: bool = False) -> PredictionOperator:
+    def create_prediction_operator(
+        self,
+        name: str,
+        project_id: str,
+        source_code: str = None,
+        predict_function_name: str = None,
+        initialize_function_name: str = None,
+        feature_group_ids: List = None,
+        cpu_size: str = None,
+        memory: int = None,
+        package_requirements: list = None,
+        use_gpu: bool = False,
+    ) -> PredictionOperator:
         """Create a new prediction operator.
 
         Args:
@@ -7253,9 +10607,38 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PredictionOperator: The created prediction operator object."""
-        return self._call_api('createPredictionOperator', 'POST', query_params={}, body={'name': name, 'projectId': project_id, 'sourceCode': source_code, 'predictFunctionName': predict_function_name, 'initializeFunctionName': initialize_function_name, 'featureGroupIds': feature_group_ids, 'cpuSize': cpu_size, 'memory': memory, 'packageRequirements': package_requirements, 'useGpu': use_gpu}, parse_type=PredictionOperator)
+        return self._call_api(
+            'createPredictionOperator',
+            'POST',
+            query_params={},
+            body={
+                'name': name,
+                'projectId': project_id,
+                'sourceCode': source_code,
+                'predictFunctionName': predict_function_name,
+                'initializeFunctionName': initialize_function_name,
+                'featureGroupIds': feature_group_ids,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'packageRequirements': package_requirements,
+                'useGpu': use_gpu,
+            },
+            parse_type=PredictionOperator,
+        )
 
-    def update_prediction_operator(self, prediction_operator_id: str, name: str = None, feature_group_ids: List = None, source_code: str = None, initialize_function_name: str = None, predict_function_name: str = None, cpu_size: str = None, memory: int = None, package_requirements: list = None, use_gpu: bool = None) -> PredictionOperator:
+    def update_prediction_operator(
+        self,
+        prediction_operator_id: str,
+        name: str = None,
+        feature_group_ids: List = None,
+        source_code: str = None,
+        initialize_function_name: str = None,
+        predict_function_name: str = None,
+        cpu_size: str = None,
+        memory: int = None,
+        package_requirements: list = None,
+        use_gpu: bool = None,
+    ) -> PredictionOperator:
         """Update an existing prediction operator. This does not create a new version.
 
         Args:
@@ -7272,14 +10655,33 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PredictionOperator: The updated prediction operator object."""
-        return self._call_api('updatePredictionOperator', 'POST', query_params={}, body={'predictionOperatorId': prediction_operator_id, 'name': name, 'featureGroupIds': feature_group_ids, 'sourceCode': source_code, 'initializeFunctionName': initialize_function_name, 'predictFunctionName': predict_function_name, 'cpuSize': cpu_size, 'memory': memory, 'packageRequirements': package_requirements, 'useGpu': use_gpu}, parse_type=PredictionOperator)
+        return self._call_api(
+            'updatePredictionOperator',
+            'POST',
+            query_params={},
+            body={
+                'predictionOperatorId': prediction_operator_id,
+                'name': name,
+                'featureGroupIds': feature_group_ids,
+                'sourceCode': source_code,
+                'initializeFunctionName': initialize_function_name,
+                'predictFunctionName': predict_function_name,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'packageRequirements': package_requirements,
+                'useGpu': use_gpu,
+            },
+            parse_type=PredictionOperator,
+        )
 
     def delete_prediction_operator(self, prediction_operator_id: str):
         """Delete an existing prediction operator.
 
         Args:
             prediction_operator_id (str): The unique ID of the prediction operator."""
-        return self._call_api('deletePredictionOperator', 'DELETE', query_params={'predictionOperatorId': prediction_operator_id})
+        return self._call_api(
+            'deletePredictionOperator', 'DELETE', query_params={'predictionOperatorId': prediction_operator_id}
+        )
 
     def deploy_prediction_operator(self, prediction_operator_id: str, auto_deploy: bool = True) -> Deployment:
         """Deploy the prediction operator.
@@ -7290,7 +10692,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Deployment: The created deployment object."""
-        return self._call_api('deployPredictionOperator', 'POST', query_params={}, body={'predictionOperatorId': prediction_operator_id, 'autoDeploy': auto_deploy}, parse_type=Deployment)
+        return self._call_api(
+            'deployPredictionOperator',
+            'POST',
+            query_params={},
+            body={'predictionOperatorId': prediction_operator_id, 'autoDeploy': auto_deploy},
+            parse_type=Deployment,
+        )
 
     def create_prediction_operator_version(self, prediction_operator_id: str) -> PredictionOperatorVersion:
         """Create a new version of the prediction operator.
@@ -7300,16 +10708,41 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PredictionOperatorVersion: The created prediction operator version object."""
-        return self._call_api('createPredictionOperatorVersion', 'POST', query_params={}, body={'predictionOperatorId': prediction_operator_id}, parse_type=PredictionOperatorVersion)
+        return self._call_api(
+            'createPredictionOperatorVersion',
+            'POST',
+            query_params={},
+            body={'predictionOperatorId': prediction_operator_id},
+            parse_type=PredictionOperatorVersion,
+        )
 
     def delete_prediction_operator_version(self, prediction_operator_version: str):
         """Delete a prediction operator version.
 
         Args:
             prediction_operator_version (str): The unique ID of the prediction operator version."""
-        return self._call_api('deletePredictionOperatorVersion', 'DELETE', query_params={'predictionOperatorVersion': prediction_operator_version})
+        return self._call_api(
+            'deletePredictionOperatorVersion',
+            'DELETE',
+            query_params={'predictionOperatorVersion': prediction_operator_version},
+        )
 
-    def create_deployment(self, name: str = None, model_id: str = None, model_version: str = None, algorithm: str = None, feature_group_id: str = None, project_id: str = None, description: str = None, calls_per_second: int = None, auto_deploy: bool = True, start: bool = True, enable_batch_streaming_updates: bool = False, skip_metrics_check: bool = False, model_deployment_config: dict = None) -> Deployment:
+    def create_deployment(
+        self,
+        name: str = None,
+        model_id: str = None,
+        model_version: str = None,
+        algorithm: str = None,
+        feature_group_id: str = None,
+        project_id: str = None,
+        description: str = None,
+        calls_per_second: int = None,
+        auto_deploy: bool = True,
+        start: bool = True,
+        enable_batch_streaming_updates: bool = False,
+        skip_metrics_check: bool = False,
+        model_deployment_config: dict = None,
+    ) -> Deployment:
         """Creates a deployment with the specified name and description for the specified model or feature group.
 
         A Deployment makes the trained model or feature group available for prediction requests.
@@ -7332,7 +10765,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Deployment: The new model or feature group deployment."""
-        return self._call_api('createDeployment', 'POST', query_params={}, body={'name': name, 'modelId': model_id, 'modelVersion': model_version, 'algorithm': algorithm, 'featureGroupId': feature_group_id, 'projectId': project_id, 'description': description, 'callsPerSecond': calls_per_second, 'autoDeploy': auto_deploy, 'start': start, 'enableBatchStreamingUpdates': enable_batch_streaming_updates, 'skipMetricsCheck': skip_metrics_check, 'modelDeploymentConfig': model_deployment_config}, parse_type=Deployment)
+        return self._call_api(
+            'createDeployment',
+            'POST',
+            query_params={},
+            body={
+                'name': name,
+                'modelId': model_id,
+                'modelVersion': model_version,
+                'algorithm': algorithm,
+                'featureGroupId': feature_group_id,
+                'projectId': project_id,
+                'description': description,
+                'callsPerSecond': calls_per_second,
+                'autoDeploy': auto_deploy,
+                'start': start,
+                'enableBatchStreamingUpdates': enable_batch_streaming_updates,
+                'skipMetricsCheck': skip_metrics_check,
+                'modelDeploymentConfig': model_deployment_config,
+            },
+            parse_type=Deployment,
+        )
 
     def create_deployment_token(self, project_id: str, name: str = None) -> DeploymentAuthToken:
         """Creates a deployment token for the specified project.
@@ -7346,9 +10799,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DeploymentAuthToken: The deployment token."""
-        return self._call_api('createDeploymentToken', 'POST', query_params={}, body={'projectId': project_id, 'name': name}, parse_type=DeploymentAuthToken)
+        return self._call_api(
+            'createDeploymentToken',
+            'POST',
+            query_params={},
+            body={'projectId': project_id, 'name': name},
+            parse_type=DeploymentAuthToken,
+        )
 
-    def update_deployment(self, deployment_id: str, description: str = None, auto_deploy: bool = None, skip_metrics_check: bool = None):
+    def update_deployment(
+        self, deployment_id: str, description: str = None, auto_deploy: bool = None, skip_metrics_check: bool = None
+    ):
         """Updates a deployment's properties.
 
         Args:
@@ -7356,7 +10817,12 @@ class ApiClient(ReadOnlyClient):
             description (str): The new description for the deployment.
             auto_deploy (bool): Flag to enable the automatic deployment when a new Model Version finishes training.
             skip_metrics_check (bool): Flag to skip metric regression with this current deployment. This field is only relevant when auto_deploy is on"""
-        return self._call_api('updateDeployment', 'PATCH', query_params={'deploymentId': deployment_id}, body={'description': description, 'autoDeploy': auto_deploy, 'skipMetricsCheck': skip_metrics_check})
+        return self._call_api(
+            'updateDeployment',
+            'PATCH',
+            query_params={'deploymentId': deployment_id},
+            body={'description': description, 'autoDeploy': auto_deploy, 'skipMetricsCheck': skip_metrics_check},
+        )
 
     def rename_deployment(self, deployment_id: str, name: str):
         """Updates a deployment's name
@@ -7375,9 +10841,13 @@ class ApiClient(ReadOnlyClient):
         Args:
             deployment_id (str): The unique ID associated with the deployment.
             enable (bool): Enable or disable the autoDeploy property of the deployment."""
-        return self._call_api('setAutoDeployment', 'POST', query_params={'deploymentId': deployment_id}, body={'enable': enable})
+        return self._call_api(
+            'setAutoDeployment', 'POST', query_params={'deploymentId': deployment_id}, body={'enable': enable}
+        )
 
-    def set_deployment_model_version(self, deployment_id: str, model_version: str, algorithm: str = None, model_deployment_config: dict = None):
+    def set_deployment_model_version(
+        self, deployment_id: str, model_version: str, algorithm: str = None, model_deployment_config: dict = None
+    ):
         """Promotes a model version and/or algorithm to be the active served deployment version
 
         Args:
@@ -7385,7 +10855,12 @@ class ApiClient(ReadOnlyClient):
             model_version (str): A unique identifier for the model version.
             algorithm (str): The algorithm to use for the model version. If not specified, the algorithm will be inferred from the model version.
             model_deployment_config (dict): The deployment configuration for the model to deploy."""
-        return self._call_api('setDeploymentModelVersion', 'PATCH', query_params={'deploymentId': deployment_id}, body={'modelVersion': model_version, 'algorithm': algorithm, 'modelDeploymentConfig': model_deployment_config})
+        return self._call_api(
+            'setDeploymentModelVersion',
+            'PATCH',
+            query_params={'deploymentId': deployment_id},
+            body={'modelVersion': model_version, 'algorithm': algorithm, 'modelDeploymentConfig': model_deployment_config},
+        )
 
     def set_deployment_feature_group_version(self, deployment_id: str, feature_group_version: str):
         """Promotes a feature group version to be served in the deployment.
@@ -7393,7 +10868,12 @@ class ApiClient(ReadOnlyClient):
         Args:
             deployment_id (str): Unique string identifier for the deployment.
             feature_group_version (str): Unique string identifier for the feature group version."""
-        return self._call_api('setDeploymentFeatureGroupVersion', 'PATCH', query_params={'deploymentId': deployment_id}, body={'featureGroupVersion': feature_group_version})
+        return self._call_api(
+            'setDeploymentFeatureGroupVersion',
+            'PATCH',
+            query_params={'deploymentId': deployment_id},
+            body={'featureGroupVersion': feature_group_version},
+        )
 
     def set_deployment_prediction_operator_version(self, deployment_id: str, prediction_operator_version: str):
         """Promotes a prediction operator version to be served in the deployment.
@@ -7401,7 +10881,12 @@ class ApiClient(ReadOnlyClient):
         Args:
             deployment_id (str): Unique string identifier for the deployment.
             prediction_operator_version (str): Unique string identifier for the prediction operator version."""
-        return self._call_api('setDeploymentPredictionOperatorVersion', 'PATCH', query_params={'deploymentId': deployment_id}, body={'predictionOperatorVersion': prediction_operator_version})
+        return self._call_api(
+            'setDeploymentPredictionOperatorVersion',
+            'PATCH',
+            query_params={'deploymentId': deployment_id},
+            body={'predictionOperatorVersion': prediction_operator_version},
+        )
 
     def start_deployment(self, deployment_id: str):
         """Restarts the specified deployment that was previously suspended.
@@ -7431,16 +10916,32 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token to delete."""
         return self._call_api('deleteDeploymentToken', 'DELETE', query_params={'deploymentToken': deployment_token})
 
-    def set_deployment_feature_group_export_file_connector_output(self, deployment_id: str, file_format: str = None, output_location: str = None):
+    def set_deployment_feature_group_export_file_connector_output(
+        self, deployment_id: str, file_format: str = None, output_location: str = None
+    ):
         """Sets the export output for the Feature Group Deployment to be a file connector.
 
         Args:
             deployment_id (str): The ID of the deployment for which the export type is set.
             file_format (str): The type of export output, either CSV or JSON.
             output_location (str): The file connector (cloud) location where the output should be exported."""
-        return self._call_api('setDeploymentFeatureGroupExportFileConnectorOutput', 'POST', query_params={'deploymentId': deployment_id}, body={'fileFormat': file_format, 'outputLocation': output_location})
+        return self._call_api(
+            'setDeploymentFeatureGroupExportFileConnectorOutput',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={'fileFormat': file_format, 'outputLocation': output_location},
+        )
 
-    def set_deployment_feature_group_export_database_connector_output(self, deployment_id: str, database_connector_id: str, object_name: str, write_mode: str, database_feature_mapping: dict, id_column: str = None, additional_id_columns: list = None):
+    def set_deployment_feature_group_export_database_connector_output(
+        self,
+        deployment_id: str,
+        database_connector_id: str,
+        object_name: str,
+        write_mode: str,
+        database_feature_mapping: dict,
+        id_column: str = None,
+        additional_id_columns: list = None,
+    ):
         """Sets the export output for the Feature Group Deployment to a Database connector.
 
         Args:
@@ -7451,16 +10952,32 @@ class ApiClient(ReadOnlyClient):
             database_feature_mapping (dict): The column/feature pairs mapping the features to the database columns.
             id_column (str): The id column to use as the upsert key.
             additional_id_columns (list): For database connectors which support it, a list of additional ID columns to use as a complex key for upserting."""
-        return self._call_api('setDeploymentFeatureGroupExportDatabaseConnectorOutput', 'POST', query_params={'deploymentId': deployment_id}, body={'databaseConnectorId': database_connector_id, 'objectName': object_name, 'writeMode': write_mode, 'databaseFeatureMapping': database_feature_mapping, 'idColumn': id_column, 'additionalIdColumns': additional_id_columns})
+        return self._call_api(
+            'setDeploymentFeatureGroupExportDatabaseConnectorOutput',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={
+                'databaseConnectorId': database_connector_id,
+                'objectName': object_name,
+                'writeMode': write_mode,
+                'databaseFeatureMapping': database_feature_mapping,
+                'idColumn': id_column,
+                'additionalIdColumns': additional_id_columns,
+            },
+        )
 
     def remove_deployment_feature_group_export_output(self, deployment_id: str):
         """Removes the export type that is set for the Feature Group Deployment
 
         Args:
             deployment_id (str): The ID of the deployment for which the export type is set."""
-        return self._call_api('removeDeploymentFeatureGroupExportOutput', 'POST', query_params={'deploymentId': deployment_id}, body={})
+        return self._call_api(
+            'removeDeploymentFeatureGroupExportOutput', 'POST', query_params={'deploymentId': deployment_id}, body={}
+        )
 
-    def set_default_prediction_arguments(self, deployment_id: str, prediction_arguments: Union[dict, PredictionArguments], set_as_override: bool = False) -> Deployment:
+    def set_default_prediction_arguments(
+        self, deployment_id: str, prediction_arguments: Union[dict, PredictionArguments], set_as_override: bool = False
+    ) -> Deployment:
         """Sets the deployment config.
 
         Args:
@@ -7470,9 +10987,21 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Deployment: description of the updated deployment."""
-        return self._call_api('setDefaultPredictionArguments', 'POST', query_params={'deploymentId': deployment_id}, body={'predictionArguments': prediction_arguments, 'setAsOverride': set_as_override}, parse_type=Deployment)
+        return self._call_api(
+            'setDefaultPredictionArguments',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={'predictionArguments': prediction_arguments, 'setAsOverride': set_as_override},
+            parse_type=Deployment,
+        )
 
-    def create_deployment_alert(self, deployment_id: str, alert_name: str, condition_config: Union[dict, AlertConditionConfig], action_config: Union[dict, AlertActionConfig]) -> MonitorAlert:
+    def create_deployment_alert(
+        self,
+        deployment_id: str,
+        alert_name: str,
+        condition_config: Union[dict, AlertConditionConfig],
+        action_config: Union[dict, AlertActionConfig],
+    ) -> MonitorAlert:
         """Create a deployment alert for the given conditions.
 
         Only support batch prediction usage now.
@@ -7486,9 +11015,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             MonitorAlert: Object describing the deployment alert."""
-        return self._call_api('createDeploymentAlert', 'POST', query_params={'deploymentId': deployment_id}, body={'alertName': alert_name, 'conditionConfig': condition_config, 'actionConfig': action_config}, parse_type=MonitorAlert)
+        return self._call_api(
+            'createDeploymentAlert',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={'alertName': alert_name, 'conditionConfig': condition_config, 'actionConfig': action_config},
+            parse_type=MonitorAlert,
+        )
 
-    def create_realtime_monitor(self, deployment_id: str, realtime_monitor_schedule: str = None, lookback_time: int = None) -> RealtimeMonitor:
+    def create_realtime_monitor(
+        self, deployment_id: str, realtime_monitor_schedule: str = None, lookback_time: int = None
+    ) -> RealtimeMonitor:
         """Real time monitors compute and monitor metrics of real time prediction data.
 
         Args:
@@ -7498,9 +11035,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             RealtimeMonitor: Object describing the real-time monitor."""
-        return self._call_api('createRealtimeMonitor', 'POST', query_params={'deploymentId': deployment_id}, body={'realtimeMonitorSchedule': realtime_monitor_schedule, 'lookbackTime': lookback_time}, parse_type=RealtimeMonitor)
+        return self._call_api(
+            'createRealtimeMonitor',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={'realtimeMonitorSchedule': realtime_monitor_schedule, 'lookbackTime': lookback_time},
+            parse_type=RealtimeMonitor,
+        )
 
-    def update_realtime_monitor(self, realtime_monitor_id: str, realtime_monitor_schedule: str = None, lookback_time: float = None) -> RealtimeMonitor:
+    def update_realtime_monitor(
+        self, realtime_monitor_id: str, realtime_monitor_schedule: str = None, lookback_time: float = None
+    ) -> RealtimeMonitor:
         """Update the real-time monitor associated with the real-time monitor id.
 
         Args:
@@ -7510,7 +11055,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             RealtimeMonitor: Object describing the realtime monitor."""
-        return self._call_api('updateRealtimeMonitor', 'POST', query_params={}, body={'realtimeMonitorId': realtime_monitor_id, 'realtimeMonitorSchedule': realtime_monitor_schedule, 'lookbackTime': lookback_time}, parse_type=RealtimeMonitor)
+        return self._call_api(
+            'updateRealtimeMonitor',
+            'POST',
+            query_params={},
+            body={
+                'realtimeMonitorId': realtime_monitor_id,
+                'realtimeMonitorSchedule': realtime_monitor_schedule,
+                'lookbackTime': lookback_time,
+            },
+            parse_type=RealtimeMonitor,
+        )
 
     def delete_realtime_monitor(self, realtime_monitor_id: str):
         """Delete the real-time monitor associated with the real-time monitor id.
@@ -7519,7 +11074,22 @@ class ApiClient(ReadOnlyClient):
             realtime_monitor_id (str): Unique string identifier for the real-time monitor."""
         return self._call_api('deleteRealtimeMonitor', 'DELETE', query_params={'realtimeMonitorId': realtime_monitor_id})
 
-    def create_refresh_policy(self, name: str, cron: str, refresh_type: str, project_id: str = None, dataset_ids: List = [], feature_group_id: str = None, model_ids: List = [], deployment_ids: List = [], batch_prediction_ids: List = [], model_monitor_ids: List = [], notebook_id: str = None, prediction_operator_id: str = None, feature_group_export_config: Union[dict, FeatureGroupExportConfig] = None) -> RefreshPolicy:
+    def create_refresh_policy(
+        self,
+        name: str,
+        cron: str,
+        refresh_type: str,
+        project_id: str = None,
+        dataset_ids: List = [],
+        feature_group_id: str = None,
+        model_ids: List = [],
+        deployment_ids: List = [],
+        batch_prediction_ids: List = [],
+        model_monitor_ids: List = [],
+        notebook_id: str = None,
+        prediction_operator_id: str = None,
+        feature_group_export_config: Union[dict, FeatureGroupExportConfig] = None,
+    ) -> RefreshPolicy:
         """Creates a refresh policy with a particular cron pattern and refresh type. The cron is specified in UTC time.
 
         A refresh policy allows for the scheduling of a set of actions at regular intervals. This can be useful for periodically updating data that needs to be re-imported into the project for retraining.
@@ -7542,7 +11112,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             RefreshPolicy: The created refresh policy."""
-        return self._call_api('createRefreshPolicy', 'POST', query_params={}, body={'name': name, 'cron': cron, 'refreshType': refresh_type, 'projectId': project_id, 'datasetIds': dataset_ids, 'featureGroupId': feature_group_id, 'modelIds': model_ids, 'deploymentIds': deployment_ids, 'batchPredictionIds': batch_prediction_ids, 'modelMonitorIds': model_monitor_ids, 'notebookId': notebook_id, 'predictionOperatorId': prediction_operator_id, 'featureGroupExportConfig': feature_group_export_config}, parse_type=RefreshPolicy)
+        return self._call_api(
+            'createRefreshPolicy',
+            'POST',
+            query_params={},
+            body={
+                'name': name,
+                'cron': cron,
+                'refreshType': refresh_type,
+                'projectId': project_id,
+                'datasetIds': dataset_ids,
+                'featureGroupId': feature_group_id,
+                'modelIds': model_ids,
+                'deploymentIds': deployment_ids,
+                'batchPredictionIds': batch_prediction_ids,
+                'modelMonitorIds': model_monitor_ids,
+                'notebookId': notebook_id,
+                'predictionOperatorId': prediction_operator_id,
+                'featureGroupExportConfig': feature_group_export_config,
+            },
+            parse_type=RefreshPolicy,
+        )
 
     def delete_refresh_policy(self, refresh_policy_id: str):
         """Delete a refresh policy.
@@ -7572,7 +11162,13 @@ class ApiClient(ReadOnlyClient):
             refresh_policy_id (str): Unique string identifier associated with the refresh policy to be run."""
         return self._call_api('runRefreshPolicy', 'POST', query_params={}, body={'refreshPolicyId': refresh_policy_id})
 
-    def update_refresh_policy(self, refresh_policy_id: str, name: str = None, cron: str = None, feature_group_export_config: Union[dict, FeatureGroupExportConfig] = None) -> RefreshPolicy:
+    def update_refresh_policy(
+        self,
+        refresh_policy_id: str,
+        name: str = None,
+        cron: str = None,
+        feature_group_export_config: Union[dict, FeatureGroupExportConfig] = None,
+    ) -> RefreshPolicy:
         """Update the name or cron string of a refresh policy
 
         Args:
@@ -7583,9 +11179,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             RefreshPolicy: Updated refresh policy."""
-        return self._call_api('updateRefreshPolicy', 'POST', query_params={}, body={'refreshPolicyId': refresh_policy_id, 'name': name, 'cron': cron, 'featureGroupExportConfig': feature_group_export_config}, parse_type=RefreshPolicy)
+        return self._call_api(
+            'updateRefreshPolicy',
+            'POST',
+            query_params={},
+            body={
+                'refreshPolicyId': refresh_policy_id,
+                'name': name,
+                'cron': cron,
+                'featureGroupExportConfig': feature_group_export_config,
+            },
+            parse_type=RefreshPolicy,
+        )
 
-    def lookup_features(self, deployment_id: str, query_data: dict, limit_results: int = None, result_columns: list = None) -> Dict:
+    def lookup_features(
+        self, deployment_id: str, query_data: dict, limit_results: int = None, result_columns: list = None
+    ) -> Dict:
         """Returns the feature group deployed in the feature store project.
 
         Requires an API key (or signed-in session) of the organization that owns the deployment; a deployment token alone is not accepted.
@@ -7596,7 +11205,12 @@ class ApiClient(ReadOnlyClient):
             query_data (dict): A dictionary where the key is the column name (e.g. a column with name 'user_id' in your dataset) mapped to the column mapping USER_ID that uniquely identifies the entity against which a prediction is performed and the value is the unique value of the same entity.
             limit_results (int): If provided, will limit the number of results to the value specified.
             result_columns (list): If provided, will limit the columns present in each result to the columns specified in this list."""
-        return self._call_api('lookupFeatures', 'POST', query_params={'deploymentId': deployment_id}, body={'queryData': query_data, 'limitResults': limit_results, 'resultColumns': result_columns})
+        return self._call_api(
+            'lookupFeatures',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={'queryData': query_data, 'limitResults': limit_results, 'resultColumns': result_columns},
+        )
 
     def predict(self, deployment_token: str, deployment_id: str, query_data: dict = None, **kwargs) -> Dict:
         """Returns a prediction for Predictive Modeling
@@ -7605,9 +11219,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): A deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website.
             deployment_id (str): A unique identifier for a deployment created under the project.
             query_data (dict): A dictionary where the key is the column name (e.g. a column with name 'user_id' in the dataset) mapped to the column mapping USER_ID that uniquely identifies the entity against which a prediction is performed, and the value is the unique value of the same entity."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predict', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id, **kwargs}, body={'queryData': query_data, **kwargs}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predict',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id, **kwargs},
+            body={'queryData': query_data, **kwargs},
+            server_override=prediction_url,
+        )
 
     def predict_multiple(self, deployment_token: str, deployment_id: str, query_data: list) -> Dict:
         """Returns a list of predictions for predictive modeling.
@@ -7616,9 +11235,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website.
             deployment_id (str): The unique identifier for a deployment created under the project.
             query_data (list): A list of dictionaries, where the 'key' is the column name (e.g. a column with name 'user_id' in the dataset) mapped to the column mapping USER_ID that uniquely identifies the entity against which a prediction is performed, and the 'value' is the unique value of the same entity."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictMultiple', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictMultiple',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
     def predict_from_datasets(self, deployment_token: str, deployment_id: str, query_data: dict) -> Dict:
         """Returns a list of predictions for Predictive Modeling.
@@ -7627,11 +11251,23 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): The unique identifier for a deployment created under the project.
             query_data (dict): A dictionary where the 'key' is the source dataset name, and the 'value' is a list of records corresponding to the dataset rows."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictFromDatasets', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictFromDatasets',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
-    def predict_lead(self, deployment_token: str, deployment_id: str, query_data: dict, explain_predictions: bool = False, explainer_type: str = None) -> Dict:
+    def predict_lead(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        explain_predictions: bool = False,
+        explainer_type: str = None,
+    ) -> Dict:
         """Returns the probability of a user being a lead based on their interaction with the service/product and their own attributes (e.g. income, assets, credit score, etc.). Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'user_id' mapped to mapping 'LEAD_ID' in our system).
 
         Args:
@@ -7640,11 +11276,23 @@ class ApiClient(ReadOnlyClient):
             query_data (dict): A dictionary containing user attributes and/or user's interaction data with the product/service (e.g. number of clicks, items in cart, etc.).
             explain_predictions (bool): Will explain predictions for leads
             explainer_type (str): Type of explainer to use for explanations"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictLead', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'explainPredictions': explain_predictions, 'explainerType': explainer_type}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictLead',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data, 'explainPredictions': explain_predictions, 'explainerType': explainer_type},
+            server_override=prediction_url,
+        )
 
-    def predict_churn(self, deployment_token: str, deployment_id: str, query_data: dict, explain_predictions: bool = False, explainer_type: str = None) -> Dict:
+    def predict_churn(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        explain_predictions: bool = False,
+        explainer_type: str = None,
+    ) -> Dict:
         """Returns the probability of a user to churn out in response to their interactions with the item/product/service. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'churn_result' mapped to mapping 'CHURNED_YN' in our system).
 
         Args:
@@ -7653,9 +11301,14 @@ class ApiClient(ReadOnlyClient):
             query_data (dict): This will be a dictionary where the 'key' will be the column name (e.g. a column with name 'user_id' in your dataset) mapped to the column mapping USER_ID that uniquely identifies the entity against which a prediction is performed and the 'value' will be the unique value of the same entity.
             explain_predictions (bool): Will explain predictions for churn
             explainer_type (str): Type of explainer to use for explanations"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictChurn', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'explainPredictions': explain_predictions, 'explainerType': explainer_type}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictChurn',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data, 'explainPredictions': explain_predictions, 'explainerType': explainer_type},
+            server_override=prediction_url,
+        )
 
     def predict_takeover(self, deployment_token: str, deployment_id: str, query_data: dict) -> Dict:
         """Returns a probability for each class label associated with the types of fraud or a 'yes' or 'no' type label for the possibility of fraud. Note that the inputs to this method, wherever applicable, will be the column names in the dataset mapped to the column mappings in our system (e.g., column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
@@ -7664,9 +11317,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside an application or website.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): A dictionary containing account activity characteristics (e.g., login id, login duration, login type, IP address, etc.)."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictTakeover', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictTakeover',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
     def predict_fraud(self, deployment_token: str, deployment_id: str, query_data: dict) -> Dict:
         """Returns the probability of a transaction performed under a specific account being fraudulent or not. Note that the inputs to this method, wherever applicable, should be the column names in your dataset mapped to the column mappings in our system (e.g. column 'account_number' mapped to the mapping 'ACCOUNT_ID' in our system).
@@ -7675,11 +11333,28 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): A unique identifier to a deployment created under the project.
             query_data (dict): A dictionary containing transaction attributes (e.g. credit card type, transaction location, transaction amount, etc.)."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictFraud', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictFraud',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
-    def predict_class(self, deployment_token: str, deployment_id: str, query_data: dict, threshold: float = None, threshold_class: str = None, thresholds: Dict = None, explain_predictions: bool = False, fixed_features: list = None, nested: str = None, explainer_type: str = None) -> Dict:
+    def predict_class(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        threshold: float = None,
+        threshold_class: str = None,
+        thresholds: Dict = None,
+        explain_predictions: bool = False,
+        fixed_features: list = None,
+        nested: str = None,
+        explainer_type: str = None,
+    ) -> Dict:
         """Returns a classification prediction
 
         Args:
@@ -7693,11 +11368,34 @@ class ApiClient(ReadOnlyClient):
             fixed_features (list): A set of input features to treat as constant for explanations - only honored when the explainer type is KERNEL_EXPLAINER
             nested (str): If specified generates prediction delta for each index of the specified nested feature.
             explainer_type (str): The type of explainer to use."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictClass', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'threshold': threshold, 'thresholdClass': threshold_class, 'thresholds': thresholds, 'explainPredictions': explain_predictions, 'fixedFeatures': fixed_features, 'nested': nested, 'explainerType': explainer_type}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictClass',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'threshold': threshold,
+                'thresholdClass': threshold_class,
+                'thresholds': thresholds,
+                'explainPredictions': explain_predictions,
+                'fixedFeatures': fixed_features,
+                'nested': nested,
+                'explainerType': explainer_type,
+            },
+            server_override=prediction_url,
+        )
 
-    def predict_target(self, deployment_token: str, deployment_id: str, query_data: dict, explain_predictions: bool = False, fixed_features: list = None, nested: str = None, explainer_type: str = None) -> Dict:
+    def predict_target(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        explain_predictions: bool = False,
+        fixed_features: list = None,
+        nested: str = None,
+        explainer_type: str = None,
+    ) -> Dict:
         """Returns a prediction from a classification or regression model. Optionally, includes explanations.
 
         Args:
@@ -7708,11 +11406,24 @@ class ApiClient(ReadOnlyClient):
             fixed_features (list): Set of input features to treat as constant for explanations - only honored when the explainer type is KERNEL_EXPLAINER
             nested (str): If specified, generates prediction delta for each index of the specified nested feature.
             explainer_type (str): The type of explainer to use."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictTarget', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'explainPredictions': explain_predictions, 'fixedFeatures': fixed_features, 'nested': nested, 'explainerType': explainer_type}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictTarget',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'explainPredictions': explain_predictions,
+                'fixedFeatures': fixed_features,
+                'nested': nested,
+                'explainerType': explainer_type,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_anomalies(self, deployment_token: str, deployment_id: str, threshold: float = None, histogram: bool = False) -> io.BytesIO:
+    def get_anomalies(
+        self, deployment_token: str, deployment_id: str, threshold: float = None, histogram: bool = False
+    ) -> io.BytesIO:
         """Returns a list of anomalies from the training dataset.
 
         Args:
@@ -7720,11 +11431,25 @@ class ApiClient(ReadOnlyClient):
             deployment_id (str): The unique identifier to a deployment created under the project.
             threshold (float): The threshold score of what is an anomaly. Valid values are between 0.8 and 0.99.
             histogram (bool): If True, will return a histogram of the distribution of all points."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getAnomalies', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'threshold': threshold, 'histogram': histogram}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getAnomalies',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'threshold': threshold, 'histogram': histogram},
+            server_override=prediction_url,
+        )
 
-    def get_timeseries_anomalies(self, deployment_token: str, deployment_id: str, start_timestamp: str = None, end_timestamp: str = None, query_data: dict = None, get_all_item_data: bool = False, series_ids: List = None) -> Dict:
+    def get_timeseries_anomalies(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        start_timestamp: str = None,
+        end_timestamp: str = None,
+        query_data: dict = None,
+        get_all_item_data: bool = False,
+        series_ids: List = None,
+    ) -> Dict:
         """Returns a list of anomalous timestamps from the training dataset.
 
         Args:
@@ -7735,9 +11460,20 @@ class ApiClient(ReadOnlyClient):
             query_data (dict): additional data on which anomaly detection has to be performed, it can either be a single record or list of records or a json string representing list of records
             get_all_item_data (bool): set this to true if anomaly detection has to be performed on all the data related to input ids
             series_ids (List): list of series ids on which the anomaly detection has to be performed"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getTimeseriesAnomalies', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'startTimestamp': start_timestamp, 'endTimestamp': end_timestamp, 'queryData': query_data, 'getAllItemData': get_all_item_data, 'seriesIds': series_ids}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getTimeseriesAnomalies',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'startTimestamp': start_timestamp,
+                'endTimestamp': end_timestamp,
+                'queryData': query_data,
+                'getAllItemData': get_all_item_data,
+                'seriesIds': series_ids,
+            },
+            server_override=prediction_url,
+        )
 
     def is_anomaly(self, deployment_token: str, deployment_id: str, query_data: dict = None) -> Dict:
         """Returns a list of anomaly attributes based on login information for a specified account. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
@@ -7746,9 +11482,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): The input data for the prediction."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('isAnomaly', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'isAnomaly',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
     def get_event_anomaly_score(self, deployment_token: str, deployment_id: str, query_data: dict = None) -> Dict:
         """Returns an anomaly score for an event.
@@ -7757,11 +11498,27 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): The input data for the prediction."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getEventAnomalyScore', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getEventAnomalyScore',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
-    def get_forecast(self, deployment_token: str, deployment_id: str, query_data: dict, future_data: list = None, num_predictions: int = None, prediction_start: str = None, explain_predictions: bool = False, explainer_type: str = None, get_item_data: bool = False) -> Dict:
+    def get_forecast(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        future_data: list = None,
+        num_predictions: int = None,
+        prediction_start: str = None,
+        explain_predictions: bool = False,
+        explainer_type: str = None,
+        get_item_data: bool = False,
+    ) -> Dict:
         """Returns a list of forecasts for a given entity under the specified project deployment. Note that the inputs to the deployed model will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'holiday_yn' mapped to mapping 'FUTURE' in our system).
 
         Args:
@@ -7774,11 +11531,33 @@ class ApiClient(ReadOnlyClient):
             explain_predictions (bool): Will explain predictions for forecasting
             explainer_type (str): Type of explainer to use for explanations
             get_item_data (bool): Will return the data corresponding to items in query"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getForecast', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'futureData': future_data, 'numPredictions': num_predictions, 'predictionStart': prediction_start, 'explainPredictions': explain_predictions, 'explainerType': explainer_type, 'getItemData': get_item_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getForecast',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'futureData': future_data,
+                'numPredictions': num_predictions,
+                'predictionStart': prediction_start,
+                'explainPredictions': explain_predictions,
+                'explainerType': explainer_type,
+                'getItemData': get_item_data,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_k_nearest(self, deployment_token: str, deployment_id: str, vector: list, k: int = None, distance: str = None, include_score: bool = False, catalog_id: str = None) -> Dict:
+    def get_k_nearest(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        vector: list,
+        k: int = None,
+        distance: str = None,
+        include_score: bool = False,
+        catalog_id: str = None,
+    ) -> Dict:
         """Returns the k nearest neighbors for the provided embedding vector.
 
         Args:
@@ -7789,9 +11568,14 @@ class ApiClient(ReadOnlyClient):
             distance (str): Specify the distance function to use. Options include “dot“, “cosine“, “euclidean“, and “manhattan“. Default = “dot“
             include_score (bool): If True, will return the score alongside the resulting embedding value.
             catalog_id (str): An optional parameter honored only for embeddings that provide a catalog id"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getKNearest', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'vector': vector, 'k': k, 'distance': distance, 'includeScore': include_score, 'catalogId': catalog_id}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getKNearest',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'vector': vector, 'k': k, 'distance': distance, 'includeScore': include_score, 'catalogId': catalog_id},
+            server_override=prediction_url,
+        )
 
     def get_multiple_k_nearest(self, deployment_token: str, deployment_id: str, queries: list):
         """Returns the k nearest neighbors for the queries provided.
@@ -7800,11 +11584,18 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): The unique identifier to a deployment created under the project.
             queries (list): List of mappings of format {"catalogId": "cat0", "vectors": [...], "k": 20, "distance": "euclidean"}. See `getKNearest` for additional information about the supported parameters."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getMultipleKNearest', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queries': queries}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getMultipleKNearest',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queries': queries},
+            server_override=prediction_url,
+        )
 
-    def get_labels(self, deployment_token: str, deployment_id: str, query_data: dict, return_extracted_entities: bool = False) -> Dict:
+    def get_labels(
+        self, deployment_token: str, deployment_id: str, query_data: dict, return_extracted_entities: bool = False
+    ) -> Dict:
         """Returns a list of scored labels for a document.
 
         Args:
@@ -7812,11 +11603,25 @@ class ApiClient(ReadOnlyClient):
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): Dictionary where key is "Content" and value is the text from which entities are to be extracted.
             return_extracted_entities (bool): (Optional) If True, will return the extracted entities in simpler format"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getLabels', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'returnExtractedEntities': return_extracted_entities}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getLabels',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data, 'returnExtractedEntities': return_extracted_entities},
+            server_override=prediction_url,
+        )
 
-    def get_entities_from_pdf(self, deployment_token: str, deployment_id: str, pdf: io.TextIOBase = None, doc_id: str = None, return_extracted_features: bool = False, verbose: bool = False, save_extracted_features: bool = None) -> Dict:
+    def get_entities_from_pdf(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        pdf: io.TextIOBase = None,
+        doc_id: str = None,
+        return_extracted_features: bool = False,
+        verbose: bool = False,
+        save_extracted_features: bool = None,
+    ) -> Dict:
         """Extracts text from the provided PDF and returns a list of recognized labels and their scores.
 
         Args:
@@ -7827,11 +11632,41 @@ class ApiClient(ReadOnlyClient):
             return_extracted_features (bool): (Optional) If True, will return all extracted features (e.g. all tokens in a page) from the PDF. Default is False.
             verbose (bool): (Optional) If True, will return all the extracted tokens probabilities for all the trained labels. Default is False.
             save_extracted_features (bool): (Optional) If True, will save extracted features (i.e. page tokens) so that they can be fetched using the prediction docId. Default is False."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getEntitiesFromPDF', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={'docId': json.dumps(doc_id) if (doc_id is not None and not isinstance(doc_id, str)) else doc_id, 'returnExtractedFeatures': json.dumps(return_extracted_features) if (return_extracted_features is not None and not isinstance(return_extracted_features, str)) else return_extracted_features, 'verbose': json.dumps(verbose) if (verbose is not None and not isinstance(verbose, str)) else verbose, 'saveExtractedFeatures': json.dumps(save_extracted_features) if (save_extracted_features is not None and not isinstance(save_extracted_features, str)) else save_extracted_features}, files={'pdf': pdf}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getEntitiesFromPDF',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={
+                'docId': json.dumps(doc_id) if (doc_id is not None and not isinstance(doc_id, str)) else doc_id,
+                'returnExtractedFeatures': json.dumps(return_extracted_features)
+                if (return_extracted_features is not None and not isinstance(return_extracted_features, str))
+                else return_extracted_features,
+                'verbose': json.dumps(verbose) if (verbose is not None and not isinstance(verbose, str)) else verbose,
+                'saveExtractedFeatures': json.dumps(save_extracted_features)
+                if (save_extracted_features is not None and not isinstance(save_extracted_features, str))
+                else save_extracted_features,
+            },
+            files={'pdf': pdf},
+            server_override=prediction_url,
+        )
 
-    def get_recommendations(self, deployment_token: str, deployment_id: str, query_data: dict, num_items: int = None, page: int = None, exclude_item_ids: list = None, score_field: str = None, scaling_factors: list = None, restrict_items: list = None, exclude_items: list = None, explore_fraction: float = None, diversity_attribute_name: str = None, diversity_max_results_per_value: int = None) -> Dict:
+    def get_recommendations(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        num_items: int = None,
+        page: int = None,
+        exclude_item_ids: list = None,
+        score_field: str = None,
+        scaling_factors: list = None,
+        restrict_items: list = None,
+        exclude_items: list = None,
+        explore_fraction: float = None,
+        diversity_attribute_name: str = None,
+        diversity_max_results_per_value: int = None,
+    ) -> Dict:
         """Returns a list of recommendations for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'time' mapped to mapping 'TIMESTAMP' in our system).
 
         Args:
@@ -7847,11 +11682,36 @@ class ApiClient(ReadOnlyClient):
             explore_fraction (float): Explore fraction.
             diversity_attribute_name (str): item attribute column name which is used to ensure diversity of prediction results.
             diversity_max_results_per_value (int): maximum number of results per value of diversity_attribute_name."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getRecommendations', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'numItems': num_items, 'page': page, 'excludeItemIds': exclude_item_ids, 'scoreField': score_field, 'scalingFactors': scaling_factors, 'restrictItems': restrict_items, 'excludeItems': exclude_items, 'exploreFraction': explore_fraction, 'diversityAttributeName': diversity_attribute_name, 'diversityMaxResultsPerValue': diversity_max_results_per_value}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getRecommendations',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'numItems': num_items,
+                'page': page,
+                'excludeItemIds': exclude_item_ids,
+                'scoreField': score_field,
+                'scalingFactors': scaling_factors,
+                'restrictItems': restrict_items,
+                'excludeItems': exclude_items,
+                'exploreFraction': explore_fraction,
+                'diversityAttributeName': diversity_attribute_name,
+                'diversityMaxResultsPerValue': diversity_max_results_per_value,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_personalized_ranking(self, deployment_token: str, deployment_id: str, query_data: dict, preserve_ranks: list = None, preserve_unknown_items: bool = False, scaling_factors: list = None) -> Dict:
+    def get_personalized_ranking(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        preserve_ranks: list = None,
+        preserve_unknown_items: bool = False,
+        scaling_factors: list = None,
+    ) -> Dict:
         """Returns a list of items with personalized promotions for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
         Args:
@@ -7861,11 +11721,32 @@ class ApiClient(ReadOnlyClient):
             preserve_ranks (list): List of dictionaries of format {"column": "col0", "values": ["value0, value1"]}, where the ranks of items in query_data is preserved for all the items in "col0" with values, "value0" and "value1". This option is useful when the desired items are being recommended in the desired order and the ranks for those items need to be kept unchanged during recommendation generation.
             preserve_unknown_items (bool): If true, any items that are unknown to the model, will not be reranked, and the original position in the query will be preserved.
             scaling_factors (list): It allows you to bias the model towards certain items. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1"], "factor": 1.1}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1"]" in reference to which the model recommendations need to be biased; and the key, "factor" takes the factor by which the item scores are adjusted. Let's take an example where the input to scaling_factors is [{"column": "VehicleType", "values": ["SUV", "Sedan"], "factor": 1.4}]. After we apply the model to get item probabilities, for every SUV and Sedan in the list, we will multiply the respective probability by 1.1 before sorting. This is particularly useful if there's a type of item that might be less popular but you want to promote it or there's an item that always comes up and you want to demote it."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getPersonalizedRanking', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'preserveRanks': preserve_ranks, 'preserveUnknownItems': preserve_unknown_items, 'scalingFactors': scaling_factors}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getPersonalizedRanking',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'preserveRanks': preserve_ranks,
+                'preserveUnknownItems': preserve_unknown_items,
+                'scalingFactors': scaling_factors,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_ranked_items(self, deployment_token: str, deployment_id: str, query_data: dict, preserve_ranks: list = None, preserve_unknown_items: bool = False, score_field: str = None, scaling_factors: list = None, diversity_attribute_name: str = None, diversity_max_results_per_value: int = None) -> Dict:
+    def get_ranked_items(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        preserve_ranks: list = None,
+        preserve_unknown_items: bool = False,
+        score_field: str = None,
+        scaling_factors: list = None,
+        diversity_attribute_name: str = None,
+        diversity_max_results_per_value: int = None,
+    ) -> Dict:
         """Returns a list of re-ranked items for a selected user when a list of items is required to be reranked according to the user's preferences. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
         Args:
@@ -7878,11 +11759,34 @@ class ApiClient(ReadOnlyClient):
             scaling_factors (list): It allows you to bias the model towards certain items. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1"], "factor": 1.1}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1"]" in reference to which the model recommendations need to be biased; and the key, "factor" takes the factor by which the item scores are adjusted. Let's take an example where the input to scaling_factors is [{"column": "VehicleType", "values": ["SUV", "Sedan"], "factor": 1.4}]. After we apply the model to get item probabilities, for every SUV and Sedan in the list, we will multiply the respective probability by 1.1 before sorting. This is particularly useful if there is a type of item that might be less popular but you want to promote it or there is an item that always comes up and you want to demote it.
             diversity_attribute_name (str): item attribute column name which is used to ensure diversity of prediction results.
             diversity_max_results_per_value (int): maximum number of results per value of diversity_attribute_name."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getRankedItems', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'preserveRanks': preserve_ranks, 'preserveUnknownItems': preserve_unknown_items, 'scoreField': score_field, 'scalingFactors': scaling_factors, 'diversityAttributeName': diversity_attribute_name, 'diversityMaxResultsPerValue': diversity_max_results_per_value}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getRankedItems',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'preserveRanks': preserve_ranks,
+                'preserveUnknownItems': preserve_unknown_items,
+                'scoreField': score_field,
+                'scalingFactors': scaling_factors,
+                'diversityAttributeName': diversity_attribute_name,
+                'diversityMaxResultsPerValue': diversity_max_results_per_value,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_related_items(self, deployment_token: str, deployment_id: str, query_data: dict, num_items: int = None, page: int = None, scaling_factors: list = None, restrict_items: list = None, exclude_items: list = None) -> Dict:
+    def get_related_items(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        num_items: int = None,
+        page: int = None,
+        scaling_factors: list = None,
+        restrict_items: list = None,
+        exclude_items: list = None,
+    ) -> Dict:
         """Returns a list of related items for a given item under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
         Args:
@@ -7894,11 +11798,37 @@ class ApiClient(ReadOnlyClient):
             scaling_factors (list): It allows you to bias the model towards certain items. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1"], "factor": 1.1}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1"]" in reference to which the model recommendations need to be biased; and the key, "factor" takes the factor by which the item scores are adjusted.  Let's take an example where the input to scaling_factors is [{"column": "VehicleType", "values": ["SUV", "Sedan"], "factor": 1.4}]. After we apply the model to get item probabilities, for every SUV and Sedan in the list, we will multiply the respective probability by 1.1 before sorting. This is particularly useful if there's a type of item that might be less popular but you want to promote it or there's an item that always comes up and you want to demote it.
             restrict_items (list): It allows you to restrict the recommendations to certain items. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1", "value3", ...]}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1", "value3", ...]" to which to restrict the recommendations to. Let's take an example where the input to restrict_items is [{"column": "VehicleType", "values": ["SUV", "Sedan"]}]. This input will restrict the recommendations to SUVs and Sedans. This type of restriction is particularly useful if there's a list of items that you know is of use in some particular scenario and you want to restrict the recommendations only to that list.
             exclude_items (list): It allows you to exclude certain items from the list of recommendations. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1", ...]}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1"]" to exclude from the recommendations. Let's take an example where the input to exclude_items is [{"column": "VehicleType", "values": ["SUV", "Sedan"]}]. The resulting recommendation list will exclude all SUVs and Sedans. This is particularly useful if there's a list of items that you know is of no use in some particular scenario and you don't want to show those items present in that list."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getRelatedItems', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'numItems': num_items, 'page': page, 'scalingFactors': scaling_factors, 'restrictItems': restrict_items, 'excludeItems': exclude_items}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getRelatedItems',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'numItems': num_items,
+                'page': page,
+                'scalingFactors': scaling_factors,
+                'restrictItems': restrict_items,
+                'excludeItems': exclude_items,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_chat_response(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, user_info: dict = None, exclude_thinking_segments: bool = False) -> Dict:
+    def get_chat_response(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        messages: list,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = None,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        user_info: dict = None,
+        exclude_thinking_segments: bool = False,
+    ) -> Dict:
         """Return a chat response which continues the conversation based on the input messages and search results.
 
         Args:
@@ -7912,11 +11842,41 @@ class ApiClient(ReadOnlyClient):
             search_score_cutoff (float): Cutoff for the document retriever score. Matching search results below this score will be ignored.
             chat_config (dict): A dictionary specifying the query chat config override.
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token)
-        return self._call_api('getChatResponse', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'messages': messages, 'llmName': llm_name, 'numCompletionTokens': num_completion_tokens, 'systemMessage': system_message, 'temperature': temperature, 'filterKeyValues': filter_key_values, 'searchScoreCutoff': search_score_cutoff, 'chatConfig': chat_config, 'userInfo': user_info, 'excludeThinkingSegments': exclude_thinking_segments}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
+        return self._call_api(
+            'getChatResponse',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'messages': messages,
+                'llmName': llm_name,
+                'numCompletionTokens': num_completion_tokens,
+                'systemMessage': system_message,
+                'temperature': temperature,
+                'filterKeyValues': filter_key_values,
+                'searchScoreCutoff': search_score_cutoff,
+                'chatConfig': chat_config,
+                'userInfo': user_info,
+                'excludeThinkingSegments': exclude_thinking_segments,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_chat_response_with_binary_data(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, exclude_thinking_segments: bool = False, attachments: None = None) -> Dict:
+    def get_chat_response_with_binary_data(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        messages: list,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = None,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        exclude_thinking_segments: bool = False,
+        attachments: None = None,
+    ) -> Dict:
         """Return a chat response which continues the conversation based on the input messages and search results.
 
         Args:
@@ -7931,11 +11891,59 @@ class ApiClient(ReadOnlyClient):
             chat_config (dict): A dictionary specifying the query chat config override.
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False.
             attachments (None): A dictionary of binary data to use to answer the queries."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token)
-        return self._call_api('getChatResponseWithBinaryData', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={'messages': json.dumps(messages) if (messages is not None and not isinstance(messages, str)) else messages, 'llmName': json.dumps(llm_name) if (llm_name is not None and not isinstance(llm_name, str)) else llm_name, 'numCompletionTokens': json.dumps(num_completion_tokens) if (num_completion_tokens is not None and not isinstance(num_completion_tokens, str)) else num_completion_tokens, 'systemMessage': json.dumps(system_message) if (system_message is not None and not isinstance(system_message, str)) else system_message, 'temperature': json.dumps(temperature) if (temperature is not None and not isinstance(temperature, str)) else temperature, 'filterKeyValues': json.dumps(filter_key_values) if (filter_key_values is not None and not isinstance(filter_key_values, str)) else filter_key_values, 'searchScoreCutoff': json.dumps(search_score_cutoff) if (search_score_cutoff is not None and not isinstance(search_score_cutoff, str)) else search_score_cutoff, 'chatConfig': json.dumps(chat_config) if (chat_config is not None and not isinstance(chat_config, str)) else chat_config, 'excludeThinkingSegments': json.dumps(exclude_thinking_segments) if (exclude_thinking_segments is not None and not isinstance(exclude_thinking_segments, str)) else exclude_thinking_segments}, files=attachments, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
+        return self._call_api(
+            'getChatResponseWithBinaryData',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={
+                'messages': json.dumps(messages) if (messages is not None and not isinstance(messages, str)) else messages,
+                'llmName': json.dumps(llm_name) if (llm_name is not None and not isinstance(llm_name, str)) else llm_name,
+                'numCompletionTokens': json.dumps(num_completion_tokens)
+                if (num_completion_tokens is not None and not isinstance(num_completion_tokens, str))
+                else num_completion_tokens,
+                'systemMessage': json.dumps(system_message)
+                if (system_message is not None and not isinstance(system_message, str))
+                else system_message,
+                'temperature': json.dumps(temperature)
+                if (temperature is not None and not isinstance(temperature, str))
+                else temperature,
+                'filterKeyValues': json.dumps(filter_key_values)
+                if (filter_key_values is not None and not isinstance(filter_key_values, str))
+                else filter_key_values,
+                'searchScoreCutoff': json.dumps(search_score_cutoff)
+                if (search_score_cutoff is not None and not isinstance(search_score_cutoff, str))
+                else search_score_cutoff,
+                'chatConfig': json.dumps(chat_config)
+                if (chat_config is not None and not isinstance(chat_config, str))
+                else chat_config,
+                'excludeThinkingSegments': json.dumps(exclude_thinking_segments)
+                if (exclude_thinking_segments is not None and not isinstance(exclude_thinking_segments, str))
+                else exclude_thinking_segments,
+            },
+            files=attachments,
+            server_override=prediction_url,
+        )
 
-    def get_conversation_response(self, deployment_id: str, message: str, deployment_token: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, doc_infos: list = None, user_info: dict = None, execute_usercode_tool: bool = False, exclude_thinking_segments: bool = False) -> Dict:
+    def get_conversation_response(
+        self,
+        deployment_id: str,
+        message: str,
+        deployment_token: str,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = None,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        doc_infos: list = None,
+        user_info: dict = None,
+        execute_usercode_tool: bool = False,
+        exclude_thinking_segments: bool = False,
+    ) -> Dict:
         """Return a conversation response which continues the conversation based on the input message and deployment conversation id (if exists).
 
         Args:
@@ -7953,11 +11961,47 @@ class ApiClient(ReadOnlyClient):
             doc_infos (list): An optional list of documents use for the conversation. A keyword 'doc_id' is expected to be present in each document for retrieving contents from docstore.
             execute_usercode_tool (bool): If True, will return the tool output in the response.
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token)
-        return self._call_api('getConversationResponse', 'POST', query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token}, body={'message': message, 'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id, 'llmName': llm_name, 'numCompletionTokens': num_completion_tokens, 'systemMessage': system_message, 'temperature': temperature, 'filterKeyValues': filter_key_values, 'searchScoreCutoff': search_score_cutoff, 'chatConfig': chat_config, 'docInfos': doc_infos, 'userInfo': user_info, 'executeUsercodeTool': execute_usercode_tool, 'excludeThinkingSegments': exclude_thinking_segments}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
+        return self._call_api(
+            'getConversationResponse',
+            'POST',
+            query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token},
+            body={
+                'message': message,
+                'deploymentConversationId': deployment_conversation_id,
+                'externalSessionId': external_session_id,
+                'llmName': llm_name,
+                'numCompletionTokens': num_completion_tokens,
+                'systemMessage': system_message,
+                'temperature': temperature,
+                'filterKeyValues': filter_key_values,
+                'searchScoreCutoff': search_score_cutoff,
+                'chatConfig': chat_config,
+                'docInfos': doc_infos,
+                'userInfo': user_info,
+                'executeUsercodeTool': execute_usercode_tool,
+                'excludeThinkingSegments': exclude_thinking_segments,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_conversation_response_with_binary_data(self, deployment_id: str, deployment_token: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, exclude_thinking_segments: bool = False, attachments: None = None) -> Dict:
+    def get_conversation_response_with_binary_data(
+        self,
+        deployment_id: str,
+        deployment_token: str,
+        message: str,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = None,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        exclude_thinking_segments: bool = False,
+        attachments: None = None,
+    ) -> Dict:
         """Return a conversation response which continues the conversation based on the input message and deployment conversation id (if exists).
 
         Args:
@@ -7974,9 +12018,45 @@ class ApiClient(ReadOnlyClient):
             chat_config (dict): A dictionary specifiying the query chat config override.
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False.
             attachments (None): A dictionary of binary data to use to answer the queries."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token)
-        return self._call_api('getConversationResponseWithBinaryData', 'POST', query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token}, data={'message': json.dumps(message) if (message is not None and not isinstance(message, str)) else message, 'deploymentConversationId': json.dumps(deployment_conversation_id) if (deployment_conversation_id is not None and not isinstance(deployment_conversation_id, str)) else deployment_conversation_id, 'externalSessionId': json.dumps(external_session_id) if (external_session_id is not None and not isinstance(external_session_id, str)) else external_session_id, 'llmName': json.dumps(llm_name) if (llm_name is not None and not isinstance(llm_name, str)) else llm_name, 'numCompletionTokens': json.dumps(num_completion_tokens) if (num_completion_tokens is not None and not isinstance(num_completion_tokens, str)) else num_completion_tokens, 'systemMessage': json.dumps(system_message) if (system_message is not None and not isinstance(system_message, str)) else system_message, 'temperature': json.dumps(temperature) if (temperature is not None and not isinstance(temperature, str)) else temperature, 'filterKeyValues': json.dumps(filter_key_values) if (filter_key_values is not None and not isinstance(filter_key_values, str)) else filter_key_values, 'searchScoreCutoff': json.dumps(search_score_cutoff) if (search_score_cutoff is not None and not isinstance(search_score_cutoff, str)) else search_score_cutoff, 'chatConfig': json.dumps(chat_config) if (chat_config is not None and not isinstance(chat_config, str)) else chat_config, 'excludeThinkingSegments': json.dumps(exclude_thinking_segments) if (exclude_thinking_segments is not None and not isinstance(exclude_thinking_segments, str)) else exclude_thinking_segments}, files=attachments, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
+        return self._call_api(
+            'getConversationResponseWithBinaryData',
+            'POST',
+            query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token},
+            data={
+                'message': json.dumps(message) if (message is not None and not isinstance(message, str)) else message,
+                'deploymentConversationId': json.dumps(deployment_conversation_id)
+                if (deployment_conversation_id is not None and not isinstance(deployment_conversation_id, str))
+                else deployment_conversation_id,
+                'externalSessionId': json.dumps(external_session_id)
+                if (external_session_id is not None and not isinstance(external_session_id, str))
+                else external_session_id,
+                'llmName': json.dumps(llm_name) if (llm_name is not None and not isinstance(llm_name, str)) else llm_name,
+                'numCompletionTokens': json.dumps(num_completion_tokens)
+                if (num_completion_tokens is not None and not isinstance(num_completion_tokens, str))
+                else num_completion_tokens,
+                'systemMessage': json.dumps(system_message)
+                if (system_message is not None and not isinstance(system_message, str))
+                else system_message,
+                'temperature': json.dumps(temperature)
+                if (temperature is not None and not isinstance(temperature, str))
+                else temperature,
+                'filterKeyValues': json.dumps(filter_key_values)
+                if (filter_key_values is not None and not isinstance(filter_key_values, str))
+                else filter_key_values,
+                'searchScoreCutoff': json.dumps(search_score_cutoff)
+                if (search_score_cutoff is not None and not isinstance(search_score_cutoff, str))
+                else search_score_cutoff,
+                'chatConfig': json.dumps(chat_config)
+                if (chat_config is not None and not isinstance(chat_config, str))
+                else chat_config,
+                'excludeThinkingSegments': json.dumps(exclude_thinking_segments)
+                if (exclude_thinking_segments is not None and not isinstance(exclude_thinking_segments, str))
+                else exclude_thinking_segments,
+            },
+            files=attachments,
+            server_override=prediction_url,
+        )
 
     def get_deep_agent_response(self, message: str, deployment_conversation_id: str = None) -> Dict:
         """Return a DeepAgent response with generated files if any, based on the input message.
@@ -7984,7 +12064,14 @@ class ApiClient(ReadOnlyClient):
         Args:
             message (str): The user's message/task for DeepAgent to complete
             deployment_conversation_id (str): The unique identifier of a deployment conversation to continue. If not specified, a new one will be created."""
-        return self._proxy_request('getDeepAgentResponse', 'POST', query_params={}, body={'message': message, 'deploymentConversationId': deployment_conversation_id}, is_sync=True, timeout=4500)
+        return self._proxy_request(
+            'getDeepAgentResponse',
+            'POST',
+            query_params={},
+            body={'message': message, 'deploymentConversationId': deployment_conversation_id},
+            is_sync=True,
+            timeout=4500,
+        )
 
     def get_search_results(self, deployment_token: str, deployment_id: str, query_data: dict, num: int = 15) -> Dict:
         """Return the most relevant search results to the search query from the uploaded documents.
@@ -7994,9 +12081,14 @@ class ApiClient(ReadOnlyClient):
             deployment_id (str): A unique identifier of a deployment created under the project.
             query_data (dict): A dictionary where the key is "Content" and the value is the text from which entities are to be extracted.
             num (int): Number of search results to return."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getSearchResults', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'num': num}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getSearchResults',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data, 'num': num},
+            server_override=prediction_url,
+        )
 
     def get_sentiment(self, deployment_token: str, deployment_id: str, document: str) -> Dict:
         """Predicts sentiment on a document
@@ -8005,9 +12097,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): A token used to authenticate access to deployments created in this project. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): A unique string identifier for a deployment created under this project.
             document (str): The document to be analyzed for sentiment."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getSentiment', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'document': document}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getSentiment',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'document': document},
+            server_override=prediction_url,
+        )
 
     def get_entailment(self, deployment_token: str, deployment_id: str, document: str) -> Dict:
         """Predicts the classification of the document
@@ -8016,9 +12113,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             document (str): The document to be classified."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getEntailment', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'document': document}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getEntailment',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'document': document},
+            server_override=prediction_url,
+        )
 
     def get_classification(self, deployment_token: str, deployment_id: str, document: str) -> Dict:
         """Predicts the classification of the document
@@ -8027,9 +12129,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             document (str): The document to be classified."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getClassification', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'document': document}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getClassification',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'document': document},
+            server_override=prediction_url,
+        )
 
     def get_summary(self, deployment_token: str, deployment_id: str, query_data: dict) -> Dict:
         """Returns a JSON of the predicted summary for the given document. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'text' mapped to mapping 'DOCUMENT' in our system).
@@ -8038,9 +12145,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): Raw data dictionary containing the required document data - must have a key 'document' corresponding to a DOCUMENT type text as value."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getSummary', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getSummary',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
     def predict_language(self, deployment_token: str, deployment_id: str, query_data: str) -> Dict:
         """Predicts the language of the text
@@ -8049,11 +12161,24 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments within this project, making it safe to embed this model in an application or website.
             deployment_id (str): A unique string identifier for a deployment created under the project.
             query_data (str): The input string to detect."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictLanguage', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictLanguage',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
-    def get_assignments(self, deployment_token: str, deployment_id: str, query_data: dict, forced_assignments: dict = None, solve_time_limit_seconds: float = None, include_all_assignments: bool = False) -> Dict:
+    def get_assignments(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        forced_assignments: dict = None,
+        solve_time_limit_seconds: float = None,
+        include_all_assignments: bool = False,
+    ) -> Dict:
         """Get all positive assignments that match a query.
 
         Args:
@@ -8063,11 +12188,29 @@ class ApiClient(ReadOnlyClient):
             forced_assignments (dict): Set of assignments to force and resolve before returning query results.
             solve_time_limit_seconds (float): Maximum time in seconds to spend solving the query.
             include_all_assignments (bool): If True, will return all assignments, including assignments with value 0. Default is False."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getAssignments', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'forcedAssignments': forced_assignments, 'solveTimeLimitSeconds': solve_time_limit_seconds, 'includeAllAssignments': include_all_assignments}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getAssignments',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'forcedAssignments': forced_assignments,
+                'solveTimeLimitSeconds': solve_time_limit_seconds,
+                'includeAllAssignments': include_all_assignments,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_alternative_assignments(self, deployment_token: str, deployment_id: str, query_data: dict, add_constraints: list = None, solve_time_limit_seconds: float = None, best_alternate_only: bool = False) -> Dict:
+    def get_alternative_assignments(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict,
+        add_constraints: list = None,
+        solve_time_limit_seconds: float = None,
+        best_alternate_only: bool = False,
+    ) -> Dict:
         """Get alternative positive assignments for given query. Optimal assignments are ignored and the alternative assignments are returned instead.
 
         Args:
@@ -8077,22 +12220,46 @@ class ApiClient(ReadOnlyClient):
             add_constraints (list): List of constraints dict to apply to the query. The constraint dict should have the following keys: 1. query (dict): Specifies the set of assignment variables involved in the constraint. The format is same as query_data. 2. operator (str): Constraint operator '=' or '<=' or '>='. 3. constant (int): Constraint RHS constant value. 4. coefficient_column (str): Column in Assignment feature group to be used as coefficient for the assignment variables, optional and defaults to 1
             solve_time_limit_seconds (float): Maximum time in seconds to spend solving the query.
             best_alternate_only (bool): When True only the best alternate will be returned, when False multiple alternates are returned"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getAlternativeAssignments', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'addConstraints': add_constraints, 'solveTimeLimitSeconds': solve_time_limit_seconds, 'bestAlternateOnly': best_alternate_only}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getAlternativeAssignments',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'addConstraints': add_constraints,
+                'solveTimeLimitSeconds': solve_time_limit_seconds,
+                'bestAlternateOnly': best_alternate_only,
+            },
+            server_override=prediction_url,
+        )
 
-    def get_optimization_inputs_from_serialized(self, deployment_token: str, deployment_id: str, query_data: dict = None) -> Dict:
+    def get_optimization_inputs_from_serialized(
+        self, deployment_token: str, deployment_id: str, query_data: dict = None
+    ) -> Dict:
         """Get assignments for given query, with new inputs
 
         Args:
             deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
             deployment_id (str): The unique identifier of a deployment created under the project.
             query_data (dict): a dictionary with various key: value pairs corresponding to various updated FGs in the FG tree, which we want to update to compute new top level FGs for online solve. (query data will be dict of names: serialized dataframes)"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getOptimizationInputsFromSerialized', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getOptimizationInputsFromSerialized',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
-    def get_assignments_online_with_new_serialized_inputs(self, deployment_token: str, deployment_id: str, query_data: dict = None, solve_time_limit_seconds: float = None, optimality_gap_limit: float = None) -> Dict:
+    def get_assignments_online_with_new_serialized_inputs(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query_data: dict = None,
+        solve_time_limit_seconds: float = None,
+        optimality_gap_limit: float = None,
+    ) -> Dict:
         """Get assignments for given query, with new inputs
 
         Args:
@@ -8101,9 +12268,18 @@ class ApiClient(ReadOnlyClient):
             query_data (dict): a dictionary with assignment, constraint and constraint_equations_df (under these specific keys)
             solve_time_limit_seconds (float): Maximum time in seconds to spend solving the query.
             optimality_gap_limit (float): Optimality gap we want to come within, after which we accept the solution as valid. (0 means we only want an optimal solution). it is abs(best_solution_found - best_bound) / abs(best_solution_found)"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getAssignmentsOnlineWithNewSerializedInputs', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'solveTimeLimitSeconds': solve_time_limit_seconds, 'optimalityGapLimit': optimality_gap_limit}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getAssignmentsOnlineWithNewSerializedInputs',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'queryData': query_data,
+                'solveTimeLimitSeconds': solve_time_limit_seconds,
+                'optimalityGapLimit': optimality_gap_limit,
+            },
+            server_override=prediction_url,
+        )
 
     def check_constraints(self, deployment_token: str, deployment_id: str, query_data: dict) -> Dict:
         """Check for any constraints violated by the overrides.
@@ -8112,9 +12288,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
             deployment_id (str): The unique identifier for a deployment created under the project.
             query_data (dict): Assignment overrides to the solution."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('checkConstraints', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'checkConstraints',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
     def predict_with_binary_data(self, deployment_token: str, deployment_id: str, blob: io.TextIOBase) -> Dict:
         """Make predictions for a given blob, e.g. image, audio
@@ -8123,11 +12304,19 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
             deployment_id (str): A unique identifier to a deployment created under the project.
             blob (io.TextIOBase): The multipart/form-data of the data."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('predictWithBinaryData', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={}, files={'blob': blob}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'predictWithBinaryData',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={},
+            files={'blob': blob},
+            server_override=prediction_url,
+        )
 
-    def describe_image(self, deployment_token: str, deployment_id: str, image: io.TextIOBase, categories: list, top_n: int = None) -> Dict:
+    def describe_image(
+        self, deployment_token: str, deployment_id: str, image: io.TextIOBase, categories: list, top_n: int = None
+    ) -> Dict:
         """Describe the similarity between an image and a list of categories.
 
         Args:
@@ -8136,11 +12325,30 @@ class ApiClient(ReadOnlyClient):
             image (io.TextIOBase): Image to describe.
             categories (list): List of candidate categories to compare with the image.
             top_n (int): Return the N most similar categories."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('describeImage', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={'categories': json.dumps(categories) if (categories is not None and not isinstance(categories, str)) else categories, 'topN': json.dumps(top_n) if (top_n is not None and not isinstance(top_n, str)) else top_n}, files={'image': image}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'describeImage',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={
+                'categories': json.dumps(categories)
+                if (categories is not None and not isinstance(categories, str))
+                else categories,
+                'topN': json.dumps(top_n) if (top_n is not None and not isinstance(top_n, str)) else top_n,
+            },
+            files={'image': image},
+            server_override=prediction_url,
+        )
 
-    def get_text_from_document(self, deployment_token: str, deployment_id: str, document: io.TextIOBase = None, adjust_doc_orientation: bool = False, save_predicted_pdf: bool = False, save_extracted_features: bool = False) -> Dict:
+    def get_text_from_document(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        document: io.TextIOBase = None,
+        adjust_doc_orientation: bool = False,
+        save_predicted_pdf: bool = False,
+        save_extracted_features: bool = False,
+    ) -> Dict:
         """Generate text from a document
 
         Args:
@@ -8150,9 +12358,25 @@ class ApiClient(ReadOnlyClient):
             adjust_doc_orientation (bool): (Optional) whether to detect the document page orientation and rotate it if needed.
             save_predicted_pdf (bool): (Optional) If True, will save the predicted pdf bytes so that they can be fetched using the prediction docId. Default is False.
             save_extracted_features (bool): (Optional) If True, will save extracted features (i.e. page tokens) so that they can be fetched using the prediction docId. Default is False."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getTextFromDocument', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={'adjustDocOrientation': json.dumps(adjust_doc_orientation) if (adjust_doc_orientation is not None and not isinstance(adjust_doc_orientation, str)) else adjust_doc_orientation, 'savePredictedPdf': json.dumps(save_predicted_pdf) if (save_predicted_pdf is not None and not isinstance(save_predicted_pdf, str)) else save_predicted_pdf, 'saveExtractedFeatures': json.dumps(save_extracted_features) if (save_extracted_features is not None and not isinstance(save_extracted_features, str)) else save_extracted_features}, files={'document': document}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getTextFromDocument',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={
+                'adjustDocOrientation': json.dumps(adjust_doc_orientation)
+                if (adjust_doc_orientation is not None and not isinstance(adjust_doc_orientation, str))
+                else adjust_doc_orientation,
+                'savePredictedPdf': json.dumps(save_predicted_pdf)
+                if (save_predicted_pdf is not None and not isinstance(save_predicted_pdf, str))
+                else save_predicted_pdf,
+                'saveExtractedFeatures': json.dumps(save_extracted_features)
+                if (save_extracted_features is not None and not isinstance(save_extracted_features, str))
+                else save_extracted_features,
+            },
+            files={'document': document},
+            server_override=prediction_url,
+        )
 
     def transcribe_audio(self, deployment_token: str, deployment_id: str, audio: io.TextIOBase) -> Dict:
         """Transcribe the audio
@@ -8161,11 +12385,19 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to make predictions on deployments in this project, so it can be safely embedded in an application or website.
             deployment_id (str): The unique identifier of a deployment created under the project.
             audio (io.TextIOBase): The audio to transcribe."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('transcribeAudio', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={}, files={'audio': audio}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'transcribeAudio',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={},
+            files={'audio': audio},
+            server_override=prediction_url,
+        )
 
-    def classify_image(self, deployment_token: str, deployment_id: str, image: io.TextIOBase = None, doc_id: str = None) -> Dict:
+    def classify_image(
+        self, deployment_token: str, deployment_id: str, image: io.TextIOBase = None, doc_id: str = None
+    ) -> Dict:
         """Classify an image.
 
         Args:
@@ -8173,9 +12405,15 @@ class ApiClient(ReadOnlyClient):
             deployment_id (str): A unique string identifier to a deployment created under the project.
             image (io.TextIOBase): The binary data of the image to classify. One of image or doc_id must be specified.
             doc_id (str): The document ID of the image. One of image or doc_id must be specified."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('classifyImage', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={'docId': json.dumps(doc_id) if (doc_id is not None and not isinstance(doc_id, str)) else doc_id}, files={'image': image}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'classifyImage',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={'docId': json.dumps(doc_id) if (doc_id is not None and not isinstance(doc_id, str)) else doc_id},
+            files={'image': image},
+            server_override=prediction_url,
+        )
 
     def classify_pdf(self, deployment_token: str, deployment_id: str, pdf: io.TextIOBase = None) -> Dict:
         """Returns a classification prediction from a PDF
@@ -8184,9 +12422,15 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
             deployment_id (str): The unique identifier for a deployment created under the project.
             pdf (io.TextIOBase): (Optional) The pdf to predict on. One of pdf or docId must be specified."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('classifyPDF', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={}, files={'pdf': pdf}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'classifyPDF',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={},
+            files={'pdf': pdf},
+            server_override=prediction_url,
+        )
 
     def get_cluster(self, deployment_token: str, deployment_id: str, query_data: dict) -> Dict:
         """Predicts the cluster for given data.
@@ -8195,9 +12439,14 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             query_data (dict): A dictionary where each 'key' represents a column name and its corresponding 'value' represents the value of that column. For Timeseries Clustering, the 'key' should be ITEM_ID, and its value should represent a unique item ID that needs clustering."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getCluster', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getCluster',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'queryData': query_data},
+            server_override=prediction_url,
+        )
 
     def get_objects_from_image(self, deployment_token: str, deployment_id: str, image: io.TextIOBase) -> Dict:
         """Classify an image.
@@ -8206,9 +12455,15 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): A unique string identifier to a deployment created under the project.
             image (io.TextIOBase): The binary data of the image to detect objects from."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getObjectsFromImage', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={}, files={'image': image}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getObjectsFromImage',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={},
+            files={'image': image},
+            server_override=prediction_url,
+        )
 
     def score_image(self, deployment_token: str, deployment_id: str, image: io.TextIOBase) -> Dict:
         """Score on image.
@@ -8217,11 +12472,19 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): A unique string identifier to a deployment created under the project.
             image (io.TextIOBase): The binary data of the image to get the score."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('scoreImage', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={}, files={'image': image}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'scoreImage',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={},
+            files={'image': image},
+            server_override=prediction_url,
+        )
 
-    def transfer_style(self, deployment_token: str, deployment_id: str, source_image: io.TextIOBase, style_image: io.TextIOBase) -> io.BytesIO:
+    def transfer_style(
+        self, deployment_token: str, deployment_id: str, source_image: io.TextIOBase, style_image: io.TextIOBase
+    ) -> io.BytesIO:
         """Change the source image to adopt the visual style from the style image.
 
         Args:
@@ -8229,11 +12492,20 @@ class ApiClient(ReadOnlyClient):
             deployment_id (str): A unique identifier to a deployment created under the project.
             source_image (io.TextIOBase): The source image to apply the makeup.
             style_image (io.TextIOBase): The image that has the style as a reference."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('transferStyle', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={}, files={'sourceImage': source_image, 'styleImage': style_image}, streamable_response=True, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'transferStyle',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={},
+            files={'sourceImage': source_image, 'styleImage': style_image},
+            streamable_response=True,
+            server_override=prediction_url,
+        )
 
-    def execute_agent(self, deployment_token: str, deployment_id: str, arguments: list = None, keyword_arguments: dict = None) -> Dict:
+    def execute_agent(
+        self, deployment_token: str, deployment_id: str, arguments: list = None, keyword_arguments: dict = None
+    ) -> Dict:
         """Executes a deployed AI agent function using the arguments as keyword arguments to the agent execute function.
 
         Args:
@@ -8241,9 +12513,24 @@ class ApiClient(ReadOnlyClient):
             deployment_id (str): A unique string identifier for the deployment created under the project.
             arguments (list): Positional arguments to the agent execute function.
             keyword_arguments (dict): A dictionary where each 'key' represents the paramter name and its corresponding 'value' represents the value of that parameter for the agent execute function."""
-        return self._proxy_request('executeAgent', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'arguments': arguments, 'keywordArguments': keyword_arguments}, is_sync=True, timeout=1500)
+        return self._proxy_request(
+            'executeAgent',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'arguments': arguments, 'keywordArguments': keyword_arguments},
+            is_sync=True,
+            timeout=1500,
+        )
 
-    def get_matrix_agent_schema(self, deployment_token: str, deployment_id: str, query: str, doc_infos: list = None, deployment_conversation_id: str = None, external_session_id: str = None) -> Dict:
+    def get_matrix_agent_schema(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        query: str,
+        doc_infos: list = None,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+    ) -> Dict:
         """Executes a deployed AI agent function using the arguments as keyword arguments to the agent execute function.
 
         Args:
@@ -8253,11 +12540,33 @@ class ApiClient(ReadOnlyClient):
             doc_infos (list): An optional list of documents use for constructing the matrix. A keyword 'doc_id' is expected to be present in each document for retrieving contents from docstore.
             deployment_conversation_id (str): A unique string identifier for the deployment conversation used for the conversation.
             external_session_id (str): A unique string identifier for the session used for the conversation. If both deployment_conversation_id and external_session_id are not provided, a new session will be created."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getMatrixAgentSchema', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'query': query, 'docInfos': doc_infos, 'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id}, server_override=prediction_url, timeout=1500)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getMatrixAgentSchema',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'query': query,
+                'docInfos': doc_infos,
+                'deploymentConversationId': deployment_conversation_id,
+                'externalSessionId': external_session_id,
+            },
+            server_override=prediction_url,
+            timeout=1500,
+        )
 
-    def execute_conversation_agent(self, deployment_token: str, deployment_id: str, arguments: list = None, keyword_arguments: dict = None, deployment_conversation_id: str = None, external_session_id: str = None, regenerate: bool = False, doc_infos: list = None, agent_workflow_node_id: str = None) -> Dict:
+    def execute_conversation_agent(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        arguments: list = None,
+        keyword_arguments: dict = None,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        regenerate: bool = False,
+        doc_infos: list = None,
+        agent_workflow_node_id: str = None,
+    ) -> Dict:
         """Executes a deployed AI agent function using the arguments as keyword arguments to the agent execute function.
 
         Args:
@@ -8270,9 +12579,40 @@ class ApiClient(ReadOnlyClient):
             regenerate (bool): If True, will regenerate the response from the last query.
             doc_infos (list): An optional list of documents use for the conversation. A keyword 'doc_id' is expected to be present in each document for retrieving contents from docstore.
             agent_workflow_node_id (str): An optional agent workflow node id to trigger agent execution from an intermediate node."""
-        return self._proxy_request('executeSyncConversationAgent', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'arguments': arguments, 'keywordArguments': keyword_arguments, 'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id, 'regenerate': regenerate, 'docInfos': doc_infos, 'agentWorkflowNodeId': agent_workflow_node_id}, is_sync=True)
+        return self._proxy_request(
+            'executeSyncConversationAgent',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'arguments': arguments,
+                'keywordArguments': keyword_arguments,
+                'deploymentConversationId': deployment_conversation_id,
+                'externalSessionId': external_session_id,
+                'regenerate': regenerate,
+                'docInfos': doc_infos,
+                'agentWorkflowNodeId': agent_workflow_node_id,
+            },
+            is_sync=True,
+        )
 
-    def lookup_matches(self, deployment_token: str, deployment_id: str, data: str = None, filters: dict = None, num: int = None, result_columns: list = None, max_words: int = None, num_retrieval_margin_words: int = None, max_words_per_chunk: int = None, score_multiplier_column: str = None, min_score: float = None, required_phrases: list = None, filter_clause: str = None, crowding_limits: dict = None, include_text_search: bool = None) -> List[DocumentRetrieverLookupResult]:
+    def lookup_matches(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        data: str = None,
+        filters: dict = None,
+        num: int = None,
+        result_columns: list = None,
+        max_words: int = None,
+        num_retrieval_margin_words: int = None,
+        max_words_per_chunk: int = None,
+        score_multiplier_column: str = None,
+        min_score: float = None,
+        required_phrases: list = None,
+        filter_clause: str = None,
+        crowding_limits: dict = None,
+        include_text_search: bool = None,
+    ) -> List[DocumentRetrieverLookupResult]:
         """Lookup document retrievers and return the matching documents from the document retriever deployed with given query.
 
         Original documents are splitted into chunks and stored in the document retriever. This lookup function will return the relevant chunks
@@ -8299,9 +12639,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             list[DocumentRetrieverLookupResult]: The relevant documentation results found from the document retriever."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token)
-        return self._call_api('lookupMatches', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'data': data, 'filters': filters, 'num': num, 'resultColumns': result_columns, 'maxWords': max_words, 'numRetrievalMarginWords': num_retrieval_margin_words, 'maxWordsPerChunk': max_words_per_chunk, 'scoreMultiplierColumn': score_multiplier_column, 'minScore': min_score, 'requiredPhrases': required_phrases, 'filterClause': filter_clause, 'crowdingLimits': crowding_limits, 'includeTextSearch': include_text_search}, parse_type=DocumentRetrieverLookupResult, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
+        return self._call_api(
+            'lookupMatches',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={
+                'data': data,
+                'filters': filters,
+                'num': num,
+                'resultColumns': result_columns,
+                'maxWords': max_words,
+                'numRetrievalMarginWords': num_retrieval_margin_words,
+                'maxWordsPerChunk': max_words_per_chunk,
+                'scoreMultiplierColumn': score_multiplier_column,
+                'minScore': min_score,
+                'requiredPhrases': required_phrases,
+                'filterClause': filter_clause,
+                'crowdingLimits': crowding_limits,
+                'includeTextSearch': include_text_search,
+            },
+            parse_type=DocumentRetrieverLookupResult,
+            server_override=prediction_url,
+        )
 
     def get_completion(self, deployment_token: str, deployment_id: str, prompt: str) -> Dict:
         """Returns the finetuned LLM generated completion of the prompt.
@@ -8310,11 +12670,25 @@ class ApiClient(ReadOnlyClient):
             deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
             deployment_id (str): The unique identifier to a deployment created under the project.
             prompt (str): The prompt given to the finetuned LLM to generate the completion."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getCompletion', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'prompt': prompt}, server_override=prediction_url)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'getCompletion',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'prompt': prompt},
+            server_override=prediction_url,
+        )
 
-    def execute_agent_with_binary_data(self, deployment_token: str, deployment_id: str, arguments: list = None, keyword_arguments: dict = None, deployment_conversation_id: str = None, external_session_id: str = None, blobs: None = None) -> Dict:
+    def execute_agent_with_binary_data(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        arguments: list = None,
+        keyword_arguments: dict = None,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        blobs: None = None,
+    ) -> Dict:
         """Executes a deployed AI agent function with binary data as inputs.
 
         Args:
@@ -8328,11 +12702,39 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             AgentDataExecutionResult: The result of the agent execution"""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('executeAgentWithBinaryData', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={'arguments': json.dumps(arguments) if (arguments is not None and not isinstance(arguments, str)) else arguments, 'keywordArguments': json.dumps(keyword_arguments) if (keyword_arguments is not None and not isinstance(keyword_arguments, str)) else keyword_arguments, 'deploymentConversationId': json.dumps(deployment_conversation_id) if (deployment_conversation_id is not None and not isinstance(deployment_conversation_id, str)) else deployment_conversation_id, 'externalSessionId': json.dumps(external_session_id) if (external_session_id is not None and not isinstance(external_session_id, str)) else external_session_id}, parse_type=AgentDataExecutionResult, files=blobs, server_override=prediction_url, timeout=1500)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'executeAgentWithBinaryData',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            data={
+                'arguments': json.dumps(arguments)
+                if (arguments is not None and not isinstance(arguments, str))
+                else arguments,
+                'keywordArguments': json.dumps(keyword_arguments)
+                if (keyword_arguments is not None and not isinstance(keyword_arguments, str))
+                else keyword_arguments,
+                'deploymentConversationId': json.dumps(deployment_conversation_id)
+                if (deployment_conversation_id is not None and not isinstance(deployment_conversation_id, str))
+                else deployment_conversation_id,
+                'externalSessionId': json.dumps(external_session_id)
+                if (external_session_id is not None and not isinstance(external_session_id, str))
+                else external_session_id,
+            },
+            parse_type=AgentDataExecutionResult,
+            files=blobs,
+            server_override=prediction_url,
+            timeout=1500,
+        )
 
-    def start_autonomous_agent(self, deployment_token: str, deployment_id: str, arguments: list = None, keyword_arguments: dict = None, save_conversations: bool = True) -> Dict:
+    def start_autonomous_agent(
+        self,
+        deployment_token: str,
+        deployment_id: str,
+        arguments: list = None,
+        keyword_arguments: dict = None,
+        save_conversations: bool = True,
+    ) -> Dict:
         """Starts a deployed Autonomous agent associated with the given deployment_conversation_id using the arguments and keyword arguments as inputs for execute function of trigger node.
 
         Args:
@@ -8341,22 +12743,55 @@ class ApiClient(ReadOnlyClient):
             arguments (list): Positional arguments to the agent execute function.
             keyword_arguments (dict): A dictionary where each 'key' represents the parameter name and its corresponding 'value' represents the value of that parameter for the agent execute function.
             save_conversations (bool): If true then a new conversation will be created for every run of the workflow associated with the agent."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('startAutonomousAgent', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'arguments': arguments, 'keywordArguments': keyword_arguments, 'saveConversations': save_conversations}, server_override=prediction_url, timeout=1500)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'startAutonomousAgent',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'arguments': arguments, 'keywordArguments': keyword_arguments, 'saveConversations': save_conversations},
+            server_override=prediction_url,
+            timeout=1500,
+        )
 
-    def pause_autonomous_agent(self, deployment_token: str, deployment_id: str, deployment_conversation_id: str = None) -> Dict:
+    def pause_autonomous_agent(
+        self, deployment_token: str, deployment_id: str, deployment_conversation_id: str = None
+    ) -> Dict:
         """Pauses a deployed Autonomous agent associated with the given deployment_conversation_id.
 
         Args:
             deployment_token (str): The deployment token used to authenticate access to created deployments. Required for legacy autonomous agents, optional for daemon-based workflows.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             deployment_conversation_id (str): A unique string identifier for the deployment conversation. Required for legacy autonomous agents, optional for daemon-based workflows."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('pauseAutonomousAgent', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'deploymentConversationId': deployment_conversation_id}, server_override=prediction_url, timeout=1500)
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        return self._call_api(
+            'pauseAutonomousAgent',
+            'POST',
+            query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id},
+            body={'deploymentConversationId': deployment_conversation_id},
+            server_override=prediction_url,
+            timeout=1500,
+        )
 
-    def create_batch_prediction(self, deployment_id: str, table_name: str = None, name: str = None, global_prediction_args: Union[dict, BatchPredictionArgs] = None, batch_prediction_args: Union[dict, BatchPredictionArgs] = None, explanations: bool = False, output_format: str = None, output_location: str = None, database_connector_id: str = None, database_output_config: dict = None, refresh_schedule: str = None, csv_input_prefix: str = None, csv_prediction_prefix: str = None, csv_explanations_prefix: str = None, output_includes_metadata: bool = None, result_input_columns: list = None, input_feature_groups: dict = None) -> BatchPrediction:
+    def create_batch_prediction(
+        self,
+        deployment_id: str,
+        table_name: str = None,
+        name: str = None,
+        global_prediction_args: Union[dict, BatchPredictionArgs] = None,
+        batch_prediction_args: Union[dict, BatchPredictionArgs] = None,
+        explanations: bool = False,
+        output_format: str = None,
+        output_location: str = None,
+        database_connector_id: str = None,
+        database_output_config: dict = None,
+        refresh_schedule: str = None,
+        csv_input_prefix: str = None,
+        csv_prediction_prefix: str = None,
+        csv_explanations_prefix: str = None,
+        output_includes_metadata: bool = None,
+        result_input_columns: list = None,
+        input_feature_groups: dict = None,
+    ) -> BatchPrediction:
         """Creates a batch prediction job description for the given deployment.
 
         Args:
@@ -8378,7 +12813,30 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             BatchPrediction: The batch prediction description."""
-        return self._call_api('createBatchPrediction', 'POST', query_params={'deploymentId': deployment_id}, body={'tableName': table_name, 'name': name, 'globalPredictionArgs': global_prediction_args, 'batchPredictionArgs': batch_prediction_args, 'explanations': explanations, 'outputFormat': output_format, 'outputLocation': output_location, 'databaseConnectorId': database_connector_id, 'databaseOutputConfig': database_output_config, 'refreshSchedule': refresh_schedule, 'csvInputPrefix': csv_input_prefix, 'csvPredictionPrefix': csv_prediction_prefix, 'csvExplanationsPrefix': csv_explanations_prefix, 'outputIncludesMetadata': output_includes_metadata, 'resultInputColumns': result_input_columns, 'inputFeatureGroups': input_feature_groups}, parse_type=BatchPrediction)
+        return self._call_api(
+            'createBatchPrediction',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={
+                'tableName': table_name,
+                'name': name,
+                'globalPredictionArgs': global_prediction_args,
+                'batchPredictionArgs': batch_prediction_args,
+                'explanations': explanations,
+                'outputFormat': output_format,
+                'outputLocation': output_location,
+                'databaseConnectorId': database_connector_id,
+                'databaseOutputConfig': database_output_config,
+                'refreshSchedule': refresh_schedule,
+                'csvInputPrefix': csv_input_prefix,
+                'csvPredictionPrefix': csv_prediction_prefix,
+                'csvExplanationsPrefix': csv_explanations_prefix,
+                'outputIncludesMetadata': output_includes_metadata,
+                'resultInputColumns': result_input_columns,
+                'inputFeatureGroups': input_feature_groups,
+            },
+            parse_type=BatchPrediction,
+        )
 
     def start_batch_prediction(self, batch_prediction_id: str) -> BatchPredictionVersion:
         """Creates a new batch prediction version job for a given batch prediction job description.
@@ -8388,9 +12846,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             BatchPredictionVersion: The batch prediction version started by this method call."""
-        return self._call_api('startBatchPrediction', 'POST', query_params={}, body={'batchPredictionId': batch_prediction_id}, parse_type=BatchPredictionVersion)
+        return self._call_api(
+            'startBatchPrediction',
+            'POST',
+            query_params={},
+            body={'batchPredictionId': batch_prediction_id},
+            parse_type=BatchPredictionVersion,
+        )
 
-    def update_batch_prediction(self, batch_prediction_id: str, deployment_id: str = None, global_prediction_args: Union[dict, BatchPredictionArgs] = None, batch_prediction_args: Union[dict, BatchPredictionArgs] = None, explanations: bool = None, output_format: str = None, csv_input_prefix: str = None, csv_prediction_prefix: str = None, csv_explanations_prefix: str = None, output_includes_metadata: bool = None, result_input_columns: list = None, name: str = None) -> BatchPrediction:
+    def update_batch_prediction(
+        self,
+        batch_prediction_id: str,
+        deployment_id: str = None,
+        global_prediction_args: Union[dict, BatchPredictionArgs] = None,
+        batch_prediction_args: Union[dict, BatchPredictionArgs] = None,
+        explanations: bool = None,
+        output_format: str = None,
+        csv_input_prefix: str = None,
+        csv_prediction_prefix: str = None,
+        csv_explanations_prefix: str = None,
+        output_includes_metadata: bool = None,
+        result_input_columns: list = None,
+        name: str = None,
+    ) -> BatchPrediction:
         """Update a batch prediction job description.
 
         Args:
@@ -8407,9 +12885,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             BatchPrediction: The batch prediction."""
-        return self._call_api('updateBatchPrediction', 'POST', query_params={'deploymentId': deployment_id}, body={'batchPredictionId': batch_prediction_id, 'globalPredictionArgs': global_prediction_args, 'batchPredictionArgs': batch_prediction_args, 'explanations': explanations, 'outputFormat': output_format, 'csvInputPrefix': csv_input_prefix, 'csvPredictionPrefix': csv_prediction_prefix, 'csvExplanationsPrefix': csv_explanations_prefix, 'outputIncludesMetadata': output_includes_metadata, 'resultInputColumns': result_input_columns, 'name': name}, parse_type=BatchPrediction)
+        return self._call_api(
+            'updateBatchPrediction',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={
+                'batchPredictionId': batch_prediction_id,
+                'globalPredictionArgs': global_prediction_args,
+                'batchPredictionArgs': batch_prediction_args,
+                'explanations': explanations,
+                'outputFormat': output_format,
+                'csvInputPrefix': csv_input_prefix,
+                'csvPredictionPrefix': csv_prediction_prefix,
+                'csvExplanationsPrefix': csv_explanations_prefix,
+                'outputIncludesMetadata': output_includes_metadata,
+                'resultInputColumns': result_input_columns,
+                'name': name,
+            },
+            parse_type=BatchPrediction,
+        )
 
-    def set_batch_prediction_file_connector_output(self, batch_prediction_id: str, output_format: str = None, output_location: str = None) -> BatchPrediction:
+    def set_batch_prediction_file_connector_output(
+        self, batch_prediction_id: str, output_format: str = None, output_location: str = None
+    ) -> BatchPrediction:
         """Updates the file connector output configuration of the batch prediction
 
         Args:
@@ -8419,9 +12917,21 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             BatchPrediction: The batch prediction description."""
-        return self._call_api('setBatchPredictionFileConnectorOutput', 'POST', query_params={}, body={'batchPredictionId': batch_prediction_id, 'outputFormat': output_format, 'outputLocation': output_location}, parse_type=BatchPrediction)
+        return self._call_api(
+            'setBatchPredictionFileConnectorOutput',
+            'POST',
+            query_params={},
+            body={
+                'batchPredictionId': batch_prediction_id,
+                'outputFormat': output_format,
+                'outputLocation': output_location,
+            },
+            parse_type=BatchPrediction,
+        )
 
-    def set_batch_prediction_database_connector_output(self, batch_prediction_id: str, database_connector_id: str = None, database_output_config: dict = None) -> BatchPrediction:
+    def set_batch_prediction_database_connector_output(
+        self, batch_prediction_id: str, database_connector_id: str = None, database_output_config: dict = None
+    ) -> BatchPrediction:
         """Updates the database connector output configuration of the batch prediction
 
         Args:
@@ -8431,7 +12941,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             BatchPrediction: Description of the batch prediction."""
-        return self._call_api('setBatchPredictionDatabaseConnectorOutput', 'POST', query_params={}, body={'batchPredictionId': batch_prediction_id, 'databaseConnectorId': database_connector_id, 'databaseOutputConfig': database_output_config}, parse_type=BatchPrediction)
+        return self._call_api(
+            'setBatchPredictionDatabaseConnectorOutput',
+            'POST',
+            query_params={},
+            body={
+                'batchPredictionId': batch_prediction_id,
+                'databaseConnectorId': database_connector_id,
+                'databaseOutputConfig': database_output_config,
+            },
+            parse_type=BatchPrediction,
+        )
 
     def set_batch_prediction_feature_group_output(self, batch_prediction_id: str, table_name: str) -> BatchPrediction:
         """Creates a feature group and sets it as the batch prediction output.
@@ -8442,7 +12962,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             BatchPrediction: Batch prediction after the output has been applied."""
-        return self._call_api('setBatchPredictionFeatureGroupOutput', 'POST', query_params={}, body={'batchPredictionId': batch_prediction_id, 'tableName': table_name}, parse_type=BatchPrediction)
+        return self._call_api(
+            'setBatchPredictionFeatureGroupOutput',
+            'POST',
+            query_params={},
+            body={'batchPredictionId': batch_prediction_id, 'tableName': table_name},
+            parse_type=BatchPrediction,
+        )
 
     def set_batch_prediction_output_to_console(self, batch_prediction_id: str) -> BatchPrediction:
         """Sets the batch prediction output to the console, clearing both the file connector and database connector configurations.
@@ -8452,9 +12978,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             BatchPrediction: The batch prediction description."""
-        return self._call_api('setBatchPredictionOutputToConsole', 'POST', query_params={}, body={'batchPredictionId': batch_prediction_id}, parse_type=BatchPrediction)
+        return self._call_api(
+            'setBatchPredictionOutputToConsole',
+            'POST',
+            query_params={},
+            body={'batchPredictionId': batch_prediction_id},
+            parse_type=BatchPrediction,
+        )
 
-    def set_batch_prediction_feature_group(self, batch_prediction_id: str, feature_group_type: str, feature_group_id: str = None) -> BatchPrediction:
+    def set_batch_prediction_feature_group(
+        self, batch_prediction_id: str, feature_group_type: str, feature_group_id: str = None
+    ) -> BatchPrediction:
         """Sets the batch prediction input feature group.
 
         Args:
@@ -8464,7 +12998,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             BatchPrediction: Description of the batch prediction."""
-        return self._call_api('setBatchPredictionFeatureGroup', 'POST', query_params={}, body={'batchPredictionId': batch_prediction_id, 'featureGroupType': feature_group_type, 'featureGroupId': feature_group_id}, parse_type=BatchPrediction)
+        return self._call_api(
+            'setBatchPredictionFeatureGroup',
+            'POST',
+            query_params={},
+            body={
+                'batchPredictionId': batch_prediction_id,
+                'featureGroupType': feature_group_type,
+                'featureGroupId': feature_group_id,
+            },
+            parse_type=BatchPrediction,
+        )
 
     def set_batch_prediction_dataset_remap(self, batch_prediction_id: str, dataset_id_remap: dict) -> BatchPrediction:
         """For the purpose of this batch prediction, will swap out datasets in the training feature groups
@@ -8475,7 +13019,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             BatchPrediction: Batch prediction object."""
-        return self._call_api('setBatchPredictionDatasetRemap', 'POST', query_params={}, body={'batchPredictionId': batch_prediction_id, 'datasetIdRemap': dataset_id_remap}, parse_type=BatchPrediction)
+        return self._call_api(
+            'setBatchPredictionDatasetRemap',
+            'POST',
+            query_params={},
+            body={'batchPredictionId': batch_prediction_id, 'datasetIdRemap': dataset_id_remap},
+            parse_type=BatchPrediction,
+        )
 
     def delete_batch_prediction(self, batch_prediction_id: str):
         """Deletes a batch prediction and associated data, such as associated monitors.
@@ -8484,7 +13034,9 @@ class ApiClient(ReadOnlyClient):
             batch_prediction_id (str): Unique string identifier of the batch prediction."""
         return self._call_api('deleteBatchPrediction', 'DELETE', query_params={'batchPredictionId': batch_prediction_id})
 
-    def upsert_item_embeddings(self, streaming_token: str, model_id: str, item_id: str, vector: list, catalog_id: str = None):
+    def upsert_item_embeddings(
+        self, streaming_token: str, model_id: str, item_id: str, vector: list, catalog_id: str = None
+    ):
         """Upserts an embedding vector for an item id for a model_id.
 
         Args:
@@ -8493,9 +13045,14 @@ class ApiClient(ReadOnlyClient):
             item_id (str): The item id for which its embeddings will be upserted.
             vector (list): The embedding vector.
             catalog_id (str): The name of the catalog in the model to update."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, model_id=model_id)
-        return self._call_api('upsertItemEmbeddings', 'POST', query_params={'streamingToken': streaming_token}, body={'modelId': model_id, 'itemId': item_id, 'vector': vector, 'catalogId': catalog_id}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, model_id=model_id)
+        return self._call_api(
+            'upsertItemEmbeddings',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'modelId': model_id, 'itemId': item_id, 'vector': vector, 'catalogId': catalog_id},
+            server_override=prediction_url,
+        )
 
     def delete_item_embeddings(self, streaming_token: str, model_id: str, item_ids: list, catalog_id: str = None):
         """Deletes KNN embeddings for a list of item IDs for a given model ID.
@@ -8505,9 +13062,14 @@ class ApiClient(ReadOnlyClient):
             model_id (str): A unique string identifier for the model from which to delete item embeddings.
             item_ids (list): A list of item IDs whose embeddings will be deleted.
             catalog_id (str): An optional name to specify which catalog in a model to update."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, model_id=model_id)
-        return self._call_api('deleteItemEmbeddings', 'POST', query_params={'streamingToken': streaming_token}, body={'modelId': model_id, 'itemIds': item_ids, 'catalogId': catalog_id}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, model_id=model_id)
+        return self._call_api(
+            'deleteItemEmbeddings',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'modelId': model_id, 'itemIds': item_ids, 'catalogId': catalog_id},
+            server_override=prediction_url,
+        )
 
     def upsert_multiple_item_embeddings(self, streaming_token: str, model_id: str, upserts: list, catalog_id: str = None):
         """Upserts a knn embedding for multiple item ids for a model_id.
@@ -8517,9 +13079,14 @@ class ApiClient(ReadOnlyClient):
             model_id (str): The unique string identifier of the model to upsert item embeddings to.
             upserts (list): A list of dictionaries of the form {'itemId': ..., 'vector': [...]} for each upsert.
             catalog_id (str): Name of the catalog in the model to update."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, model_id=model_id)
-        return self._call_api('upsertMultipleItemEmbeddings', 'POST', query_params={'streamingToken': streaming_token}, body={'modelId': model_id, 'upserts': upserts, 'catalogId': catalog_id}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, model_id=model_id)
+        return self._call_api(
+            'upsertMultipleItemEmbeddings',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'modelId': model_id, 'upserts': upserts, 'catalogId': catalog_id},
+            server_override=prediction_url,
+        )
 
     def append_data(self, feature_group_id: str, streaming_token: str, data: dict):
         """Appends new data into the feature group for a given lookup key recordId. For online feature groups, a value is generated for the primary key if the data does not include one.
@@ -8528,9 +13095,14 @@ class ApiClient(ReadOnlyClient):
             feature_group_id (str): Unique string identifier for the streaming or online feature group to record data to.
             streaming_token (str): The streaming token for authenticating requests.
             data (dict): The data to record as a JSON object."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, feature_group_id=feature_group_id)
-        return self._call_api('appendData', 'POST', query_params={'streamingToken': streaming_token}, body={'featureGroupId': feature_group_id, 'data': data}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, feature_group_id=feature_group_id)
+        return self._call_api(
+            'appendData',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'featureGroupId': feature_group_id, 'data': data},
+            server_override=prediction_url,
+        )
 
     def append_multiple_data(self, feature_group_id: str, streaming_token: str, data: list):
         """Appends new data into the feature group for a given lookup key recordId. For online feature groups, a value is generated for the primary key if a row does not include one.
@@ -8539,11 +13111,18 @@ class ApiClient(ReadOnlyClient):
             feature_group_id (str): Unique string identifier of the streaming or online feature group to record data to.
             streaming_token (str): Streaming token for authenticating requests.
             data (list): Data to record, as a list of JSON objects."""
-        prediction_url = self._get_streaming_endpoint(
-            streaming_token, feature_group_id=feature_group_id)
-        return self._call_api('appendMultipleData', 'POST', query_params={'streamingToken': streaming_token}, body={'featureGroupId': feature_group_id, 'data': data}, server_override=prediction_url)
+        prediction_url = self._get_streaming_endpoint(streaming_token, feature_group_id=feature_group_id)
+        return self._call_api(
+            'appendMultipleData',
+            'POST',
+            query_params={'streamingToken': streaming_token},
+            body={'featureGroupId': feature_group_id, 'data': data},
+            server_override=prediction_url,
+        )
 
-    def upsert_data(self, feature_group_id: str, data: dict, streaming_token: str = None, blobs: None = None) -> FeatureGroupRow:
+    def upsert_data(
+        self, feature_group_id: str, data: dict, streaming_token: str = None, blobs: None = None
+    ) -> FeatureGroupRow:
         """Update new data into the feature group for a given lookup key record ID if the record ID is found; otherwise, insert new data into the feature group.
 
         Args:
@@ -8554,7 +13133,19 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             FeatureGroupRow: The feature group row that was upserted."""
-        return self._proxy_request('upsertData', 'POST', query_params={}, data={'featureGroupId': feature_group_id, 'data': json.dumps(data.to_dict()) if hasattr(data, 'to_dict') else json.dumps(data), 'streamingToken': streaming_token}, files=blobs, parse_type=FeatureGroupRow, is_sync=True)
+        return self._proxy_request(
+            'upsertData',
+            'POST',
+            query_params={},
+            data={
+                'featureGroupId': feature_group_id,
+                'data': json.dumps(data.to_dict()) if hasattr(data, 'to_dict') else json.dumps(data),
+                'streamingToken': streaming_token,
+            },
+            files=blobs,
+            parse_type=FeatureGroupRow,
+            is_sync=True,
+        )
 
     def delete_data(self, feature_group_id: str, primary_key: str):
         """Deletes a row from the feature group given the primary key
@@ -8562,9 +13153,25 @@ class ApiClient(ReadOnlyClient):
         Args:
             feature_group_id (str): The unique ID associated with the feature group.
             primary_key (str): The primary key value for which to delete the feature group row"""
-        return self._call_api('deleteData', 'DELETE', query_params={'featureGroupId': feature_group_id, 'primaryKey': primary_key})
+        return self._call_api(
+            'deleteData', 'DELETE', query_params={'featureGroupId': feature_group_id, 'primaryKey': primary_key}
+        )
 
-    def create_python_function(self, name: str, source_code: str = None, function_name: str = None, function_variable_mappings: List = None, package_requirements: list = None, function_type: str = 'FEATURE_GROUP', description: str = None, examples: dict = None, user_level_connectors: Dict = None, org_level_connectors: List = None, output_variable_mappings: List = None, timeout: int = None) -> PythonFunction:
+    def create_python_function(
+        self,
+        name: str,
+        source_code: str = None,
+        function_name: str = None,
+        function_variable_mappings: List = None,
+        package_requirements: list = None,
+        function_type: str = 'FEATURE_GROUP',
+        description: str = None,
+        examples: dict = None,
+        user_level_connectors: Dict = None,
+        org_level_connectors: List = None,
+        output_variable_mappings: List = None,
+        timeout: int = None,
+    ) -> PythonFunction:
         """Creates a custom Python function that is reusable.
 
         Args:
@@ -8583,9 +13190,41 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PythonFunction: The Python function that can be used (e.g. for feature group transform)."""
-        return self._call_api('createPythonFunction', 'POST', query_params={}, body={'name': name, 'sourceCode': source_code, 'functionName': function_name, 'functionVariableMappings': function_variable_mappings, 'packageRequirements': package_requirements, 'functionType': function_type, 'description': description, 'examples': examples, 'userLevelConnectors': user_level_connectors, 'orgLevelConnectors': org_level_connectors, 'outputVariableMappings': output_variable_mappings, 'timeout': timeout}, parse_type=PythonFunction)
+        return self._call_api(
+            'createPythonFunction',
+            'POST',
+            query_params={},
+            body={
+                'name': name,
+                'sourceCode': source_code,
+                'functionName': function_name,
+                'functionVariableMappings': function_variable_mappings,
+                'packageRequirements': package_requirements,
+                'functionType': function_type,
+                'description': description,
+                'examples': examples,
+                'userLevelConnectors': user_level_connectors,
+                'orgLevelConnectors': org_level_connectors,
+                'outputVariableMappings': output_variable_mappings,
+                'timeout': timeout,
+            },
+            parse_type=PythonFunction,
+        )
 
-    def update_python_function(self, name: str, source_code: str = None, function_name: str = None, function_variable_mappings: List = None, package_requirements: list = None, description: str = None, examples: dict = None, user_level_connectors: Dict = None, org_level_connectors: List = None, output_variable_mappings: List = None, timeout: int = None) -> PythonFunction:
+    def update_python_function(
+        self,
+        name: str,
+        source_code: str = None,
+        function_name: str = None,
+        function_variable_mappings: List = None,
+        package_requirements: list = None,
+        description: str = None,
+        examples: dict = None,
+        user_level_connectors: Dict = None,
+        org_level_connectors: List = None,
+        output_variable_mappings: List = None,
+        timeout: int = None,
+    ) -> PythonFunction:
         """Update custom python function with user inputs for the given python function.
 
         Args:
@@ -8603,7 +13242,25 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PythonFunction: The Python function object."""
-        return self._call_api('updatePythonFunction', 'PATCH', query_params={}, body={'name': name, 'sourceCode': source_code, 'functionName': function_name, 'functionVariableMappings': function_variable_mappings, 'packageRequirements': package_requirements, 'description': description, 'examples': examples, 'userLevelConnectors': user_level_connectors, 'orgLevelConnectors': org_level_connectors, 'outputVariableMappings': output_variable_mappings, 'timeout': timeout}, parse_type=PythonFunction)
+        return self._call_api(
+            'updatePythonFunction',
+            'PATCH',
+            query_params={},
+            body={
+                'name': name,
+                'sourceCode': source_code,
+                'functionName': function_name,
+                'functionVariableMappings': function_variable_mappings,
+                'packageRequirements': package_requirements,
+                'description': description,
+                'examples': examples,
+                'userLevelConnectors': user_level_connectors,
+                'orgLevelConnectors': org_level_connectors,
+                'outputVariableMappings': output_variable_mappings,
+                'timeout': timeout,
+            },
+            parse_type=PythonFunction,
+        )
 
     def delete_python_function(self, name: str):
         """Removes an existing Python function.
@@ -8612,7 +13269,9 @@ class ApiClient(ReadOnlyClient):
             name (str): The name to identify the Python function. Must be a valid Python identifier."""
         return self._call_api('deletePythonFunction', 'DELETE', query_params={'name': name})
 
-    def create_pipeline(self, pipeline_name: str, project_id: str = None, cron: str = None, is_prod: bool = None) -> Pipeline:
+    def create_pipeline(
+        self, pipeline_name: str, project_id: str = None, cron: str = None, is_prod: bool = None
+    ) -> Pipeline:
         """Creates a pipeline for executing multiple steps.
 
         Args:
@@ -8623,7 +13282,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Pipeline: An object that describes a Pipeline."""
-        return self._call_api('createPipeline', 'POST', query_params={}, body={'pipelineName': pipeline_name, 'projectId': project_id, 'cron': cron, 'isProd': is_prod}, parse_type=Pipeline)
+        return self._call_api(
+            'createPipeline',
+            'POST',
+            query_params={},
+            body={'pipelineName': pipeline_name, 'projectId': project_id, 'cron': cron, 'isProd': is_prod},
+            parse_type=Pipeline,
+        )
 
     def describe_pipeline(self, pipeline_id: str) -> Pipeline:
         """Describes a given pipeline.
@@ -8633,7 +13298,9 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Pipeline: An object describing a Pipeline"""
-        return self._call_api('describePipeline', 'POST', query_params={}, body={'pipelineId': pipeline_id}, parse_type=Pipeline)
+        return self._call_api(
+            'describePipeline', 'POST', query_params={}, body={'pipelineId': pipeline_id}, parse_type=Pipeline
+        )
 
     def describe_pipeline_by_name(self, pipeline_name: str) -> Pipeline:
         """Describes a given pipeline.
@@ -8643,9 +13310,18 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Pipeline: An object describing a Pipeline"""
-        return self._call_api('describePipelineByName', 'POST', query_params={}, body={'pipelineName': pipeline_name}, parse_type=Pipeline)
+        return self._call_api(
+            'describePipelineByName', 'POST', query_params={}, body={'pipelineName': pipeline_name}, parse_type=Pipeline
+        )
 
-    def update_pipeline(self, pipeline_id: str, project_id: str = None, pipeline_variable_mappings: List = None, cron: str = None, is_prod: bool = None) -> Pipeline:
+    def update_pipeline(
+        self,
+        pipeline_id: str,
+        project_id: str = None,
+        pipeline_variable_mappings: List = None,
+        cron: str = None,
+        is_prod: bool = None,
+    ) -> Pipeline:
         """Updates a pipeline for executing multiple steps.
 
         Args:
@@ -8657,7 +13333,19 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Pipeline: An object that describes a Pipeline."""
-        return self._call_api('updatePipeline', 'PATCH', query_params={}, body={'pipelineId': pipeline_id, 'projectId': project_id, 'pipelineVariableMappings': pipeline_variable_mappings, 'cron': cron, 'isProd': is_prod}, parse_type=Pipeline)
+        return self._call_api(
+            'updatePipeline',
+            'PATCH',
+            query_params={},
+            body={
+                'pipelineId': pipeline_id,
+                'projectId': project_id,
+                'pipelineVariableMappings': pipeline_variable_mappings,
+                'cron': cron,
+                'isProd': is_prod,
+            },
+            parse_type=Pipeline,
+        )
 
     def rename_pipeline(self, pipeline_id: str, pipeline_name: str) -> Pipeline:
         """Renames a pipeline.
@@ -8668,7 +13356,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Pipeline: An object that describes a Pipeline."""
-        return self._call_api('renamePipeline', 'PATCH', query_params={}, body={'pipelineId': pipeline_id, 'pipelineName': pipeline_name}, parse_type=Pipeline)
+        return self._call_api(
+            'renamePipeline',
+            'PATCH',
+            query_params={},
+            body={'pipelineId': pipeline_id, 'pipelineName': pipeline_name},
+            parse_type=Pipeline,
+        )
 
     def delete_pipeline(self, pipeline_id: str):
         """Deletes a pipeline.
@@ -8686,7 +13380,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             list[PipelineVersion]: A list of pipeline versions."""
-        return self._call_api('listPipelineVersions', 'POST', query_params={}, body={'pipelineId': pipeline_id, 'limit': limit}, parse_type=PipelineVersion)
+        return self._call_api(
+            'listPipelineVersions',
+            'POST',
+            query_params={},
+            body={'pipelineId': pipeline_id, 'limit': limit},
+            parse_type=PipelineVersion,
+        )
 
     def run_pipeline(self, pipeline_id: str, pipeline_variable_mappings: List = None) -> PipelineVersion:
         """Runs a specified pipeline with the arguments provided.
@@ -8697,9 +13397,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PipelineVersion: The object describing the pipeline"""
-        return self._call_api('runPipeline', 'POST', query_params={}, body={'pipelineId': pipeline_id, 'pipelineVariableMappings': pipeline_variable_mappings}, parse_type=PipelineVersion)
+        return self._call_api(
+            'runPipeline',
+            'POST',
+            query_params={},
+            body={'pipelineId': pipeline_id, 'pipelineVariableMappings': pipeline_variable_mappings},
+            parse_type=PipelineVersion,
+        )
 
-    def reset_pipeline_version(self, pipeline_version: str, steps: list = None, include_downstream_steps: bool = True) -> PipelineVersion:
+    def reset_pipeline_version(
+        self, pipeline_version: str, steps: list = None, include_downstream_steps: bool = True
+    ) -> PipelineVersion:
         """Reruns a pipeline version for the given steps and downstream steps if specified.
 
         Args:
@@ -8709,9 +13417,28 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PipelineVersion: Object describing the pipeline version"""
-        return self._call_api('resetPipelineVersion', 'POST', query_params={}, body={'pipelineVersion': pipeline_version, 'steps': steps, 'includeDownstreamSteps': include_downstream_steps}, parse_type=PipelineVersion)
+        return self._call_api(
+            'resetPipelineVersion',
+            'POST',
+            query_params={},
+            body={'pipelineVersion': pipeline_version, 'steps': steps, 'includeDownstreamSteps': include_downstream_steps},
+            parse_type=PipelineVersion,
+        )
 
-    def create_pipeline_step(self, pipeline_id: str, step_name: str, function_name: str = None, source_code: str = None, step_input_mappings: List = None, output_variable_mappings: List = None, step_dependencies: list = None, package_requirements: list = None, cpu_size: str = None, memory: int = None, timeout: int = None) -> Pipeline:
+    def create_pipeline_step(
+        self,
+        pipeline_id: str,
+        step_name: str,
+        function_name: str = None,
+        source_code: str = None,
+        step_input_mappings: List = None,
+        output_variable_mappings: List = None,
+        step_dependencies: list = None,
+        package_requirements: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        timeout: int = None,
+    ) -> Pipeline:
         """Creates a step in a given pipeline.
 
         Args:
@@ -8729,7 +13456,25 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Pipeline: Object describing the pipeline."""
-        return self._call_api('createPipelineStep', 'POST', query_params={}, body={'pipelineId': pipeline_id, 'stepName': step_name, 'functionName': function_name, 'sourceCode': source_code, 'stepInputMappings': step_input_mappings, 'outputVariableMappings': output_variable_mappings, 'stepDependencies': step_dependencies, 'packageRequirements': package_requirements, 'cpuSize': cpu_size, 'memory': memory, 'timeout': timeout}, parse_type=Pipeline)
+        return self._call_api(
+            'createPipelineStep',
+            'POST',
+            query_params={},
+            body={
+                'pipelineId': pipeline_id,
+                'stepName': step_name,
+                'functionName': function_name,
+                'sourceCode': source_code,
+                'stepInputMappings': step_input_mappings,
+                'outputVariableMappings': output_variable_mappings,
+                'stepDependencies': step_dependencies,
+                'packageRequirements': package_requirements,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'timeout': timeout,
+            },
+            parse_type=Pipeline,
+        )
 
     def delete_pipeline_step(self, pipeline_step_id: str):
         """Deletes a step from a pipeline.
@@ -8738,7 +13483,19 @@ class ApiClient(ReadOnlyClient):
             pipeline_step_id (str): The ID of the pipeline step."""
         return self._call_api('deletePipelineStep', 'DELETE', query_params={'pipelineStepId': pipeline_step_id})
 
-    def update_pipeline_step(self, pipeline_step_id: str, function_name: str = None, source_code: str = None, step_input_mappings: List = None, output_variable_mappings: List = None, step_dependencies: list = None, package_requirements: list = None, cpu_size: str = None, memory: int = None, timeout: int = None) -> PipelineStep:
+    def update_pipeline_step(
+        self,
+        pipeline_step_id: str,
+        function_name: str = None,
+        source_code: str = None,
+        step_input_mappings: List = None,
+        output_variable_mappings: List = None,
+        step_dependencies: list = None,
+        package_requirements: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        timeout: int = None,
+    ) -> PipelineStep:
         """Creates a step in a given pipeline.
 
         Args:
@@ -8755,7 +13512,24 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PipelineStep: Object describing the pipeline."""
-        return self._call_api('updatePipelineStep', 'PATCH', query_params={}, body={'pipelineStepId': pipeline_step_id, 'functionName': function_name, 'sourceCode': source_code, 'stepInputMappings': step_input_mappings, 'outputVariableMappings': output_variable_mappings, 'stepDependencies': step_dependencies, 'packageRequirements': package_requirements, 'cpuSize': cpu_size, 'memory': memory, 'timeout': timeout}, parse_type=PipelineStep)
+        return self._call_api(
+            'updatePipelineStep',
+            'PATCH',
+            query_params={},
+            body={
+                'pipelineStepId': pipeline_step_id,
+                'functionName': function_name,
+                'sourceCode': source_code,
+                'stepInputMappings': step_input_mappings,
+                'outputVariableMappings': output_variable_mappings,
+                'stepDependencies': step_dependencies,
+                'packageRequirements': package_requirements,
+                'cpuSize': cpu_size,
+                'memory': memory,
+                'timeout': timeout,
+            },
+            parse_type=PipelineStep,
+        )
 
     def rename_pipeline_step(self, pipeline_step_id: str, step_name: str) -> PipelineStep:
         """Renames a step in a given pipeline.
@@ -8766,7 +13540,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PipelineStep: Object describing the pipeline."""
-        return self._call_api('renamePipelineStep', 'PATCH', query_params={}, body={'pipelineStepId': pipeline_step_id, 'stepName': step_name}, parse_type=PipelineStep)
+        return self._call_api(
+            'renamePipelineStep',
+            'PATCH',
+            query_params={},
+            body={'pipelineStepId': pipeline_step_id, 'stepName': step_name},
+            parse_type=PipelineStep,
+        )
 
     def unset_pipeline_refresh_schedule(self, pipeline_id: str) -> Pipeline:
         """Deletes the refresh schedule for a given pipeline.
@@ -8776,7 +13556,9 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Pipeline: Object describing the pipeline."""
-        return self._call_api('unsetPipelineRefreshSchedule', 'PATCH', query_params={}, body={'pipelineId': pipeline_id}, parse_type=Pipeline)
+        return self._call_api(
+            'unsetPipelineRefreshSchedule', 'PATCH', query_params={}, body={'pipelineId': pipeline_id}, parse_type=Pipeline
+        )
 
     def pause_pipeline_refresh_schedule(self, pipeline_id: str) -> Pipeline:
         """Pauses the refresh schedule for a given pipeline.
@@ -8786,7 +13568,9 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Pipeline: Object describing the pipeline."""
-        return self._call_api('pausePipelineRefreshSchedule', 'POST', query_params={}, body={'pipelineId': pipeline_id}, parse_type=Pipeline)
+        return self._call_api(
+            'pausePipelineRefreshSchedule', 'POST', query_params={}, body={'pipelineId': pipeline_id}, parse_type=Pipeline
+        )
 
     def resume_pipeline_refresh_schedule(self, pipeline_id: str) -> Pipeline:
         """Resumes the refresh schedule for a given pipeline.
@@ -8796,7 +13580,9 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Pipeline: Object describing the pipeline."""
-        return self._call_api('resumePipelineRefreshSchedule', 'POST', query_params={}, body={'pipelineId': pipeline_id}, parse_type=Pipeline)
+        return self._call_api(
+            'resumePipelineRefreshSchedule', 'POST', query_params={}, body={'pipelineId': pipeline_id}, parse_type=Pipeline
+        )
 
     def skip_pending_pipeline_version_steps(self, pipeline_version: str) -> PipelineVersion:
         """Skips pending steps in a pipeline version.
@@ -8806,7 +13592,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             PipelineVersion: Object describing the pipeline version"""
-        return self._call_api('skipPendingPipelineVersionSteps', 'POST', query_params={}, body={'pipelineVersion': pipeline_version}, parse_type=PipelineVersion)
+        return self._call_api(
+            'skipPendingPipelineVersionSteps',
+            'POST',
+            query_params={},
+            body={'pipelineVersion': pipeline_version},
+            parse_type=PipelineVersion,
+        )
 
     def create_graph_dashboard(self, project_id: str, name: str, python_function_ids: List = None) -> GraphDashboard:
         """Create a plot dashboard given selected python plots
@@ -8818,7 +13610,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             GraphDashboard: An object describing the graph dashboard."""
-        return self._call_api('createGraphDashboard', 'POST', query_params={}, body={'projectId': project_id, 'name': name, 'pythonFunctionIds': python_function_ids}, parse_type=GraphDashboard)
+        return self._call_api(
+            'createGraphDashboard',
+            'POST',
+            query_params={},
+            body={'projectId': project_id, 'name': name, 'pythonFunctionIds': python_function_ids},
+            parse_type=GraphDashboard,
+        )
 
     def delete_graph_dashboard(self, graph_dashboard_id: str):
         """Deletes a graph dashboard
@@ -8827,7 +13625,9 @@ class ApiClient(ReadOnlyClient):
             graph_dashboard_id (str): Unique string identifier for the graph dashboard to be deleted."""
         return self._call_api('deleteGraphDashboard', 'DELETE', query_params={'graphDashboardId': graph_dashboard_id})
 
-    def update_graph_dashboard(self, graph_dashboard_id: str, name: str = None, python_function_ids: List = None) -> GraphDashboard:
+    def update_graph_dashboard(
+        self, graph_dashboard_id: str, name: str = None, python_function_ids: List = None
+    ) -> GraphDashboard:
         """Updates a graph dashboard
 
         Args:
@@ -8837,9 +13637,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             GraphDashboard: An object describing the graph dashboard."""
-        return self._call_api('updateGraphDashboard', 'POST', query_params={}, body={'graphDashboardId': graph_dashboard_id, 'name': name, 'pythonFunctionIds': python_function_ids}, parse_type=GraphDashboard)
+        return self._call_api(
+            'updateGraphDashboard',
+            'POST',
+            query_params={},
+            body={'graphDashboardId': graph_dashboard_id, 'name': name, 'pythonFunctionIds': python_function_ids},
+            parse_type=GraphDashboard,
+        )
 
-    def add_graph_to_dashboard(self, python_function_id: str, graph_dashboard_id: str, function_variable_mappings: List = None, name: str = None) -> GraphDashboard:
+    def add_graph_to_dashboard(
+        self, python_function_id: str, graph_dashboard_id: str, function_variable_mappings: List = None, name: str = None
+    ) -> GraphDashboard:
         """Add a python plot function to a dashboard
 
         Args:
@@ -8850,9 +13658,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             GraphDashboard: An object describing the graph dashboard."""
-        return self._call_api('addGraphToDashboard', 'POST', query_params={}, body={'pythonFunctionId': python_function_id, 'graphDashboardId': graph_dashboard_id, 'functionVariableMappings': function_variable_mappings, 'name': name}, parse_type=GraphDashboard)
+        return self._call_api(
+            'addGraphToDashboard',
+            'POST',
+            query_params={},
+            body={
+                'pythonFunctionId': python_function_id,
+                'graphDashboardId': graph_dashboard_id,
+                'functionVariableMappings': function_variable_mappings,
+                'name': name,
+            },
+            parse_type=GraphDashboard,
+        )
 
-    def update_graph_to_dashboard(self, graph_reference_id: str, function_variable_mappings: List = None, name: str = None) -> GraphDashboard:
+    def update_graph_to_dashboard(
+        self, graph_reference_id: str, function_variable_mappings: List = None, name: str = None
+    ) -> GraphDashboard:
         """Update a python plot function to a dashboard
 
         Args:
@@ -8862,7 +13683,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             GraphDashboard: An object describing the graph dashboard."""
-        return self._call_api('updateGraphToDashboard', 'PATCH', query_params={}, body={'graphReferenceId': graph_reference_id, 'functionVariableMappings': function_variable_mappings, 'name': name}, parse_type=GraphDashboard)
+        return self._call_api(
+            'updateGraphToDashboard',
+            'PATCH',
+            query_params={},
+            body={
+                'graphReferenceId': graph_reference_id,
+                'functionVariableMappings': function_variable_mappings,
+                'name': name,
+            },
+            parse_type=GraphDashboard,
+        )
 
     def delete_graph_from_dashboard(self, graph_reference_id: str):
         """Deletes a python plot function from a dashboard
@@ -8871,7 +13702,23 @@ class ApiClient(ReadOnlyClient):
             graph_reference_id (str): Unique String Identifier for the graph"""
         return self._call_api('deleteGraphFromDashboard', 'DELETE', query_params={'graphReferenceId': graph_reference_id})
 
-    def create_algorithm(self, name: str, problem_type: str, source_code: str = None, training_data_parameter_names_mapping: dict = None, training_config_parameter_name: str = None, train_function_name: str = None, predict_function_name: str = None, predict_many_function_name: str = None, initialize_function_name: str = None, config_options: dict = None, is_default_enabled: bool = False, project_id: str = None, use_gpu: bool = False, package_requirements: list = None) -> Algorithm:
+    def create_algorithm(
+        self,
+        name: str,
+        problem_type: str,
+        source_code: str = None,
+        training_data_parameter_names_mapping: dict = None,
+        training_config_parameter_name: str = None,
+        train_function_name: str = None,
+        predict_function_name: str = None,
+        predict_many_function_name: str = None,
+        initialize_function_name: str = None,
+        config_options: dict = None,
+        is_default_enabled: bool = False,
+        project_id: str = None,
+        use_gpu: bool = False,
+        package_requirements: list = None,
+    ) -> Algorithm:
         """Creates a custom algorithm that is re-usable for model training.
 
         Args:
@@ -8892,7 +13739,28 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Algorithm: The new custom model that can be used for training."""
-        return self._call_api('createAlgorithm', 'POST', query_params={}, body={'name': name, 'problemType': problem_type, 'sourceCode': source_code, 'trainingDataParameterNamesMapping': training_data_parameter_names_mapping, 'trainingConfigParameterName': training_config_parameter_name, 'trainFunctionName': train_function_name, 'predictFunctionName': predict_function_name, 'predictManyFunctionName': predict_many_function_name, 'initializeFunctionName': initialize_function_name, 'configOptions': config_options, 'isDefaultEnabled': is_default_enabled, 'projectId': project_id, 'useGpu': use_gpu, 'packageRequirements': package_requirements}, parse_type=Algorithm)
+        return self._call_api(
+            'createAlgorithm',
+            'POST',
+            query_params={},
+            body={
+                'name': name,
+                'problemType': problem_type,
+                'sourceCode': source_code,
+                'trainingDataParameterNamesMapping': training_data_parameter_names_mapping,
+                'trainingConfigParameterName': training_config_parameter_name,
+                'trainFunctionName': train_function_name,
+                'predictFunctionName': predict_function_name,
+                'predictManyFunctionName': predict_many_function_name,
+                'initializeFunctionName': initialize_function_name,
+                'configOptions': config_options,
+                'isDefaultEnabled': is_default_enabled,
+                'projectId': project_id,
+                'useGpu': use_gpu,
+                'packageRequirements': package_requirements,
+            },
+            parse_type=Algorithm,
+        )
 
     def delete_algorithm(self, algorithm: str):
         """Deletes the specified customer algorithm.
@@ -8901,7 +13769,21 @@ class ApiClient(ReadOnlyClient):
             algorithm (str): The name of the algorithm to delete."""
         return self._call_api('deleteAlgorithm', 'DELETE', query_params={'algorithm': algorithm})
 
-    def update_algorithm(self, algorithm: str, source_code: str = None, training_data_parameter_names_mapping: dict = None, training_config_parameter_name: str = None, train_function_name: str = None, predict_function_name: str = None, predict_many_function_name: str = None, initialize_function_name: str = None, config_options: dict = None, is_default_enabled: bool = None, use_gpu: bool = None, package_requirements: list = None) -> Algorithm:
+    def update_algorithm(
+        self,
+        algorithm: str,
+        source_code: str = None,
+        training_data_parameter_names_mapping: dict = None,
+        training_config_parameter_name: str = None,
+        train_function_name: str = None,
+        predict_function_name: str = None,
+        predict_many_function_name: str = None,
+        initialize_function_name: str = None,
+        config_options: dict = None,
+        is_default_enabled: bool = None,
+        use_gpu: bool = None,
+        package_requirements: list = None,
+    ) -> Algorithm:
         """Update a custom algorithm for the given algorithm name. If source code is provided, all function names for the source code must also be provided.
 
         Args:
@@ -8920,9 +13802,30 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Algorithm: The new custom model can be used for training."""
-        return self._call_api('updateAlgorithm', 'PATCH', query_params={}, body={'algorithm': algorithm, 'sourceCode': source_code, 'trainingDataParameterNamesMapping': training_data_parameter_names_mapping, 'trainingConfigParameterName': training_config_parameter_name, 'trainFunctionName': train_function_name, 'predictFunctionName': predict_function_name, 'predictManyFunctionName': predict_many_function_name, 'initializeFunctionName': initialize_function_name, 'configOptions': config_options, 'isDefaultEnabled': is_default_enabled, 'useGpu': use_gpu, 'packageRequirements': package_requirements}, parse_type=Algorithm)
+        return self._call_api(
+            'updateAlgorithm',
+            'PATCH',
+            query_params={},
+            body={
+                'algorithm': algorithm,
+                'sourceCode': source_code,
+                'trainingDataParameterNamesMapping': training_data_parameter_names_mapping,
+                'trainingConfigParameterName': training_config_parameter_name,
+                'trainFunctionName': train_function_name,
+                'predictFunctionName': predict_function_name,
+                'predictManyFunctionName': predict_many_function_name,
+                'initializeFunctionName': initialize_function_name,
+                'configOptions': config_options,
+                'isDefaultEnabled': is_default_enabled,
+                'useGpu': use_gpu,
+                'packageRequirements': package_requirements,
+            },
+            parse_type=Algorithm,
+        )
 
-    def list_builtin_algorithms(self, project_id: str, feature_group_ids: List, training_config: Union[dict, TrainingConfig] = None) -> List[Algorithm]:
+    def list_builtin_algorithms(
+        self, project_id: str, feature_group_ids: List, training_config: Union[dict, TrainingConfig] = None
+    ) -> List[Algorithm]:
         """Return list of built-in algorithms based on given input data and training config.
 
         Args:
@@ -8932,9 +13835,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             list[Algorithm]: List of applicable builtin algorithms."""
-        return self._call_api('listBuiltinAlgorithms', 'POST', query_params={}, body={'projectId': project_id, 'featureGroupIds': feature_group_ids, 'trainingConfig': training_config}, parse_type=Algorithm)
+        return self._call_api(
+            'listBuiltinAlgorithms',
+            'POST',
+            query_params={},
+            body={'projectId': project_id, 'featureGroupIds': feature_group_ids, 'trainingConfig': training_config},
+            parse_type=Algorithm,
+        )
 
-    def create_custom_loss_function_with_source_code(self, name: str, loss_function_type: str, loss_function_name: str, loss_function_source_code: str) -> CustomLossFunction:
+    def create_custom_loss_function_with_source_code(
+        self, name: str, loss_function_type: str, loss_function_name: str, loss_function_source_code: str
+    ) -> CustomLossFunction:
         """Registers a new custom loss function which can be used as an objective function during model training.
 
         Args:
@@ -8945,9 +13856,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             CustomLossFunction: A description of the registered custom loss function."""
-        return self._call_api('createCustomLossFunctionWithSourceCode', 'POST', query_params={}, body={'name': name, 'lossFunctionType': loss_function_type, 'lossFunctionName': loss_function_name, 'lossFunctionSourceCode': loss_function_source_code}, parse_type=CustomLossFunction)
+        return self._call_api(
+            'createCustomLossFunctionWithSourceCode',
+            'POST',
+            query_params={},
+            body={
+                'name': name,
+                'lossFunctionType': loss_function_type,
+                'lossFunctionName': loss_function_name,
+                'lossFunctionSourceCode': loss_function_source_code,
+            },
+            parse_type=CustomLossFunction,
+        )
 
-    def update_custom_loss_function_with_source_code(self, name: str, loss_function_name: str, loss_function_source_code: str) -> CustomLossFunction:
+    def update_custom_loss_function_with_source_code(
+        self, name: str, loss_function_name: str, loss_function_source_code: str
+    ) -> CustomLossFunction:
         """Updates a previously registered custom loss function with a new function implementation.
 
         Args:
@@ -8957,7 +13881,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             CustomLossFunction: A description of the updated custom loss function."""
-        return self._call_api('updateCustomLossFunctionWithSourceCode', 'PATCH', query_params={}, body={'name': name, 'lossFunctionName': loss_function_name, 'lossFunctionSourceCode': loss_function_source_code}, parse_type=CustomLossFunction)
+        return self._call_api(
+            'updateCustomLossFunctionWithSourceCode',
+            'PATCH',
+            query_params={},
+            body={'name': name, 'lossFunctionName': loss_function_name, 'lossFunctionSourceCode': loss_function_source_code},
+            parse_type=CustomLossFunction,
+        )
 
     def delete_custom_loss_function(self, name: str):
         """Deletes a previously registered custom loss function.
@@ -8966,7 +13896,9 @@ class ApiClient(ReadOnlyClient):
             name (str): The name of the custom loss function to be deleted."""
         return self._call_api('deleteCustomLossFunction', 'DELETE', query_params={'name': name})
 
-    def create_custom_metric(self, name: str, problem_type: str, custom_metric_function_name: str = None, source_code: str = None) -> CustomMetric:
+    def create_custom_metric(
+        self, name: str, problem_type: str, custom_metric_function_name: str = None, source_code: str = None
+    ) -> CustomMetric:
         """Registers a new custom metric which can be used as an evaluation metric for the trained model.
 
         Args:
@@ -8977,7 +13909,18 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             CustomMetric: The newly created custom metric."""
-        return self._call_api('createCustomMetric', 'POST', query_params={}, body={'name': name, 'problemType': problem_type, 'customMetricFunctionName': custom_metric_function_name, 'sourceCode': source_code}, parse_type=CustomMetric)
+        return self._call_api(
+            'createCustomMetric',
+            'POST',
+            query_params={},
+            body={
+                'name': name,
+                'problemType': problem_type,
+                'customMetricFunctionName': custom_metric_function_name,
+                'sourceCode': source_code,
+            },
+            parse_type=CustomMetric,
+        )
 
     def update_custom_metric(self, name: str, custom_metric_function_name: str, source_code: str) -> CustomMetric:
         """Updates a previously registered custom metric with a new function implementation.
@@ -8989,7 +13932,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             CustomMetric: A description of the updated custom metric."""
-        return self._call_api('updateCustomMetric', 'PATCH', query_params={}, body={'name': name, 'customMetricFunctionName': custom_metric_function_name, 'sourceCode': source_code}, parse_type=CustomMetric)
+        return self._call_api(
+            'updateCustomMetric',
+            'PATCH',
+            query_params={},
+            body={'name': name, 'customMetricFunctionName': custom_metric_function_name, 'sourceCode': source_code},
+            parse_type=CustomMetric,
+        )
 
     def delete_custom_metric(self, name: str):
         """Deletes a previously registered custom metric.
@@ -9007,7 +13956,9 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Module: The new module"""
-        return self._call_api('createModule', 'POST', query_params={}, body={'name': name, 'sourceCode': source_code}, parse_type=Module)
+        return self._call_api(
+            'createModule', 'POST', query_params={}, body={'name': name, 'sourceCode': source_code}, parse_type=Module
+        )
 
     def delete_module(self, name: str):
         """Deletes the specified customer module.
@@ -9025,9 +13976,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Module: The updated module."""
-        return self._call_api('updateModule', 'PATCH', query_params={}, body={'name': name, 'sourceCode': source_code}, parse_type=Module)
+        return self._call_api(
+            'updateModule', 'PATCH', query_params={}, body={'name': name, 'sourceCode': source_code}, parse_type=Module
+        )
 
-    def create_organization_secret(self, secret_key: str, value: str, secret_type: Union[OrganizationSecretType, str] = OrganizationSecretType.ORG_SECRET, metadata: dict = None) -> OrganizationSecret:
+    def create_organization_secret(
+        self,
+        secret_key: str,
+        value: str,
+        secret_type: Union[OrganizationSecretType, str] = OrganizationSecretType.ORG_SECRET,
+        metadata: dict = None,
+    ) -> OrganizationSecret:
         """Creates a secret which can be accessed in functions and notebooks.
 
         Args:
@@ -9038,7 +13997,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             OrganizationSecret: The created secret."""
-        return self._call_api('createOrganizationSecret', 'POST', query_params={}, body={'secretKey': secret_key, 'value': value, 'secretType': secret_type, 'metadata': metadata}, parse_type=OrganizationSecret)
+        return self._call_api(
+            'createOrganizationSecret',
+            'POST',
+            query_params={},
+            body={'secretKey': secret_key, 'value': value, 'secretType': secret_type, 'metadata': metadata},
+            parse_type=OrganizationSecret,
+        )
 
     def delete_organization_secret(self, secret_key: str):
         """Deletes a secret.
@@ -9056,9 +14021,22 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             OrganizationSecret: The updated secret."""
-        return self._call_api('updateOrganizationSecret', 'PATCH', query_params={}, body={'secretKey': secret_key, 'value': value}, parse_type=OrganizationSecret)
+        return self._call_api(
+            'updateOrganizationSecret',
+            'PATCH',
+            query_params={},
+            body={'secretKey': secret_key, 'value': value},
+            parse_type=OrganizationSecret,
+        )
 
-    def set_natural_language_explanation(self, short_explanation: str, long_explanation: str, feature_group_id: str = None, feature_group_version: str = None, model_id: str = None):
+    def set_natural_language_explanation(
+        self,
+        short_explanation: str,
+        long_explanation: str,
+        feature_group_id: str = None,
+        feature_group_version: str = None,
+        model_id: str = None,
+    ):
         """Saves the natural language explanation of an artifact with given ID. The artifact can be - Feature Group or Feature Group Version
 
         Args:
@@ -9067,9 +14045,22 @@ class ApiClient(ReadOnlyClient):
             feature_group_id (str): A unique string identifier associated with the Feature Group.
             feature_group_version (str): A unique string identifier associated with the Feature Group Version.
             model_id (str): A unique string identifier associated with the Model."""
-        return self._call_api('setNaturalLanguageExplanation', 'POST', query_params={}, body={'shortExplanation': short_explanation, 'longExplanation': long_explanation, 'featureGroupId': feature_group_id, 'featureGroupVersion': feature_group_version, 'modelId': model_id})
+        return self._call_api(
+            'setNaturalLanguageExplanation',
+            'POST',
+            query_params={},
+            body={
+                'shortExplanation': short_explanation,
+                'longExplanation': long_explanation,
+                'featureGroupId': feature_group_id,
+                'featureGroupVersion': feature_group_version,
+                'modelId': model_id,
+            },
+        )
 
-    def suggest_abacus_apis(self, query: str, verbosity: int = 1, limit: int = 5, include_scores: bool = False) -> List[AbacusApi]:
+    def suggest_abacus_apis(
+        self, query: str, verbosity: int = 1, limit: int = 5, include_scores: bool = False
+    ) -> List[AbacusApi]:
         """Suggests several Abacus APIs that are most relevant to the supplied natural language query.
 
         Args:
@@ -9080,9 +14071,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             list[AbacusApi]: A list of suggested Abacus APIs"""
-        return self._call_api('suggestAbacusApis', 'POST', query_params={}, body={'query': query, 'verbosity': verbosity, 'limit': limit, 'includeScores': include_scores}, parse_type=AbacusApi)
+        return self._call_api(
+            'suggestAbacusApis',
+            'POST',
+            query_params={},
+            body={'query': query, 'verbosity': verbosity, 'limit': limit, 'includeScores': include_scores},
+            parse_type=AbacusApi,
+        )
 
-    def create_deployment_conversation(self, deployment_id: str = None, name: str = None, external_application_id: str = None) -> DeploymentConversation:
+    def create_deployment_conversation(
+        self, deployment_id: str = None, name: str = None, external_application_id: str = None
+    ) -> DeploymentConversation:
         """Creates a deployment conversation.
 
         Args:
@@ -9092,7 +14091,14 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DeploymentConversation: The deployment conversation."""
-        return self._proxy_request('createDeploymentConversation', 'POST', query_params={'deploymentId': deployment_id}, body={'name': name, 'externalApplicationId': external_application_id}, parse_type=DeploymentConversation, is_sync=True)
+        return self._proxy_request(
+            'createDeploymentConversation',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={'name': name, 'externalApplicationId': external_application_id},
+            parse_type=DeploymentConversation,
+            is_sync=True,
+        )
 
     def delete_deployment_conversation(self, deployment_conversation_id: str, deployment_id: str = None):
         """Delete a Deployment Conversation.
@@ -9100,9 +14106,20 @@ class ApiClient(ReadOnlyClient):
         Args:
             deployment_conversation_id (str): A unique string identifier associated with the deployment conversation.
             deployment_id (str): The deployment this conversation belongs to. This is required if not logged in."""
-        return self._proxy_request('deleteDeploymentConversation', 'DELETE', query_params={'deploymentConversationId': deployment_conversation_id, 'deploymentId': deployment_id}, is_sync=True)
+        return self._proxy_request(
+            'deleteDeploymentConversation',
+            'DELETE',
+            query_params={'deploymentConversationId': deployment_conversation_id, 'deploymentId': deployment_id},
+            is_sync=True,
+        )
 
-    def clear_deployment_conversation(self, deployment_conversation_id: str = None, external_session_id: str = None, deployment_id: str = None, user_message_indices: list = None):
+    def clear_deployment_conversation(
+        self,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        deployment_id: str = None,
+        user_message_indices: list = None,
+    ):
         """Clear the message history of a Deployment Conversation.
 
         Args:
@@ -9110,9 +14127,28 @@ class ApiClient(ReadOnlyClient):
             external_session_id (str): The external session id associated with the deployment conversation.
             deployment_id (str): The deployment this conversation belongs to. This is required if not logged in.
             user_message_indices (list): Optional list of user message indices to clear. The associated bot response will also be cleared. If not provided, all messages will be cleared."""
-        return self._proxy_request('clearDeploymentConversation', 'POST', query_params={'deploymentId': deployment_id}, body={'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id, 'userMessageIndices': user_message_indices}, is_sync=True)
+        return self._proxy_request(
+            'clearDeploymentConversation',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={
+                'deploymentConversationId': deployment_conversation_id,
+                'externalSessionId': external_session_id,
+                'userMessageIndices': user_message_indices,
+            },
+            is_sync=True,
+        )
 
-    def set_deployment_conversation_feedback(self, deployment_conversation_id: str, message_index: int, is_useful: bool = None, is_not_useful: bool = None, feedback: str = None, feedback_type: str = None, deployment_id: str = None):
+    def set_deployment_conversation_feedback(
+        self,
+        deployment_conversation_id: str,
+        message_index: int,
+        is_useful: bool = None,
+        is_not_useful: bool = None,
+        feedback: str = None,
+        feedback_type: str = None,
+        deployment_id: str = None,
+    ):
         """Sets a deployment conversation message as useful or not useful
 
         Args:
@@ -9123,7 +14159,20 @@ class ApiClient(ReadOnlyClient):
             feedback (str): Optional feedback on why the message is useful or not useful
             feedback_type (str): Optional feedback type
             deployment_id (str): The deployment this conversation belongs to. This is required if not logged in."""
-        return self._proxy_request('setDeploymentConversationFeedback', 'POST', query_params={'deploymentId': deployment_id}, body={'deploymentConversationId': deployment_conversation_id, 'messageIndex': message_index, 'isUseful': is_useful, 'isNotUseful': is_not_useful, 'feedback': feedback, 'feedbackType': feedback_type}, is_sync=True)
+        return self._proxy_request(
+            'setDeploymentConversationFeedback',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={
+                'deploymentConversationId': deployment_conversation_id,
+                'messageIndex': message_index,
+                'isUseful': is_useful,
+                'isNotUseful': is_not_useful,
+                'feedback': feedback,
+                'feedbackType': feedback_type,
+            },
+            is_sync=True,
+        )
 
     def rename_deployment_conversation(self, deployment_conversation_id: str, name: str, deployment_id: str = None):
         """Rename a Deployment Conversation.
@@ -9132,7 +14181,13 @@ class ApiClient(ReadOnlyClient):
             deployment_conversation_id (str): A unique string identifier associated with the deployment conversation.
             name (str): The new name of the conversation.
             deployment_id (str): The deployment this conversation belongs to. This is required if not logged in."""
-        return self._proxy_request('renameDeploymentConversation', 'POST', query_params={'deploymentId': deployment_id}, body={'deploymentConversationId': deployment_conversation_id, 'name': name}, is_sync=True)
+        return self._proxy_request(
+            'renameDeploymentConversation',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={'deploymentConversationId': deployment_conversation_id, 'name': name},
+            is_sync=True,
+        )
 
     def set_organization_network_policy(self, enabled: bool = False, egress_fqdns: list = None) -> OrganizationNetworkPolicy:
         """Set the organization's egress network policy (Agent Firewall) for agent computers.
@@ -9149,9 +14204,18 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             OrganizationNetworkPolicy: The organization's egress denylist after the update."""
-        return self._proxy_request('setOrganizationNetworkPolicy', 'POST', query_params={}, body={'enabled': enabled, 'egressFqdns': egress_fqdns}, parse_type=OrganizationNetworkPolicy, is_sync=True)
+        return self._proxy_request(
+            'setOrganizationNetworkPolicy',
+            'POST',
+            query_params={},
+            body={'enabled': enabled, 'egressFqdns': egress_fqdns},
+            parse_type=OrganizationNetworkPolicy,
+            is_sync=True,
+        )
 
-    def add_user_group_object_permission(self, object_id: str, user_group_id: str, object_type: str, permission: str = 'ALL'):
+    def add_user_group_object_permission(
+        self, object_id: str, user_group_id: str, object_type: str, permission: str = 'ALL'
+    ):
         """Add user group object permission for any object type.
 
         Args:
@@ -9159,9 +14223,16 @@ class ApiClient(ReadOnlyClient):
             user_group_id (str): The ID of the user group
             object_type (str): The type of object ('dataset', 'project', 'external_connection', 'feature_group')
             permission (str): The permission to grant (default: 'ALL')"""
-        return self._call_api('addUserGroupObjectPermission', 'POST', query_params={}, body={'objectId': object_id, 'userGroupId': user_group_id, 'objectType': object_type, 'permission': permission})
+        return self._call_api(
+            'addUserGroupObjectPermission',
+            'POST',
+            query_params={},
+            body={'objectId': object_id, 'userGroupId': user_group_id, 'objectType': object_type, 'permission': permission},
+        )
 
-    def update_user_group_object_permission(self, object_id: str, user_group_id: str, object_type: str, permission: str = 'ALL'):
+    def update_user_group_object_permission(
+        self, object_id: str, user_group_id: str, object_type: str, permission: str = 'ALL'
+    ):
         """Update user group object permission for any object type.
 
         Args:
@@ -9169,7 +14240,12 @@ class ApiClient(ReadOnlyClient):
             user_group_id (str): The ID of the user group
             object_type (str): The type of object ('dataset', 'project', 'external_connection', 'feature_group')
             permission (str): The permission to grant (default: 'ALL')"""
-        return self._call_api('updateUserGroupObjectPermission', 'POST', query_params={}, body={'objectId': object_id, 'userGroupId': user_group_id, 'objectType': object_type, 'permission': permission})
+        return self._call_api(
+            'updateUserGroupObjectPermission',
+            'POST',
+            query_params={},
+            body={'objectId': object_id, 'userGroupId': user_group_id, 'objectType': object_type, 'permission': permission},
+        )
 
     def remove_user_group_object_permission(self, object_id: str, user_group_id: str, object_type: str):
         """Remove user group object permission for any object type.
@@ -9178,7 +14254,12 @@ class ApiClient(ReadOnlyClient):
             object_id (str): The ID of the object (dataset_id, project_id, external_connection_id, feature_group_id, etc.)
             user_group_id (str): The ID of the user group
             object_type (str): The type of object ('dataset', 'project', 'external_connection', 'feature_group')"""
-        return self._call_api('removeUserGroupObjectPermission', 'POST', query_params={}, body={'objectId': object_id, 'userGroupId': user_group_id, 'objectType': object_type})
+        return self._call_api(
+            'removeUserGroupObjectPermission',
+            'POST',
+            query_params={},
+            body={'objectId': object_id, 'userGroupId': user_group_id, 'objectType': object_type},
+        )
 
     def create_app_user_group(self, name: str) -> AppUserGroup:
         """Creates a new App User Group. This User Group is used to have permissions to access the external chatbots.
@@ -9210,7 +14291,13 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ExternalInvite: The response of the invitation. This will contain the emails that were successfully invited and the emails that were not."""
-        return self._call_api('inviteUsersToAppUserGroup', 'POST', query_params={}, body={'userGroupId': user_group_id, 'emails': emails, 'role': role}, parse_type=ExternalInvite)
+        return self._call_api(
+            'inviteUsersToAppUserGroup',
+            'POST',
+            query_params={},
+            body={'userGroupId': user_group_id, 'emails': emails, 'role': role},
+            parse_type=ExternalInvite,
+        )
 
     def add_users_to_app_user_group(self, user_group_id: str, user_emails: list):
         """Adds users to a App User Group.
@@ -9218,7 +14305,9 @@ class ApiClient(ReadOnlyClient):
         Args:
             user_group_id (str): The ID of the App User Group.
             user_emails (list): The emails of the users to add to the App User Group."""
-        return self._call_api('addUsersToAppUserGroup', 'POST', query_params={}, body={'userGroupId': user_group_id, 'userEmails': user_emails})
+        return self._call_api(
+            'addUsersToAppUserGroup', 'POST', query_params={}, body={'userGroupId': user_group_id, 'userEmails': user_emails}
+        )
 
     def remove_users_from_app_user_group(self, user_group_id: str, user_emails: list):
         """Removes users from an App User Group.
@@ -9226,21 +14315,30 @@ class ApiClient(ReadOnlyClient):
         Args:
             user_group_id (str): The ID of the App User Group.
             user_emails (list): The emails of the users to remove from the App User Group."""
-        return self._call_api('removeUsersFromAppUserGroup', 'POST', query_params={}, body={'userGroupId': user_group_id, 'userEmails': user_emails})
+        return self._call_api(
+            'removeUsersFromAppUserGroup',
+            'POST',
+            query_params={},
+            body={'userGroupId': user_group_id, 'userEmails': user_emails},
+        )
 
     def add_app_user_group_report_permission(self, user_group_id: str):
         """Give the App User Group the permission to view all reports in the corresponding organization.
 
         Args:
             user_group_id (str): The ID of the App User Group."""
-        return self._call_api('addAppUserGroupReportPermission', 'POST', query_params={}, body={'userGroupId': user_group_id})
+        return self._call_api(
+            'addAppUserGroupReportPermission', 'POST', query_params={}, body={'userGroupId': user_group_id}
+        )
 
     def remove_app_user_group_report_permission(self, user_group_id: str):
         """Remove the App User Group's permission toview all reports in the corresponding organization.
 
         Args:
             user_group_id (str): The ID of the App User Group."""
-        return self._call_api('removeAppUserGroupReportPermission', 'POST', query_params={}, body={'userGroupId': user_group_id})
+        return self._call_api(
+            'removeAppUserGroupReportPermission', 'POST', query_params={}, body={'userGroupId': user_group_id}
+        )
 
     def add_app_user_group_to_external_application(self, user_group_id: str, external_application_id: str):
         """Adds a permission for an App User Group to access an External Application.
@@ -9248,7 +14346,12 @@ class ApiClient(ReadOnlyClient):
         Args:
             user_group_id (str): The ID of the App User Group.
             external_application_id (str): The ID of the External Application."""
-        return self._call_api('addAppUserGroupToExternalApplication', 'POST', query_params={}, body={'userGroupId': user_group_id, 'externalApplicationId': external_application_id})
+        return self._call_api(
+            'addAppUserGroupToExternalApplication',
+            'POST',
+            query_params={},
+            body={'userGroupId': user_group_id, 'externalApplicationId': external_application_id},
+        )
 
     def remove_app_user_group_from_external_application(self, user_group_id: str, external_application_id: str):
         """Removes a permission for an App User Group to access an External Application.
@@ -9256,23 +14359,40 @@ class ApiClient(ReadOnlyClient):
         Args:
             user_group_id (str): The ID of the App User Group.
             external_application_id (str): The ID of the External Application."""
-        return self._call_api('removeAppUserGroupFromExternalApplication', 'POST', query_params={}, body={'userGroupId': user_group_id, 'externalApplicationId': external_application_id})
+        return self._call_api(
+            'removeAppUserGroupFromExternalApplication',
+            'POST',
+            query_params={},
+            body={'userGroupId': user_group_id, 'externalApplicationId': external_application_id},
+        )
 
     def add_developers_to_external_application(self, external_application_id: str):
         """Adds a permission for the platform App User Group to access an External Application.
 
         Args:
             external_application_id (str): The ID of the External Application."""
-        return self._call_api('addDevelopersToExternalApplication', 'POST', query_params={}, body={'externalApplicationId': external_application_id})
+        return self._call_api(
+            'addDevelopersToExternalApplication',
+            'POST',
+            query_params={},
+            body={'externalApplicationId': external_application_id},
+        )
 
     def remove_developers_from_external_application(self, external_application_id: str):
         """Removes a permission for the platform App User Group to access an External Application.
 
         Args:
             external_application_id (str): The ID of the External Application."""
-        return self._call_api('removeDevelopersFromExternalApplication', 'POST', query_params={}, body={'externalApplicationId': external_application_id})
+        return self._call_api(
+            'removeDevelopersFromExternalApplication',
+            'POST',
+            query_params={},
+            body={'externalApplicationId': external_application_id},
+        )
 
-    def create_external_application(self, deployment_id: str, name: str = None, description: str = None, logo: str = None, theme: dict = None) -> ExternalApplication:
+    def create_external_application(
+        self, deployment_id: str, name: str = None, description: str = None, logo: str = None, theme: dict = None
+    ) -> ExternalApplication:
         """Creates a new External Application from an existing ChatLLM Deployment.
 
         Args:
@@ -9284,9 +14404,27 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ExternalApplication: The newly created External Application."""
-        return self._call_api('createExternalApplication', 'POST', query_params={'deploymentId': deployment_id}, body={'name': name, 'description': description, 'logo': logo, 'theme': theme}, parse_type=ExternalApplication)
+        return self._call_api(
+            'createExternalApplication',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={'name': name, 'description': description, 'logo': logo, 'theme': theme},
+            parse_type=ExternalApplication,
+        )
 
-    def update_external_application(self, external_application_id: str, name: str = None, description: str = None, theme: dict = None, deployment_id: str = None, deployment_conversation_retention_hours: int = None, reset_retention_policy: bool = False, voice_config: dict = None, channel_handle: str = None, reset_channel_handle: bool = False) -> ExternalApplication:
+    def update_external_application(
+        self,
+        external_application_id: str,
+        name: str = None,
+        description: str = None,
+        theme: dict = None,
+        deployment_id: str = None,
+        deployment_conversation_retention_hours: int = None,
+        reset_retention_policy: bool = False,
+        voice_config: dict = None,
+        channel_handle: str = None,
+        reset_channel_handle: bool = False,
+    ) -> ExternalApplication:
         """Updates an External Application.
 
         Args:
@@ -9303,16 +14441,55 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ExternalApplication: The updated External Application."""
-        return self._call_api('updateExternalApplication', 'POST', query_params={'deploymentId': deployment_id}, body={'externalApplicationId': external_application_id, 'name': name, 'description': description, 'theme': theme, 'deploymentConversationRetentionHours': deployment_conversation_retention_hours, 'resetRetentionPolicy': reset_retention_policy, 'voiceConfig': voice_config, 'channelHandle': channel_handle, 'resetChannelHandle': reset_channel_handle}, parse_type=ExternalApplication)
+        return self._call_api(
+            'updateExternalApplication',
+            'POST',
+            query_params={'deploymentId': deployment_id},
+            body={
+                'externalApplicationId': external_application_id,
+                'name': name,
+                'description': description,
+                'theme': theme,
+                'deploymentConversationRetentionHours': deployment_conversation_retention_hours,
+                'resetRetentionPolicy': reset_retention_policy,
+                'voiceConfig': voice_config,
+                'channelHandle': channel_handle,
+                'resetChannelHandle': reset_channel_handle,
+            },
+            parse_type=ExternalApplication,
+        )
 
     def delete_external_application(self, external_application_id: str):
         """Deletes an External Application.
 
         Args:
             external_application_id (str): The ID of the External Application."""
-        return self._call_api('deleteExternalApplication', 'DELETE', query_params={'externalApplicationId': external_application_id})
+        return self._call_api(
+            'deleteExternalApplication', 'DELETE', query_params={'externalApplicationId': external_application_id}
+        )
 
-    def create_agent(self, project_id: str, function_source_code: str = None, agent_function_name: str = None, name: str = None, memory: int = None, package_requirements: list = [], description: str = None, enable_binary_input: bool = False, evaluation_feature_group_id: str = None, agent_input_schema: dict = None, agent_output_schema: dict = None, workflow_graph: Union[dict, WorkflowGraph] = None, agent_interface: Union[AgentInterface, str] = AgentInterface.DEFAULT, included_modules: List = None, org_level_connectors: List = None, user_level_connectors: Dict = None, initialize_function_name: str = None, initialize_function_code: str = None, autonomous_trigger_type: Union[AutonomousTriggerType, str] = None) -> Agent:
+    def create_agent(
+        self,
+        project_id: str,
+        function_source_code: str = None,
+        agent_function_name: str = None,
+        name: str = None,
+        memory: int = None,
+        package_requirements: list = [],
+        description: str = None,
+        enable_binary_input: bool = False,
+        evaluation_feature_group_id: str = None,
+        agent_input_schema: dict = None,
+        agent_output_schema: dict = None,
+        workflow_graph: Union[dict, WorkflowGraph] = None,
+        agent_interface: Union[AgentInterface, str] = AgentInterface.DEFAULT,
+        included_modules: List = None,
+        org_level_connectors: List = None,
+        user_level_connectors: Dict = None,
+        initialize_function_name: str = None,
+        initialize_function_code: str = None,
+        autonomous_trigger_type: Union[AutonomousTriggerType, str] = None,
+    ) -> Agent:
         """Creates a new AI agent using the given agent workflow graph definition.
 
         Args:
@@ -9333,9 +14510,54 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Agent: The new agent."""
-        return self._call_api('createAgent', 'POST', query_params={}, body={'projectId': project_id, 'functionSourceCode': function_source_code, 'agentFunctionName': agent_function_name, 'name': name, 'memory': memory, 'packageRequirements': package_requirements, 'description': description, 'enableBinaryInput': enable_binary_input, 'evaluationFeatureGroupId': evaluation_feature_group_id, 'agentInputSchema': agent_input_schema, 'agentOutputSchema': agent_output_schema, 'workflowGraph': workflow_graph, 'agentInterface': agent_interface, 'includedModules': included_modules, 'orgLevelConnectors': org_level_connectors, 'userLevelConnectors': user_level_connectors, 'initializeFunctionName': initialize_function_name, 'initializeFunctionCode': initialize_function_code, 'autonomousTriggerType': autonomous_trigger_type}, parse_type=Agent)
+        return self._call_api(
+            'createAgent',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'functionSourceCode': function_source_code,
+                'agentFunctionName': agent_function_name,
+                'name': name,
+                'memory': memory,
+                'packageRequirements': package_requirements,
+                'description': description,
+                'enableBinaryInput': enable_binary_input,
+                'evaluationFeatureGroupId': evaluation_feature_group_id,
+                'agentInputSchema': agent_input_schema,
+                'agentOutputSchema': agent_output_schema,
+                'workflowGraph': workflow_graph,
+                'agentInterface': agent_interface,
+                'includedModules': included_modules,
+                'orgLevelConnectors': org_level_connectors,
+                'userLevelConnectors': user_level_connectors,
+                'initializeFunctionName': initialize_function_name,
+                'initializeFunctionCode': initialize_function_code,
+                'autonomousTriggerType': autonomous_trigger_type,
+            },
+            parse_type=Agent,
+        )
 
-    def update_agent(self, model_id: str, function_source_code: str = None, agent_function_name: str = None, memory: int = None, package_requirements: list = None, description: str = None, enable_binary_input: bool = None, agent_input_schema: dict = None, agent_output_schema: dict = None, workflow_graph: Union[dict, WorkflowGraph] = None, agent_interface: Union[AgentInterface, str] = None, included_modules: List = None, org_level_connectors: List = None, user_level_connectors: Dict = None, initialize_function_name: str = None, initialize_function_code: str = None, autonomous_trigger_type: Union[AutonomousTriggerType, str] = None) -> Agent:
+    def update_agent(
+        self,
+        model_id: str,
+        function_source_code: str = None,
+        agent_function_name: str = None,
+        memory: int = None,
+        package_requirements: list = None,
+        description: str = None,
+        enable_binary_input: bool = None,
+        agent_input_schema: dict = None,
+        agent_output_schema: dict = None,
+        workflow_graph: Union[dict, WorkflowGraph] = None,
+        agent_interface: Union[AgentInterface, str] = None,
+        included_modules: List = None,
+        org_level_connectors: List = None,
+        user_level_connectors: Dict = None,
+        initialize_function_name: str = None,
+        initialize_function_code: str = None,
+        autonomous_trigger_type: Union[AutonomousTriggerType, str] = None,
+    ) -> Agent:
         """Updates an existing AI Agent. A new version of the agent will be created and published.
 
         Args:
@@ -9354,7 +14576,31 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             Agent: The updated agent."""
-        return self._call_api('updateAgent', 'POST', query_params={}, body={'modelId': model_id, 'functionSourceCode': function_source_code, 'agentFunctionName': agent_function_name, 'memory': memory, 'packageRequirements': package_requirements, 'description': description, 'enableBinaryInput': enable_binary_input, 'agentInputSchema': agent_input_schema, 'agentOutputSchema': agent_output_schema, 'workflowGraph': workflow_graph, 'agentInterface': agent_interface, 'includedModules': included_modules, 'orgLevelConnectors': org_level_connectors, 'userLevelConnectors': user_level_connectors, 'initializeFunctionName': initialize_function_name, 'initializeFunctionCode': initialize_function_code, 'autonomousTriggerType': autonomous_trigger_type}, parse_type=Agent)
+        return self._call_api(
+            'updateAgent',
+            'POST',
+            query_params={},
+            body={
+                'modelId': model_id,
+                'functionSourceCode': function_source_code,
+                'agentFunctionName': agent_function_name,
+                'memory': memory,
+                'packageRequirements': package_requirements,
+                'description': description,
+                'enableBinaryInput': enable_binary_input,
+                'agentInputSchema': agent_input_schema,
+                'agentOutputSchema': agent_output_schema,
+                'workflowGraph': workflow_graph,
+                'agentInterface': agent_interface,
+                'includedModules': included_modules,
+                'orgLevelConnectors': org_level_connectors,
+                'userLevelConnectors': user_level_connectors,
+                'initializeFunctionName': initialize_function_name,
+                'initializeFunctionCode': initialize_function_code,
+                'autonomousTriggerType': autonomous_trigger_type,
+            },
+            parse_type=Agent,
+        )
 
     def generate_agent_code(self, project_id: str, prompt: str, fast_mode: bool = None) -> list:
         """Generates the code for defining an AI Agent
@@ -9363,9 +14609,26 @@ class ApiClient(ReadOnlyClient):
             project_id (str): The unique ID associated with the project.
             prompt (str): A natural language prompt which describes agent specification. Describe what the agent will do, what inputs it will expect, and what outputs it will give out
             fast_mode (bool): If True, runs a faster but slightly less accurate code generation pipeline"""
-        return self._call_api('generateAgentCode', 'POST', query_params={}, body={'projectId': project_id, 'prompt': prompt, 'fastMode': fast_mode})
+        return self._call_api(
+            'generateAgentCode',
+            'POST',
+            query_params={},
+            body={'projectId': project_id, 'prompt': prompt, 'fastMode': fast_mode},
+        )
 
-    def evaluate_prompt(self, prompt: str = None, system_message: str = None, llm_name: Union[LLMName, str] = None, max_tokens: int = None, temperature: float = 0.0, messages: list = None, response_type: str = None, json_response_schema: dict = None, stop_sequences: List = None, top_p: float = None) -> LlmResponse:
+    def evaluate_prompt(
+        self,
+        prompt: str = None,
+        system_message: str = None,
+        llm_name: Union[LLMName, str] = None,
+        max_tokens: int = None,
+        temperature: float = 0.0,
+        messages: list = None,
+        response_type: str = None,
+        json_response_schema: dict = None,
+        stop_sequences: List = None,
+        top_p: float = None,
+    ) -> LlmResponse:
         """Generate response to the prompt using the specified model.
 
         Args:
@@ -9382,9 +14645,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             LlmResponse: The response from the model, raw text and parsed components."""
-        return self._proxy_request('evaluatePrompt', 'POST', query_params={}, body={'prompt': prompt, 'systemMessage': system_message, 'llmName': llm_name, 'maxTokens': max_tokens, 'temperature': temperature, 'messages': messages, 'responseType': response_type, 'jsonResponseSchema': json_response_schema, 'stopSequences': stop_sequences, 'topP': top_p}, parse_type=LlmResponse, is_sync=True)
+        return self._proxy_request(
+            'evaluatePrompt',
+            'POST',
+            query_params={},
+            body={
+                'prompt': prompt,
+                'systemMessage': system_message,
+                'llmName': llm_name,
+                'maxTokens': max_tokens,
+                'temperature': temperature,
+                'messages': messages,
+                'responseType': response_type,
+                'jsonResponseSchema': json_response_schema,
+                'stopSequences': stop_sequences,
+                'topP': top_p,
+            },
+            parse_type=LlmResponse,
+            is_sync=True,
+        )
 
-    def render_feature_groups_for_llm(self, feature_group_ids: List, token_budget: int = None, include_definition: bool = True) -> List[LlmInput]:
+    def render_feature_groups_for_llm(
+        self, feature_group_ids: List, token_budget: int = None, include_definition: bool = True
+    ) -> List[LlmInput]:
         """Encode feature groups as language model inputs.
 
         Args:
@@ -9394,9 +14677,28 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             list[LlmInput]: LLM input object comprising of information about the feature groups with given IDs."""
-        return self._call_api('renderFeatureGroupsForLLM', 'POST', query_params={}, body={'featureGroupIds': feature_group_ids, 'tokenBudget': token_budget, 'includeDefinition': include_definition}, parse_type=LlmInput)
+        return self._call_api(
+            'renderFeatureGroupsForLLM',
+            'POST',
+            query_params={},
+            body={
+                'featureGroupIds': feature_group_ids,
+                'tokenBudget': token_budget,
+                'includeDefinition': include_definition,
+            },
+            parse_type=LlmInput,
+        )
 
-    def generate_code_for_data_query_using_llm(self, query: str, feature_group_ids: List = None, external_database_schemas: List = None, prompt_context: str = None, llm_name: Union[LLMName, str] = None, temperature: float = None, sql_dialect: str = 'Spark') -> LlmGeneratedCode:
+    def generate_code_for_data_query_using_llm(
+        self,
+        query: str,
+        feature_group_ids: List = None,
+        external_database_schemas: List = None,
+        prompt_context: str = None,
+        llm_name: Union[LLMName, str] = None,
+        temperature: float = None,
+        sql_dialect: str = 'Spark',
+    ) -> LlmGeneratedCode:
         """Execute a data query using a large language model in an async fashion.
 
         Args:
@@ -9410,9 +14712,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             LlmGeneratedCode: The generated SQL code."""
-        return self._proxy_request('GenerateCodeForDataQueryUsingLlm', 'POST', query_params={}, body={'query': query, 'featureGroupIds': feature_group_ids, 'externalDatabaseSchemas': external_database_schemas, 'promptContext': prompt_context, 'llmName': llm_name, 'temperature': temperature, 'sqlDialect': sql_dialect}, parse_type=LlmGeneratedCode)
+        return self._proxy_request(
+            'GenerateCodeForDataQueryUsingLlm',
+            'POST',
+            query_params={},
+            body={
+                'query': query,
+                'featureGroupIds': feature_group_ids,
+                'externalDatabaseSchemas': external_database_schemas,
+                'promptContext': prompt_context,
+                'llmName': llm_name,
+                'temperature': temperature,
+                'sqlDialect': sql_dialect,
+            },
+            parse_type=LlmGeneratedCode,
+        )
 
-    def extract_data_using_llm(self, field_descriptors: List, document_id: str = None, document_text: str = None, llm_name: Union[LLMName, str] = None) -> ExtractedFields:
+    def extract_data_using_llm(
+        self,
+        field_descriptors: List,
+        document_id: str = None,
+        document_text: str = None,
+        llm_name: Union[LLMName, str] = None,
+    ) -> ExtractedFields:
         """Extract fields from a document using a large language model.
 
         Args:
@@ -9423,9 +14745,29 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             ExtractedFields: The response from the document query."""
-        return self._proxy_request('ExtractDataUsingLlm', 'POST', query_params={}, body={'fieldDescriptors': field_descriptors, 'documentId': document_id, 'documentText': document_text, 'llmName': llm_name}, parse_type=ExtractedFields)
+        return self._proxy_request(
+            'ExtractDataUsingLlm',
+            'POST',
+            query_params={},
+            body={
+                'fieldDescriptors': field_descriptors,
+                'documentId': document_id,
+                'documentText': document_text,
+                'llmName': llm_name,
+            },
+            parse_type=ExtractedFields,
+        )
 
-    def search_web_for_llm(self, queries: List, search_providers: List = None, max_results: int = 1, safe: bool = True, fetch_content: bool = False, max_page_tokens: int = 8192, convert_to_markdown: bool = True) -> WebSearchResponse:
+    def search_web_for_llm(
+        self,
+        queries: List,
+        search_providers: List = None,
+        max_results: int = 1,
+        safe: bool = True,
+        fetch_content: bool = False,
+        max_page_tokens: int = 8192,
+        convert_to_markdown: bool = True,
+    ) -> WebSearchResponse:
         """Access web search providers to fetch content related to the queries for use in large language model inputs.
 
         The search provider is chosen by the backend. If the provider supplies URLs for the results then this method also
@@ -9443,7 +14785,21 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             WebSearchResponse: Results of running the search queries."""
-        return self._proxy_request('SearchWebForLlm', 'POST', query_params={}, body={'queries': queries, 'searchProviders': search_providers, 'maxResults': max_results, 'safe': safe, 'fetchContent': fetch_content, 'maxPageTokens': max_page_tokens, 'convertToMarkdown': convert_to_markdown}, parse_type=WebSearchResponse)
+        return self._proxy_request(
+            'SearchWebForLlm',
+            'POST',
+            query_params={},
+            body={
+                'queries': queries,
+                'searchProviders': search_providers,
+                'maxResults': max_results,
+                'safe': safe,
+                'fetchContent': fetch_content,
+                'maxPageTokens': max_page_tokens,
+                'convertToMarkdown': convert_to_markdown,
+            },
+            parse_type=WebSearchResponse,
+        )
 
     def fetch_web_page(self, url: str, convert_to_markdown: bool = True) -> WebPageResponse:
         """Scrapes the content of a web page and returns it as a string.
@@ -9454,9 +14810,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             WebPageResponse: The content of the web page."""
-        return self._proxy_request('FetchWebPage', 'POST', query_params={}, body={'url': url, 'convertToMarkdown': convert_to_markdown}, parse_type=WebPageResponse)
+        return self._proxy_request(
+            'FetchWebPage',
+            'POST',
+            query_params={},
+            body={'url': url, 'convertToMarkdown': convert_to_markdown},
+            parse_type=WebPageResponse,
+        )
 
-    def construct_agent_conversation_messages_for_llm(self, deployment_conversation_id: str = None, external_session_id: str = None, include_document_contents: bool = True) -> AgentConversation:
+    def construct_agent_conversation_messages_for_llm(
+        self, deployment_conversation_id: str = None, external_session_id: str = None, include_document_contents: bool = True
+    ) -> AgentConversation:
         """Returns conversation history in a format for LLM calls.
 
         Args:
@@ -9466,27 +14830,72 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             AgentConversation: Contains a list of AgentConversationMessage that represents the conversation."""
-        return self._proxy_request('constructAgentConversationMessagesForLLM', 'POST', query_params={}, body={'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id, 'includeDocumentContents': include_document_contents}, parse_type=AgentConversation, is_sync=True)
+        return self._proxy_request(
+            'constructAgentConversationMessagesForLLM',
+            'POST',
+            query_params={},
+            body={
+                'deploymentConversationId': deployment_conversation_id,
+                'externalSessionId': external_session_id,
+                'includeDocumentContents': include_document_contents,
+            },
+            parse_type=AgentConversation,
+            is_sync=True,
+        )
 
-    def validate_workflow_graph(self, workflow_graph: Union[dict, WorkflowGraph], agent_interface: Union[AgentInterface, str] = AgentInterface.DEFAULT, package_requirements: list = []) -> dict:
+    def validate_workflow_graph(
+        self,
+        workflow_graph: Union[dict, WorkflowGraph],
+        agent_interface: Union[AgentInterface, str] = AgentInterface.DEFAULT,
+        package_requirements: list = [],
+    ) -> dict:
         """Validates the workflow graph for an AI Agent.
 
         Args:
             workflow_graph (WorkflowGraph): The workflow graph to validate.
             agent_interface (AgentInterface): The interface that the agent will be deployed with.
             package_requirements (list): A list of package requirement strings. For example: ['numpy==1.2.3', 'pandas>=1.4.0']."""
-        return self._call_api('validateWorkflowGraph', 'POST', query_params={}, body={'workflowGraph': workflow_graph, 'agentInterface': agent_interface, 'packageRequirements': package_requirements})
+        return self._call_api(
+            'validateWorkflowGraph',
+            'POST',
+            query_params={},
+            body={
+                'workflowGraph': workflow_graph,
+                'agentInterface': agent_interface,
+                'packageRequirements': package_requirements,
+            },
+        )
 
-    def extract_agent_workflow_information(self, workflow_graph: Union[dict, WorkflowGraph], agent_interface: Union[AgentInterface, str] = AgentInterface.DEFAULT, package_requirements: list = []) -> dict:
+    def extract_agent_workflow_information(
+        self,
+        workflow_graph: Union[dict, WorkflowGraph],
+        agent_interface: Union[AgentInterface, str] = AgentInterface.DEFAULT,
+        package_requirements: list = [],
+    ) -> dict:
         """Extracts source code of workflow graph, ancestors, in_edges and traversal orders from the agent workflow.
 
         Args:
             workflow_graph (WorkflowGraph): The workflow graph to validate.
             agent_interface (AgentInterface): The interface that the agent will be deployed with.
             package_requirements (list): A list of package requirement strings. For example: ['numpy==1.2.3', 'pandas>=1.4.0']."""
-        return self._call_api('extractAgentWorkflowInformation', 'POST', query_params={}, body={'workflowGraph': workflow_graph, 'agentInterface': agent_interface, 'packageRequirements': package_requirements})
+        return self._call_api(
+            'extractAgentWorkflowInformation',
+            'POST',
+            query_params={},
+            body={
+                'workflowGraph': workflow_graph,
+                'agentInterface': agent_interface,
+                'packageRequirements': package_requirements,
+            },
+        )
 
-    def create_document_retriever(self, project_id: str, name: str, feature_group_id: str, document_retriever_config: Union[dict, VectorStoreConfig] = None) -> DocumentRetriever:
+    def create_document_retriever(
+        self,
+        project_id: str,
+        name: str,
+        feature_group_id: str,
+        document_retriever_config: Union[dict, VectorStoreConfig] = None,
+    ) -> DocumentRetriever:
         """Returns a document retriever that stores embeddings for document chunks in a feature group.
 
         Document columns in the feature group are broken into chunks. For cases with multiple document columns, chunks from all columns are combined together to form a single chunk.
@@ -9500,7 +14909,18 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DocumentRetriever: The newly created document retriever."""
-        return self._call_api('createDocumentRetriever', 'POST', query_params={}, body={'projectId': project_id, 'name': name, 'featureGroupId': feature_group_id, 'documentRetrieverConfig': document_retriever_config}, parse_type=DocumentRetriever)
+        return self._call_api(
+            'createDocumentRetriever',
+            'POST',
+            query_params={},
+            body={
+                'projectId': project_id,
+                'name': name,
+                'featureGroupId': feature_group_id,
+                'documentRetrieverConfig': document_retriever_config,
+            },
+            parse_type=DocumentRetriever,
+        )
 
     def rename_document_retriever(self, document_retriever_id: str, name: str) -> DocumentRetriever:
         """Updates an existing document retriever.
@@ -9511,9 +14931,20 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DocumentRetriever: The updated document retriever."""
-        return self._call_api('renameDocumentRetriever', 'POST', query_params={}, body={'documentRetrieverId': document_retriever_id, 'name': name}, parse_type=DocumentRetriever)
+        return self._call_api(
+            'renameDocumentRetriever',
+            'POST',
+            query_params={},
+            body={'documentRetrieverId': document_retriever_id, 'name': name},
+            parse_type=DocumentRetriever,
+        )
 
-    def create_document_retriever_version(self, document_retriever_id: str, feature_group_id: str = None, document_retriever_config: Union[dict, VectorStoreConfig] = None) -> DocumentRetrieverVersion:
+    def create_document_retriever_version(
+        self,
+        document_retriever_id: str,
+        feature_group_id: str = None,
+        document_retriever_config: Union[dict, VectorStoreConfig] = None,
+    ) -> DocumentRetrieverVersion:
         """Creates a document retriever version from the latest version of the feature group that the document retriever associated with.
 
         Args:
@@ -9523,7 +14954,17 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DocumentRetrieverVersion: The newly created document retriever version."""
-        return self._call_api('createDocumentRetrieverVersion', 'POST', query_params={}, body={'documentRetrieverId': document_retriever_id, 'featureGroupId': feature_group_id, 'documentRetrieverConfig': document_retriever_config}, parse_type=DocumentRetrieverVersion)
+        return self._call_api(
+            'createDocumentRetrieverVersion',
+            'POST',
+            query_params={},
+            body={
+                'documentRetrieverId': document_retriever_id,
+                'featureGroupId': feature_group_id,
+                'documentRetrieverConfig': document_retriever_config,
+            },
+            parse_type=DocumentRetrieverVersion,
+        )
 
     def delete_document_retriever(self, vector_store_id: str):
         """Delete a Document Retriever.
@@ -9537,9 +14978,13 @@ class ApiClient(ReadOnlyClient):
 
         Args:
             document_retriever_version (str): A unique string identifier associated with the document retriever version."""
-        return self._call_api('deleteDocumentRetrieverVersion', 'DELETE', query_params={'documentRetrieverVersion': document_retriever_version})
+        return self._call_api(
+            'deleteDocumentRetrieverVersion', 'DELETE', query_params={'documentRetrieverVersion': document_retriever_version}
+        )
 
-    def get_document_snippet(self, document_retriever_id: str, document_id: str, start_word_index: int = None, end_word_index: int = None) -> DocumentRetrieverLookupResult:
+    def get_document_snippet(
+        self, document_retriever_id: str, document_id: str, start_word_index: int = None, end_word_index: int = None
+    ) -> DocumentRetrieverLookupResult:
         """Get a snippet from documents in the document retriever.
 
         Args:
@@ -9550,7 +14995,19 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             DocumentRetrieverLookupResult: The documentation snippet found from the document retriever."""
-        return self._proxy_request('getDocumentSnippet', 'POST', query_params={}, body={'documentRetrieverId': document_retriever_id, 'documentId': document_id, 'startWordIndex': start_word_index, 'endWordIndex': end_word_index}, parse_type=DocumentRetrieverLookupResult, is_sync=True)
+        return self._proxy_request(
+            'getDocumentSnippet',
+            'POST',
+            query_params={},
+            body={
+                'documentRetrieverId': document_retriever_id,
+                'documentId': document_id,
+                'startWordIndex': start_word_index,
+                'endWordIndex': end_word_index,
+            },
+            parse_type=DocumentRetrieverLookupResult,
+            is_sync=True,
+        )
 
     def restart_document_retriever(self, document_retriever_id: str):
         """Restart the document retriever if it is stopped or has failed. This will start the deployment of the document retriever,
@@ -9560,9 +15017,26 @@ class ApiClient(ReadOnlyClient):
 
         Args:
             document_retriever_id (str): A unique string identifier associated with the document retriever."""
-        return self._call_api('restartDocumentRetriever', 'POST', query_params={}, body={'documentRetrieverId': document_retriever_id})
+        return self._call_api(
+            'restartDocumentRetriever', 'POST', query_params={}, body={'documentRetrieverId': document_retriever_id}
+        )
 
-    def get_relevant_snippets(self, doc_ids: List = None, blobs: io.TextIOBase = None, query: str = None, document_retriever_config: Union[dict, VectorStoreConfig] = None, honor_sentence_boundary: bool = True, num_retrieval_margin_words: int = None, max_words_per_snippet: int = None, max_snippets_per_document: int = None, start_word_index: int = None, end_word_index: int = None, including_bounding_boxes: bool = False, text: str = None, document_processing_config: Union[dict, DocumentProcessingConfig] = None) -> List[DocumentRetrieverLookupResult]:
+    def get_relevant_snippets(
+        self,
+        doc_ids: List = None,
+        blobs: io.TextIOBase = None,
+        query: str = None,
+        document_retriever_config: Union[dict, VectorStoreConfig] = None,
+        honor_sentence_boundary: bool = True,
+        num_retrieval_margin_words: int = None,
+        max_words_per_snippet: int = None,
+        max_snippets_per_document: int = None,
+        start_word_index: int = None,
+        end_word_index: int = None,
+        including_bounding_boxes: bool = False,
+        text: str = None,
+        document_processing_config: Union[dict, DocumentProcessingConfig] = None,
+    ) -> List[DocumentRetrieverLookupResult]:
         """Retrieves snippets relevant to a given query from specified documents. This function supports flexible input options,
 
         allowing for retrieval from a variety of data sources including document IDs, blob data, and plain text. When multiple data
@@ -9585,9 +15059,35 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             list[DocumentRetrieverLookupResult]: The snippets found from the documents."""
-        return self._proxy_request('GetRelevantSnippets', 'POST', query_params={}, data={'docIds': doc_ids, 'query': query, 'documentRetrieverConfig': json.dumps(document_retriever_config.to_dict()) if hasattr(document_retriever_config, 'to_dict') else json.dumps(document_retriever_config), 'honorSentenceBoundary': honor_sentence_boundary, 'numRetrievalMarginWords': num_retrieval_margin_words, 'maxWordsPerSnippet': max_words_per_snippet, 'maxSnippetsPerDocument': max_snippets_per_document, 'startWordIndex': start_word_index, 'endWordIndex': end_word_index, 'includingBoundingBoxes': including_bounding_boxes, 'text': text, 'documentProcessingConfig': json.dumps(document_processing_config.to_dict()) if hasattr(document_processing_config, 'to_dict') else json.dumps(document_processing_config)}, files=blobs, parse_type=DocumentRetrieverLookupResult)
+        return self._proxy_request(
+            'GetRelevantSnippets',
+            'POST',
+            query_params={},
+            data={
+                'docIds': doc_ids,
+                'query': query,
+                'documentRetrieverConfig': json.dumps(document_retriever_config.to_dict())
+                if hasattr(document_retriever_config, 'to_dict')
+                else json.dumps(document_retriever_config),
+                'honorSentenceBoundary': honor_sentence_boundary,
+                'numRetrievalMarginWords': num_retrieval_margin_words,
+                'maxWordsPerSnippet': max_words_per_snippet,
+                'maxSnippetsPerDocument': max_snippets_per_document,
+                'startWordIndex': start_word_index,
+                'endWordIndex': end_word_index,
+                'includingBoundingBoxes': including_bounding_boxes,
+                'text': text,
+                'documentProcessingConfig': json.dumps(document_processing_config.to_dict())
+                if hasattr(document_processing_config, 'to_dict')
+                else json.dumps(document_processing_config),
+            },
+            files=blobs,
+            parse_type=DocumentRetrieverLookupResult,
+        )
 
-    def query_mcp_server(self, task: str, server_name: str = None, mcp_server_connection_id: str = None) -> McpServerQueryResult:
+    def query_mcp_server(
+        self, task: str, server_name: str = None, mcp_server_connection_id: str = None
+    ) -> McpServerQueryResult:
         """Query a Remote MCP server. For a given task, it runs the required tools of the MCP
 
         server with appropriate arguments and returns the output.
@@ -9600,4 +15100,10 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             McpServerQueryResult: The execution logs as well as the final output of the task execution."""
-        return self._proxy_request('QueryMcpServer', 'POST', query_params={}, body={'task': task, 'serverName': server_name, 'mcpServerConnectionId': mcp_server_connection_id}, parse_type=McpServerQueryResult)
+        return self._proxy_request(
+            'QueryMcpServer',
+            'POST',
+            query_params={},
+            body={'task': task, 'serverName': server_name, 'mcpServerConnectionId': mcp_server_connection_id},
+            parse_type=McpServerQueryResult,
+        )

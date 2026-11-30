@@ -6,23 +6,36 @@ from .return_class import AbstractApiClass
 
 class Upload(AbstractApiClass):
     """
-        A Upload Reference for uploading file parts
+    A Upload Reference for uploading file parts
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            uploadId (str): The unique ID generated when the upload process of the full large file in smaller parts is initiated.
-            datasetUploadId (str): Same as upload_id. It is kept for backwards compatibility purposes.
-            status (str): The current status of the upload.
-            datasetId (str): A reference to the dataset this upload is adding data to.
-            datasetVersion (str): A reference to the dataset version the upload is adding data to.
-            modelId (str): A reference the model the upload is creating a version for
-            modelVersion (str): A reference to the model version the upload is creating.
-            batchPredictionId (str): A reference to the batch prediction the upload is creating.
-            parts (list[dict]): A list containing the order of the file parts that have been uploaded.
-            createdAt (str): The timestamp at which the upload was created.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        uploadId (str): The unique ID generated when the upload process of the full large file in smaller parts is initiated.
+        datasetUploadId (str): Same as upload_id. It is kept for backwards compatibility purposes.
+        status (str): The current status of the upload.
+        datasetId (str): A reference to the dataset this upload is adding data to.
+        datasetVersion (str): A reference to the dataset version the upload is adding data to.
+        modelId (str): A reference the model the upload is creating a version for
+        modelVersion (str): A reference to the model version the upload is creating.
+        batchPredictionId (str): A reference to the batch prediction the upload is creating.
+        parts (list[dict]): A list containing the order of the file parts that have been uploaded.
+        createdAt (str): The timestamp at which the upload was created.
     """
 
-    def __init__(self, client, uploadId=None, datasetUploadId=None, status=None, datasetId=None, datasetVersion=None, modelId=None, modelVersion=None, batchPredictionId=None, parts=None, createdAt=None):
+    def __init__(
+        self,
+        client,
+        uploadId=None,
+        datasetUploadId=None,
+        status=None,
+        datasetId=None,
+        datasetVersion=None,
+        modelId=None,
+        modelVersion=None,
+        batchPredictionId=None,
+        parts=None,
+        createdAt=None,
+    ):
         super().__init__(client, uploadId)
         self.upload_id = uploadId
         self.dataset_upload_id = datasetUploadId
@@ -37,11 +50,26 @@ class Upload(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'upload_id': repr(self.upload_id), f'dataset_upload_id': repr(self.dataset_upload_id), f'status': repr(self.status), f'dataset_id': repr(self.dataset_id), f'dataset_version': repr(
-            self.dataset_version), f'model_id': repr(self.model_id), f'model_version': repr(self.model_version), f'batch_prediction_id': repr(self.batch_prediction_id), f'parts': repr(self.parts), f'created_at': repr(self.created_at)}
+        repr_dict = {
+            f'upload_id': repr(self.upload_id),
+            f'dataset_upload_id': repr(self.dataset_upload_id),
+            f'status': repr(self.status),
+            f'dataset_id': repr(self.dataset_id),
+            f'dataset_version': repr(self.dataset_version),
+            f'model_id': repr(self.model_id),
+            f'model_version': repr(self.model_version),
+            f'batch_prediction_id': repr(self.batch_prediction_id),
+            f'parts': repr(self.parts),
+            f'created_at': repr(self.created_at),
+        }
         class_name = "Upload"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -51,8 +79,18 @@ class Upload(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'upload_id': self.upload_id, 'dataset_upload_id': self.dataset_upload_id, 'status': self.status, 'dataset_id': self.dataset_id, 'dataset_version': self.dataset_version,
-                'model_id': self.model_id, 'model_version': self.model_version, 'batch_prediction_id': self.batch_prediction_id, 'parts': self.parts, 'created_at': self.created_at}
+        resp = {
+            'upload_id': self.upload_id,
+            'dataset_upload_id': self.dataset_upload_id,
+            'status': self.status,
+            'dataset_id': self.dataset_id,
+            'dataset_version': self.dataset_version,
+            'model_id': self.model_id,
+            'model_version': self.model_version,
+            'batch_prediction_id': self.batch_prediction_id,
+            'parts': self.parts,
+            'created_at': self.created_at,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def cancel(self):
@@ -167,8 +205,7 @@ class Upload(AbstractApiClass):
                 if part_number == 0:
                     raise Exception('File is empty')
                 break
-            chunk = io.StringIO(chunk_data) if isinstance(
-                chunk_data, str) else io.BytesIO(chunk_data)
+            chunk = io.StringIO(chunk_data) if isinstance(chunk_data, str) else io.BytesIO(chunk_data)
             part_number += 1
             yield part_number, chunk
 

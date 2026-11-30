@@ -118,7 +118,6 @@ Submodules
    /autoapi/abacusai/cowork_paired_desktop_folders/index
    /autoapi/abacusai/cowork_pairing_challenge/index
    /autoapi/abacusai/cpu_gpu_memory_specs/index
-   /autoapi/abacusai/cryptography/index
    /autoapi/abacusai/custom_chat_instructions/index
    /autoapi/abacusai/custom_domain/index
    /autoapi/abacusai/custom_loss_function/index
@@ -8074,6 +8073,11 @@ Package Contents
 
 
 
+   .. py:attribute:: ODT
+      :value: 'odt'
+
+
+
 .. py:class:: ExperimentationMode(*args, **kwds)
 
    Bases: :py:obj:`ApiEnum`
@@ -12676,6 +12680,10 @@ Package Contents
    Bases: :py:obj:`abacusai.api_class.abstract._ApiClassFactory`
 
 
+   Helper class that provides a standard way to create an ABC using
+   inheritance.
+
+
    .. py:attribute:: config_class_key
       :value: 'sampling_method'
 
@@ -12770,6 +12778,10 @@ Package Contents
 .. py:class:: _MergeConfigFactory
 
    Bases: :py:obj:`abacusai.api_class.abstract._ApiClassFactory`
+
+
+   Helper class that provides a standard way to create an ABC using
+   inheritance.
 
 
    .. py:attribute:: config_class_key
@@ -30127,7 +30139,7 @@ Package Contents
 
    .. py:method:: list_database_connectors()
 
-      Retrieves a list of all database connectors along with their associated attributes.
+      Retrieves the database connectors of the organization that the caller may use, along with their associated attributes.
 
       :returns: An object containing the database connector and its attributes.
       :rtype: list[DatabaseConnector]
@@ -30211,7 +30223,7 @@ Package Contents
 
    .. py:method:: list_application_connectors()
 
-      Retrieves a list of all application connectors along with their associated attributes.
+      Retrieves the application connectors that the caller may use, along with their associated attributes.
 
       :returns: A list of application connectors.
       :rtype: list[ApplicationConnector]
@@ -37876,7 +37888,7 @@ Package Contents
 
 
 
-.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, midTurn=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
+.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, midTurn=None, queuedMessageIds=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -37907,6 +37919,8 @@ Package Contents
    :type backgroundWake: dict
    :param midTurn: Set on a user message the agent took into a turn that was still running (a message queued while it worked, or a background wake). The bot messages around it are one turn: only the last one carries the turn's whole spend.
    :type midTurn: bool
+   :param queuedMessageIds: With `mid_turn`: the client-side ids of the queued messages this message delivered, so a client that was away when the turn ended knows which of its queued messages went.
+   :type queuedMessageIds: list
    :param messageIndex: The index of the message in the conversation
    :type messageIndex: int
    :param regenerateAttempt: The sequence number of regeneration. Not regenerated if 0.
@@ -38064,6 +38078,11 @@ Package Contents
 
 
    .. py:attribute:: mid_turn
+      :value: None
+
+
+
+   .. py:attribute:: queued_message_ids
       :value: None
 
 
@@ -47874,7 +47893,7 @@ Package Contents
 
 
 
-.. py:class:: MediaArtifact(client, mediaArtifactId=None, mediaType=None, info=None, sourceDeploymentConversationId=None, conversationName=None, origin=None, docId=None, isFavorited=None, isShared=None, publicUrl=None, shareType=None, shareToken=None, thumbnailUrl=None, mediaUrl=None, filename=None, createdAt=None, updatedAt=None)
+.. py:class:: MediaArtifact(client, mediaArtifactId=None, mediaType=None, info=None, sourceDeploymentConversationId=None, conversationName=None, origin=None, docId=None, isFavorited=None, isShared=None, publicUrl=None, shareType=None, shareToken=None, thumbnailUrl=None, mediaUrl=None, hdrMediaUrl=None, filename=None, createdAt=None, updatedAt=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -47911,6 +47930,8 @@ Package Contents
    :type thumbnailUrl: str
    :param mediaUrl: Signed full media URL (generated at read time)
    :type mediaUrl: str
+   :param hdrMediaUrl: Signed URL of the HDR original kept beside a tone-mapped video (generated at read time), or None
+   :type hdrMediaUrl: str
    :param filename: Ready-to-use display name (derived from info.title or generation_prompt at read time)
    :type filename: str
    :param createdAt: The creation timestamp
@@ -47985,6 +48006,11 @@ Package Contents
 
 
    .. py:attribute:: media_url
+      :value: None
+
+
+
+   .. py:attribute:: hdr_media_url
       :value: None
 
 
@@ -63799,6 +63825,6 @@ Package Contents
 
 
 .. py:data:: __version__
-   :value: '1.4.123'
+   :value: '1.4.124'
 
 

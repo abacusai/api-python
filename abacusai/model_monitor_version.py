@@ -3,35 +3,60 @@ from .return_class import AbstractApiClass
 
 class ModelMonitorVersion(AbstractApiClass):
     """
-        A version of a model monitor
+    A version of a model monitor
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            modelMonitorVersion (str): The unique identifier of a model monitor version.
-            status (str): The current status of the model.
-            modelMonitorId (str): A reference to the model monitor this version belongs to.
-            monitoringStartedAt (str): The start time and date of the monitoring process.
-            monitoringCompletedAt (str): The end time and date of the monitoring process.
-            trainingFeatureGroupVersion (list[str]): Feature group version IDs that this refresh pipeline run is monitoring.
-            predictionFeatureGroupVersion (list[str]): Feature group version IDs that this refresh pipeline run is monitoring.
-            error (str): Relevant error if the status is FAILED.
-            pendingDeploymentIds (list): List of deployment IDs where deployment is pending.
-            failedDeploymentIds (list): List of failed deployment IDs.
-            metricConfigs (list[dict]): List of metric configs for the model monitor instance.
-            featureGroupMonitorConfigs (dict): Configurations for feature group monitor
-            metricTypes (list): List of metric types.
-            modelVersion (list[str]): Model version IDs that this refresh pipeline run is monitoring.
-            batchPredictionVersion (str): The batch prediction version this model monitor is monitoring
-            edaConfigs (list): The list of eda configs for the version
-            trainingForecastConfig (dict): The training forecast config for the monitor version
-            predictionForecastConfig (dict): The prediction forecast config for the monitor version
-            forecastFrequency (str): The forecast frequency for the monitor version
-            monitorDriftConfig (dict): The monitor drift config for the monitor version
-            predictionDataUseMappings (dict): The mapping of prediction data use to feature group version
-            trainingDataUseMappings (dict): The mapping of training data use to feature group version
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        modelMonitorVersion (str): The unique identifier of a model monitor version.
+        status (str): The current status of the model.
+        modelMonitorId (str): A reference to the model monitor this version belongs to.
+        monitoringStartedAt (str): The start time and date of the monitoring process.
+        monitoringCompletedAt (str): The end time and date of the monitoring process.
+        trainingFeatureGroupVersion (list[str]): Feature group version IDs that this refresh pipeline run is monitoring.
+        predictionFeatureGroupVersion (list[str]): Feature group version IDs that this refresh pipeline run is monitoring.
+        error (str): Relevant error if the status is FAILED.
+        pendingDeploymentIds (list): List of deployment IDs where deployment is pending.
+        failedDeploymentIds (list): List of failed deployment IDs.
+        metricConfigs (list[dict]): List of metric configs for the model monitor instance.
+        featureGroupMonitorConfigs (dict): Configurations for feature group monitor
+        metricTypes (list): List of metric types.
+        modelVersion (list[str]): Model version IDs that this refresh pipeline run is monitoring.
+        batchPredictionVersion (str): The batch prediction version this model monitor is monitoring
+        edaConfigs (list): The list of eda configs for the version
+        trainingForecastConfig (dict): The training forecast config for the monitor version
+        predictionForecastConfig (dict): The prediction forecast config for the monitor version
+        forecastFrequency (str): The forecast frequency for the monitor version
+        monitorDriftConfig (dict): The monitor drift config for the monitor version
+        predictionDataUseMappings (dict): The mapping of prediction data use to feature group version
+        trainingDataUseMappings (dict): The mapping of training data use to feature group version
     """
 
-    def __init__(self, client, modelMonitorVersion=None, status=None, modelMonitorId=None, monitoringStartedAt=None, monitoringCompletedAt=None, trainingFeatureGroupVersion=None, predictionFeatureGroupVersion=None, error=None, pendingDeploymentIds=None, failedDeploymentIds=None, metricConfigs=None, featureGroupMonitorConfigs=None, metricTypes=None, modelVersion=None, batchPredictionVersion=None, edaConfigs=None, trainingForecastConfig=None, predictionForecastConfig=None, forecastFrequency=None, monitorDriftConfig=None, predictionDataUseMappings=None, trainingDataUseMappings=None):
+    def __init__(
+        self,
+        client,
+        modelMonitorVersion=None,
+        status=None,
+        modelMonitorId=None,
+        monitoringStartedAt=None,
+        monitoringCompletedAt=None,
+        trainingFeatureGroupVersion=None,
+        predictionFeatureGroupVersion=None,
+        error=None,
+        pendingDeploymentIds=None,
+        failedDeploymentIds=None,
+        metricConfigs=None,
+        featureGroupMonitorConfigs=None,
+        metricTypes=None,
+        modelVersion=None,
+        batchPredictionVersion=None,
+        edaConfigs=None,
+        trainingForecastConfig=None,
+        predictionForecastConfig=None,
+        forecastFrequency=None,
+        monitorDriftConfig=None,
+        predictionDataUseMappings=None,
+        trainingDataUseMappings=None,
+    ):
         super().__init__(client, modelMonitorVersion)
         self.model_monitor_version = modelMonitorVersion
         self.status = status
@@ -58,11 +83,38 @@ class ModelMonitorVersion(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'model_monitor_version': repr(self.model_monitor_version), f'status': repr(self.status), f'model_monitor_id': repr(self.model_monitor_id), f'monitoring_started_at': repr(self.monitoring_started_at), f'monitoring_completed_at': repr(self.monitoring_completed_at), f'training_feature_group_version': repr(self.training_feature_group_version), f'prediction_feature_group_version': repr(self.prediction_feature_group_version), f'error': repr(self.error), f'pending_deployment_ids': repr(self.pending_deployment_ids), f'failed_deployment_ids': repr(self.failed_deployment_ids), f'metric_configs': repr(self.metric_configs), f'feature_group_monitor_configs': repr(
-            self.feature_group_monitor_configs), f'metric_types': repr(self.metric_types), f'model_version': repr(self.model_version), f'batch_prediction_version': repr(self.batch_prediction_version), f'eda_configs': repr(self.eda_configs), f'training_forecast_config': repr(self.training_forecast_config), f'prediction_forecast_config': repr(self.prediction_forecast_config), f'forecast_frequency': repr(self.forecast_frequency), f'monitor_drift_config': repr(self.monitor_drift_config), f'prediction_data_use_mappings': repr(self.prediction_data_use_mappings), f'training_data_use_mappings': repr(self.training_data_use_mappings)}
+        repr_dict = {
+            f'model_monitor_version': repr(self.model_monitor_version),
+            f'status': repr(self.status),
+            f'model_monitor_id': repr(self.model_monitor_id),
+            f'monitoring_started_at': repr(self.monitoring_started_at),
+            f'monitoring_completed_at': repr(self.monitoring_completed_at),
+            f'training_feature_group_version': repr(self.training_feature_group_version),
+            f'prediction_feature_group_version': repr(self.prediction_feature_group_version),
+            f'error': repr(self.error),
+            f'pending_deployment_ids': repr(self.pending_deployment_ids),
+            f'failed_deployment_ids': repr(self.failed_deployment_ids),
+            f'metric_configs': repr(self.metric_configs),
+            f'feature_group_monitor_configs': repr(self.feature_group_monitor_configs),
+            f'metric_types': repr(self.metric_types),
+            f'model_version': repr(self.model_version),
+            f'batch_prediction_version': repr(self.batch_prediction_version),
+            f'eda_configs': repr(self.eda_configs),
+            f'training_forecast_config': repr(self.training_forecast_config),
+            f'prediction_forecast_config': repr(self.prediction_forecast_config),
+            f'forecast_frequency': repr(self.forecast_frequency),
+            f'monitor_drift_config': repr(self.monitor_drift_config),
+            f'prediction_data_use_mappings': repr(self.prediction_data_use_mappings),
+            f'training_data_use_mappings': repr(self.training_data_use_mappings),
+        }
         class_name = "ModelMonitorVersion"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -72,8 +124,30 @@ class ModelMonitorVersion(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'model_monitor_version': self.model_monitor_version, 'status': self.status, 'model_monitor_id': self.model_monitor_id, 'monitoring_started_at': self.monitoring_started_at, 'monitoring_completed_at': self.monitoring_completed_at, 'training_feature_group_version': self.training_feature_group_version, 'prediction_feature_group_version': self.prediction_feature_group_version, 'error': self.error, 'pending_deployment_ids': self.pending_deployment_ids, 'failed_deployment_ids': self.failed_deployment_ids, 'metric_configs': self.metric_configs,
-                'feature_group_monitor_configs': self.feature_group_monitor_configs, 'metric_types': self.metric_types, 'model_version': self.model_version, 'batch_prediction_version': self.batch_prediction_version, 'eda_configs': self.eda_configs, 'training_forecast_config': self.training_forecast_config, 'prediction_forecast_config': self.prediction_forecast_config, 'forecast_frequency': self.forecast_frequency, 'monitor_drift_config': self.monitor_drift_config, 'prediction_data_use_mappings': self.prediction_data_use_mappings, 'training_data_use_mappings': self.training_data_use_mappings}
+        resp = {
+            'model_monitor_version': self.model_monitor_version,
+            'status': self.status,
+            'model_monitor_id': self.model_monitor_id,
+            'monitoring_started_at': self.monitoring_started_at,
+            'monitoring_completed_at': self.monitoring_completed_at,
+            'training_feature_group_version': self.training_feature_group_version,
+            'prediction_feature_group_version': self.prediction_feature_group_version,
+            'error': self.error,
+            'pending_deployment_ids': self.pending_deployment_ids,
+            'failed_deployment_ids': self.failed_deployment_ids,
+            'metric_configs': self.metric_configs,
+            'feature_group_monitor_configs': self.feature_group_monitor_configs,
+            'metric_types': self.metric_types,
+            'model_version': self.model_version,
+            'batch_prediction_version': self.batch_prediction_version,
+            'eda_configs': self.eda_configs,
+            'training_forecast_config': self.training_forecast_config,
+            'prediction_forecast_config': self.prediction_forecast_config,
+            'forecast_frequency': self.forecast_frequency,
+            'monitor_drift_config': self.monitor_drift_config,
+            'prediction_data_use_mappings': self.prediction_data_use_mappings,
+            'training_data_use_mappings': self.training_data_use_mappings,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def get_prediction_drift(self):
@@ -130,7 +204,9 @@ class ModelMonitorVersion(AbstractApiClass):
         Returns:
             ModelMonitorVersionMetricData: Data associated with the metric.
         """
-        return self.client.model_monitor_version_metric_data(self.model_monitor_version, metric_type, actual_values_to_detail)
+        return self.client.model_monitor_version_metric_data(
+            self.model_monitor_version, metric_type, actual_values_to_detail
+        )
 
     def list_monitor_alert_versions_for_monitor_version(self):
         """

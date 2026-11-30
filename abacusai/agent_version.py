@@ -5,25 +5,40 @@ from .return_class import AbstractApiClass
 
 class AgentVersion(AbstractApiClass):
     """
-        A version of an AI agent.
+    A version of an AI agent.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            agentVersion (str): The unique identifier of an agent version.
-            status (str): The current status of the model.
-            agentId (str): A reference to the agent this version belongs to.
-            agentConfig (dict): The config options used to create this agent.
-            publishingStartedAt (str): The start time and date of the training process in ISO-8601 format.
-            publishingCompletedAt (str): The end time and date of the training process in ISO-8601 format.
-            pendingDeploymentIds (list): List of deployment IDs where deployment is pending.
-            failedDeploymentIds (list): List of failed deployment IDs.
-            error (str): Relevant error if the status is FAILED.
-            agentExecutionConfig (dict): The config for arguments used to execute the agent.
-            codeSource (CodeSource): If a python model, information on where the source code is located.
-            workflowGraph (WorkflowGraph): The workflow graph for the agent.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        agentVersion (str): The unique identifier of an agent version.
+        status (str): The current status of the model.
+        agentId (str): A reference to the agent this version belongs to.
+        agentConfig (dict): The config options used to create this agent.
+        publishingStartedAt (str): The start time and date of the training process in ISO-8601 format.
+        publishingCompletedAt (str): The end time and date of the training process in ISO-8601 format.
+        pendingDeploymentIds (list): List of deployment IDs where deployment is pending.
+        failedDeploymentIds (list): List of failed deployment IDs.
+        error (str): Relevant error if the status is FAILED.
+        agentExecutionConfig (dict): The config for arguments used to execute the agent.
+        codeSource (CodeSource): If a python model, information on where the source code is located.
+        workflowGraph (WorkflowGraph): The workflow graph for the agent.
     """
 
-    def __init__(self, client, agentVersion=None, status=None, agentId=None, agentConfig=None, publishingStartedAt=None, publishingCompletedAt=None, pendingDeploymentIds=None, failedDeploymentIds=None, error=None, agentExecutionConfig=None, codeSource={}, workflowGraph={}):
+    def __init__(
+        self,
+        client,
+        agentVersion=None,
+        status=None,
+        agentId=None,
+        agentConfig=None,
+        publishingStartedAt=None,
+        publishingCompletedAt=None,
+        pendingDeploymentIds=None,
+        failedDeploymentIds=None,
+        error=None,
+        agentExecutionConfig=None,
+        codeSource={},
+        workflowGraph={},
+    ):
         super().__init__(client, agentVersion)
         self.agent_version = agentVersion
         self.status = status
@@ -40,11 +55,28 @@ class AgentVersion(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'agent_version': repr(self.agent_version), f'status': repr(self.status), f'agent_id': repr(self.agent_id), f'agent_config': repr(self.agent_config), f'publishing_started_at': repr(self.publishing_started_at), f'publishing_completed_at': repr(self.publishing_completed_at), f'pending_deployment_ids': repr(
-            self.pending_deployment_ids), f'failed_deployment_ids': repr(self.failed_deployment_ids), f'error': repr(self.error), f'agent_execution_config': repr(self.agent_execution_config), f'code_source': repr(self.code_source), f'workflow_graph': repr(self.workflow_graph)}
+        repr_dict = {
+            f'agent_version': repr(self.agent_version),
+            f'status': repr(self.status),
+            f'agent_id': repr(self.agent_id),
+            f'agent_config': repr(self.agent_config),
+            f'publishing_started_at': repr(self.publishing_started_at),
+            f'publishing_completed_at': repr(self.publishing_completed_at),
+            f'pending_deployment_ids': repr(self.pending_deployment_ids),
+            f'failed_deployment_ids': repr(self.failed_deployment_ids),
+            f'error': repr(self.error),
+            f'agent_execution_config': repr(self.agent_execution_config),
+            f'code_source': repr(self.code_source),
+            f'workflow_graph': repr(self.workflow_graph),
+        }
         class_name = "AgentVersion"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -54,8 +86,20 @@ class AgentVersion(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'agent_version': self.agent_version, 'status': self.status, 'agent_id': self.agent_id, 'agent_config': self.agent_config, 'publishing_started_at': self.publishing_started_at, 'publishing_completed_at': self.publishing_completed_at, 'pending_deployment_ids': self.pending_deployment_ids,
-                'failed_deployment_ids': self.failed_deployment_ids, 'error': self.error, 'agent_execution_config': self.agent_execution_config, 'code_source': self._get_attribute_as_dict(self.code_source), 'workflow_graph': self._get_attribute_as_dict(self.workflow_graph)}
+        resp = {
+            'agent_version': self.agent_version,
+            'status': self.status,
+            'agent_id': self.agent_id,
+            'agent_config': self.agent_config,
+            'publishing_started_at': self.publishing_started_at,
+            'publishing_completed_at': self.publishing_completed_at,
+            'pending_deployment_ids': self.pending_deployment_ids,
+            'failed_deployment_ids': self.failed_deployment_ids,
+            'error': self.error,
+            'agent_execution_config': self.agent_execution_config,
+            'code_source': self._get_attribute_as_dict(self.code_source),
+            'workflow_graph': self._get_attribute_as_dict(self.workflow_graph),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def refresh(self):

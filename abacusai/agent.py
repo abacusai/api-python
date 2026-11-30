@@ -6,28 +6,46 @@ from .return_class import AbstractApiClass
 
 class Agent(AbstractApiClass):
     """
-        An AI agent.
+    An AI agent.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            name (str): The user-friendly name for the agent.
-            agentId (str): The unique identifier of the agent.
-            createdAt (str): Date and time at which the agent was created.
-            projectId (str): The project this agent belongs to.
-            notebookId (str): The notebook associated with the agent.
-            predictFunctionName (str): Name of the function found in the source code that will be executed run predictions through agent. It is not executed when this function is run.
-            sourceCode (str): Python code used to make the agent.
-            agentConfig (dict): The config options used to create this agent.
-            memory (int): Memory in GB specified for the deployment resources for the agent.
-            trainingRequired (bool): Whether training is required to deploy the latest agent code.
-            agentExecutionConfig (dict): The config for arguments used to execute the agent.
-            latestAgentVersion (AgentVersion): The latest agent version.
-            codeSource (CodeSource): If a python model, information on the source code
-            draftWorkflowGraph (WorkflowGraph): The saved draft state of the workflow graph for the agent.
-            workflowGraph (WorkflowGraph): The workflow graph for the agent.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        name (str): The user-friendly name for the agent.
+        agentId (str): The unique identifier of the agent.
+        createdAt (str): Date and time at which the agent was created.
+        projectId (str): The project this agent belongs to.
+        notebookId (str): The notebook associated with the agent.
+        predictFunctionName (str): Name of the function found in the source code that will be executed run predictions through agent. It is not executed when this function is run.
+        sourceCode (str): Python code used to make the agent.
+        agentConfig (dict): The config options used to create this agent.
+        memory (int): Memory in GB specified for the deployment resources for the agent.
+        trainingRequired (bool): Whether training is required to deploy the latest agent code.
+        agentExecutionConfig (dict): The config for arguments used to execute the agent.
+        latestAgentVersion (AgentVersion): The latest agent version.
+        codeSource (CodeSource): If a python model, information on the source code
+        draftWorkflowGraph (WorkflowGraph): The saved draft state of the workflow graph for the agent.
+        workflowGraph (WorkflowGraph): The workflow graph for the agent.
     """
 
-    def __init__(self, client, name=None, agentId=None, createdAt=None, projectId=None, notebookId=None, predictFunctionName=None, sourceCode=None, agentConfig=None, memory=None, trainingRequired=None, agentExecutionConfig=None, codeSource={}, latestAgentVersion={}, draftWorkflowGraph={}, workflowGraph={}):
+    def __init__(
+        self,
+        client,
+        name=None,
+        agentId=None,
+        createdAt=None,
+        projectId=None,
+        notebookId=None,
+        predictFunctionName=None,
+        sourceCode=None,
+        agentConfig=None,
+        memory=None,
+        trainingRequired=None,
+        agentExecutionConfig=None,
+        codeSource={},
+        latestAgentVersion={},
+        draftWorkflowGraph={},
+        workflowGraph={},
+    ):
         super().__init__(client, agentId)
         self.name = name
         self.agent_id = agentId
@@ -41,19 +59,37 @@ class Agent(AbstractApiClass):
         self.training_required = trainingRequired
         self.agent_execution_config = agentExecutionConfig
         self.code_source = client._build_class(CodeSource, codeSource)
-        self.latest_agent_version = client._build_class(
-            AgentVersion, latestAgentVersion)
-        self.draft_workflow_graph = client._build_class(
-            WorkflowGraph, draftWorkflowGraph)
+        self.latest_agent_version = client._build_class(AgentVersion, latestAgentVersion)
+        self.draft_workflow_graph = client._build_class(WorkflowGraph, draftWorkflowGraph)
         self.workflow_graph = client._build_class(WorkflowGraph, workflowGraph)
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'name': repr(self.name), f'agent_id': repr(self.agent_id), f'created_at': repr(self.created_at), f'project_id': repr(self.project_id), f'notebook_id': repr(self.notebook_id), f'predict_function_name': repr(self.predict_function_name), f'source_code': repr(self.source_code), f'agent_config': repr(self.agent_config), f'memory': repr(
-            self.memory), f'training_required': repr(self.training_required), f'agent_execution_config': repr(self.agent_execution_config), f'code_source': repr(self.code_source), f'latest_agent_version': repr(self.latest_agent_version), f'draft_workflow_graph': repr(self.draft_workflow_graph), f'workflow_graph': repr(self.workflow_graph)}
+        repr_dict = {
+            f'name': repr(self.name),
+            f'agent_id': repr(self.agent_id),
+            f'created_at': repr(self.created_at),
+            f'project_id': repr(self.project_id),
+            f'notebook_id': repr(self.notebook_id),
+            f'predict_function_name': repr(self.predict_function_name),
+            f'source_code': repr(self.source_code),
+            f'agent_config': repr(self.agent_config),
+            f'memory': repr(self.memory),
+            f'training_required': repr(self.training_required),
+            f'agent_execution_config': repr(self.agent_execution_config),
+            f'code_source': repr(self.code_source),
+            f'latest_agent_version': repr(self.latest_agent_version),
+            f'draft_workflow_graph': repr(self.draft_workflow_graph),
+            f'workflow_graph': repr(self.workflow_graph),
+        }
         class_name = "Agent"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -63,8 +99,23 @@ class Agent(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'name': self.name, 'agent_id': self.agent_id, 'created_at': self.created_at, 'project_id': self.project_id, 'notebook_id': self.notebook_id, 'predict_function_name': self.predict_function_name, 'source_code': self.source_code, 'agent_config': self.agent_config, 'memory': self.memory, 'training_required': self.training_required,
-                'agent_execution_config': self.agent_execution_config, 'code_source': self._get_attribute_as_dict(self.code_source), 'latest_agent_version': self._get_attribute_as_dict(self.latest_agent_version), 'draft_workflow_graph': self._get_attribute_as_dict(self.draft_workflow_graph), 'workflow_graph': self._get_attribute_as_dict(self.workflow_graph)}
+        resp = {
+            'name': self.name,
+            'agent_id': self.agent_id,
+            'created_at': self.created_at,
+            'project_id': self.project_id,
+            'notebook_id': self.notebook_id,
+            'predict_function_name': self.predict_function_name,
+            'source_code': self.source_code,
+            'agent_config': self.agent_config,
+            'memory': self.memory,
+            'training_required': self.training_required,
+            'agent_execution_config': self.agent_execution_config,
+            'code_source': self._get_attribute_as_dict(self.code_source),
+            'latest_agent_version': self._get_attribute_as_dict(self.latest_agent_version),
+            'draft_workflow_graph': self._get_attribute_as_dict(self.draft_workflow_graph),
+            'workflow_graph': self._get_attribute_as_dict(self.workflow_graph),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def refresh(self):
@@ -145,9 +196,9 @@ class Agent(AbstractApiClass):
         latest_agent_version = self.describe().latest_agent_version
         if not latest_agent_version:
             from .client import ApiException
+
             raise ApiException(409, 'This agent does not have any versions')
-        self.latest_agent_version = latest_agent_version.wait_for_publish(
-            timeout=timeout)
+        self.latest_agent_version = latest_agent_version.wait_for_publish(timeout=timeout)
         return self
 
     def get_status(self):

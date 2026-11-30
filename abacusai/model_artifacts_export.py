@@ -3,20 +3,30 @@ from .return_class import AbstractApiClass
 
 class ModelArtifactsExport(AbstractApiClass):
     """
-        A Model Artifacts Export Job
+    A Model Artifacts Export Job
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            modelArtifactsExportId (str): Unique identifier for this export.
-            modelVersion (str): Version of the model being exported.
-            outputLocation (str): File Connector location the feature group is being written to.
-            status (str): Current status of the export.
-            createdAt (str): Timestamp at which the export was created (ISO-8601 format).
-            exportCompletedAt (str): Timestamp at which the export completed (ISO-8601 format).
-            error (str): If `status` is `FAILED`, this field will be populated with an error.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        modelArtifactsExportId (str): Unique identifier for this export.
+        modelVersion (str): Version of the model being exported.
+        outputLocation (str): File Connector location the feature group is being written to.
+        status (str): Current status of the export.
+        createdAt (str): Timestamp at which the export was created (ISO-8601 format).
+        exportCompletedAt (str): Timestamp at which the export completed (ISO-8601 format).
+        error (str): If `status` is `FAILED`, this field will be populated with an error.
     """
 
-    def __init__(self, client, modelArtifactsExportId=None, modelVersion=None, outputLocation=None, status=None, createdAt=None, exportCompletedAt=None, error=None):
+    def __init__(
+        self,
+        client,
+        modelArtifactsExportId=None,
+        modelVersion=None,
+        outputLocation=None,
+        status=None,
+        createdAt=None,
+        exportCompletedAt=None,
+        error=None,
+    ):
         super().__init__(client, modelArtifactsExportId)
         self.model_artifacts_export_id = modelArtifactsExportId
         self.model_version = modelVersion
@@ -28,11 +38,23 @@ class ModelArtifactsExport(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'model_artifacts_export_id': repr(self.model_artifacts_export_id), f'model_version': repr(self.model_version), f'output_location': repr(
-            self.output_location), f'status': repr(self.status), f'created_at': repr(self.created_at), f'export_completed_at': repr(self.export_completed_at), f'error': repr(self.error)}
+        repr_dict = {
+            f'model_artifacts_export_id': repr(self.model_artifacts_export_id),
+            f'model_version': repr(self.model_version),
+            f'output_location': repr(self.output_location),
+            f'status': repr(self.status),
+            f'created_at': repr(self.created_at),
+            f'export_completed_at': repr(self.export_completed_at),
+            f'error': repr(self.error),
+        }
         class_name = "ModelArtifactsExport"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -42,8 +64,15 @@ class ModelArtifactsExport(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'model_artifacts_export_id': self.model_artifacts_export_id, 'model_version': self.model_version, 'output_location': self.output_location,
-                'status': self.status, 'created_at': self.created_at, 'export_completed_at': self.export_completed_at, 'error': self.error}
+        resp = {
+            'model_artifacts_export_id': self.model_artifacts_export_id,
+            'model_version': self.model_version,
+            'output_location': self.output_location,
+            'status': self.status,
+            'created_at': self.created_at,
+            'export_completed_at': self.export_completed_at,
+            'error': self.error,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def refresh(self):

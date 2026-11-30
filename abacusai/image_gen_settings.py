@@ -4,14 +4,14 @@ from .return_class import AbstractApiClass
 
 class ImageGenSettings(AbstractApiClass):
     """
-        Image generation settings
+    Image generation settings
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            settings (dict): The settings for each model.
-            warnings (dict): The warnings for each model.
-            mediaCapabilities (dict): Maps each model to its accepted media types and input slots (derived from settings).
-            model (ImageGenModel): Dropdown for models available for image generation.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        settings (dict): The settings for each model.
+        warnings (dict): The warnings for each model.
+        mediaCapabilities (dict): Maps each model to its accepted media types and input slots (derived from settings).
+        model (ImageGenModel): Dropdown for models available for image generation.
     """
 
     def __init__(self, client, settings=None, warnings=None, mediaCapabilities=None, model={}):
@@ -23,11 +23,20 @@ class ImageGenSettings(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'settings': repr(self.settings), f'warnings': repr(
-            self.warnings), f'media_capabilities': repr(self.media_capabilities), f'model': repr(self.model)}
+        repr_dict = {
+            f'settings': repr(self.settings),
+            f'warnings': repr(self.warnings),
+            f'media_capabilities': repr(self.media_capabilities),
+            f'model': repr(self.model),
+        }
         class_name = "ImageGenSettings"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -37,6 +46,10 @@ class ImageGenSettings(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'settings': self.settings, 'warnings': self.warnings,
-                'media_capabilities': self.media_capabilities, 'model': self._get_attribute_as_dict(self.model)}
+        resp = {
+            'settings': self.settings,
+            'warnings': self.warnings,
+            'media_capabilities': self.media_capabilities,
+            'model': self._get_attribute_as_dict(self.model),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

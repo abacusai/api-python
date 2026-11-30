@@ -3,21 +3,32 @@ from .return_class import AbstractApiClass
 
 class EdaVersion(AbstractApiClass):
     """
-        A version of an eda object
+    A version of an eda object
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            edaVersion (str): The unique identifier of a eda version.
-            status (str): The current status of the eda object.
-            edaId (str): A reference to the eda this version belongs to.
-            edaStartedAt (str): The start time and date of the eda process.
-            edaCompletedAt (str): The end time and date of the eda process.
-            referenceFeatureGroupVersion (list[str]): Feature group version IDs that this refresh pipeline run is analyzing.
-            testFeatureGroupVersion (list[str]): Feature group version IDs that this refresh pipeline run is analyzing.
-            error (str): Relevant error if the status is FAILED.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        edaVersion (str): The unique identifier of a eda version.
+        status (str): The current status of the eda object.
+        edaId (str): A reference to the eda this version belongs to.
+        edaStartedAt (str): The start time and date of the eda process.
+        edaCompletedAt (str): The end time and date of the eda process.
+        referenceFeatureGroupVersion (list[str]): Feature group version IDs that this refresh pipeline run is analyzing.
+        testFeatureGroupVersion (list[str]): Feature group version IDs that this refresh pipeline run is analyzing.
+        error (str): Relevant error if the status is FAILED.
     """
 
-    def __init__(self, client, edaVersion=None, status=None, edaId=None, edaStartedAt=None, edaCompletedAt=None, referenceFeatureGroupVersion=None, testFeatureGroupVersion=None, error=None):
+    def __init__(
+        self,
+        client,
+        edaVersion=None,
+        status=None,
+        edaId=None,
+        edaStartedAt=None,
+        edaCompletedAt=None,
+        referenceFeatureGroupVersion=None,
+        testFeatureGroupVersion=None,
+        error=None,
+    ):
         super().__init__(client, edaVersion)
         self.eda_version = edaVersion
         self.status = status
@@ -30,11 +41,24 @@ class EdaVersion(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'eda_version': repr(self.eda_version), f'status': repr(self.status), f'eda_id': repr(self.eda_id), f'eda_started_at': repr(self.eda_started_at), f'eda_completed_at': repr(
-            self.eda_completed_at), f'reference_feature_group_version': repr(self.reference_feature_group_version), f'test_feature_group_version': repr(self.test_feature_group_version), f'error': repr(self.error)}
+        repr_dict = {
+            f'eda_version': repr(self.eda_version),
+            f'status': repr(self.status),
+            f'eda_id': repr(self.eda_id),
+            f'eda_started_at': repr(self.eda_started_at),
+            f'eda_completed_at': repr(self.eda_completed_at),
+            f'reference_feature_group_version': repr(self.reference_feature_group_version),
+            f'test_feature_group_version': repr(self.test_feature_group_version),
+            f'error': repr(self.error),
+        }
         class_name = "EdaVersion"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -44,8 +68,16 @@ class EdaVersion(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'eda_version': self.eda_version, 'status': self.status, 'eda_id': self.eda_id, 'eda_started_at': self.eda_started_at, 'eda_completed_at': self.eda_completed_at,
-                'reference_feature_group_version': self.reference_feature_group_version, 'test_feature_group_version': self.test_feature_group_version, 'error': self.error}
+        resp = {
+            'eda_version': self.eda_version,
+            'status': self.status,
+            'eda_id': self.eda_id,
+            'eda_started_at': self.eda_started_at,
+            'eda_completed_at': self.eda_completed_at,
+            'reference_feature_group_version': self.reference_feature_group_version,
+            'test_feature_group_version': self.test_feature_group_version,
+            'error': self.error,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def refresh(self):

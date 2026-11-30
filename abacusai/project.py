@@ -10,16 +10,16 @@ from .return_class import AbstractApiClass
 
 class Project(AbstractApiClass):
     """
-        A project is a container which holds datasets, models and deployments
+    A project is a container which holds datasets, models and deployments
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            projectId (str): The ID of the project.
-            name (str): The name of the project.
-            useCase (str): The use case associated with the project.
-            problemType (str): The problem type associated with the project.
-            createdAt (str): The date and time when the project was created.
-            tags (list[str]): List of tags associated with the project.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        projectId (str): The ID of the project.
+        name (str): The name of the project.
+        useCase (str): The use case associated with the project.
+        problemType (str): The problem type associated with the project.
+        createdAt (str): The date and time when the project was created.
+        tags (list[str]): List of tags associated with the project.
     """
 
     def __init__(self, client, projectId=None, name=None, useCase=None, problemType=None, createdAt=None, tags=None):
@@ -33,11 +33,22 @@ class Project(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'project_id': repr(self.project_id), f'name': repr(self.name), f'use_case': repr(
-            self.use_case), f'problem_type': repr(self.problem_type), f'created_at': repr(self.created_at), f'tags': repr(self.tags)}
+        repr_dict = {
+            f'project_id': repr(self.project_id),
+            f'name': repr(self.name),
+            f'use_case': repr(self.use_case),
+            f'problem_type': repr(self.problem_type),
+            f'created_at': repr(self.created_at),
+            f'tags': repr(self.tags),
+        }
         class_name = "Project"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -47,8 +58,14 @@ class Project(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'project_id': self.project_id, 'name': self.name, 'use_case': self.use_case,
-                'problem_type': self.problem_type, 'created_at': self.created_at, 'tags': self.tags}
+        resp = {
+            'project_id': self.project_id,
+            'name': self.name,
+            'use_case': self.use_case,
+            'problem_type': self.problem_type,
+            'created_at': self.created_at,
+            'tags': self.tags,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def refresh(self):
@@ -116,7 +133,9 @@ class Project(AbstractApiClass):
         """
         return self.client.remove_project_tags(self.project_id, tags)
 
-    def set_feature_mapping(self, feature_group_id: str, feature_name: str, feature_mapping: str = None, nested_column_name: str = None):
+    def set_feature_mapping(
+        self, feature_group_id: str, feature_name: str, feature_mapping: str = None, nested_column_name: str = None
+    ):
         """
         Set a column's feature mapping. If the column mapping is single-use and already set in another column in this feature group, this call will first remove the other column's mapping and move it to this column.
 
@@ -129,7 +148,9 @@ class Project(AbstractApiClass):
         Returns:
             list[Feature]: A list of objects that describes the resulting feature group's schema after the feature's featureMapping is set.
         """
-        return self.client.set_feature_mapping(self.project_id, feature_group_id, feature_name, feature_mapping, nested_column_name)
+        return self.client.set_feature_mapping(
+            self.project_id, feature_group_id, feature_name, feature_mapping, nested_column_name
+        )
 
     def validate(self, feature_group_ids: List = None):
         """
@@ -191,7 +212,9 @@ class Project(AbstractApiClass):
         """
         return self.client.list_project_feature_groups(self.project_id, filter_feature_group_use, limit, start_after_id)
 
-    def list_feature_group_templates(self, limit: int = 100, start_after_id: str = None, should_include_all_system_templates: bool = False):
+    def list_feature_group_templates(
+        self, limit: int = 100, start_after_id: str = None, should_include_all_system_templates: bool = False
+    ):
         """
         List feature group templates for feature groups associated with the project.
 
@@ -203,9 +226,16 @@ class Project(AbstractApiClass):
         Returns:
             list[FeatureGroupTemplate]: All the feature groups in the organization, optionally limited by the feature group that created the template(s).
         """
-        return self.client.list_project_feature_group_templates(self.project_id, limit, start_after_id, should_include_all_system_templates)
+        return self.client.list_project_feature_group_templates(
+            self.project_id, limit, start_after_id, should_include_all_system_templates
+        )
 
-    def get_training_config_options(self, feature_group_ids: List = None, for_retrain: bool = False, current_training_config: Union[dict, TrainingConfig] = None):
+    def get_training_config_options(
+        self,
+        feature_group_ids: List = None,
+        for_retrain: bool = False,
+        current_training_config: Union[dict, TrainingConfig] = None,
+    ):
         """
         Retrieves the full initial description of the model training configuration options available for the specified project. The configuration options available are determined by the use case associated with the specified project. Refer to the [Use Case Documentation]({USE_CASES_URL}) for more information on use cases and use case-specific configuration options.
 
@@ -217,9 +247,13 @@ class Project(AbstractApiClass):
         Returns:
             list[TrainingConfigOptions]: An array of options that can be specified when training a model in this project.
         """
-        return self.client.get_training_config_options(self.project_id, feature_group_ids, for_retrain, current_training_config)
+        return self.client.get_training_config_options(
+            self.project_id, feature_group_ids, for_retrain, current_training_config
+        )
 
-    def create_train_test_data_split_feature_group(self, training_config: Union[dict, TrainingConfig], feature_group_ids: List):
+    def create_train_test_data_split_feature_group(
+        self, training_config: Union[dict, TrainingConfig], feature_group_ids: List
+    ):
         """
         Get the train and test data split without training the model. Only supported for models with custom algorithms.
 
@@ -232,7 +266,20 @@ class Project(AbstractApiClass):
         """
         return self.client.create_train_test_data_split_feature_group(self.project_id, training_config, feature_group_ids)
 
-    def train_model(self, name: str = None, training_config: Union[dict, TrainingConfig] = None, feature_group_ids: List = None, refresh_schedule: str = None, custom_algorithms: list = None, custom_algorithms_only: bool = False, custom_algorithm_configs: dict = None, builtin_algorithms: list = None, cpu_size: str = None, memory: int = None, algorithm_training_configs: list = None):
+    def train_model(
+        self,
+        name: str = None,
+        training_config: Union[dict, TrainingConfig] = None,
+        feature_group_ids: List = None,
+        refresh_schedule: str = None,
+        custom_algorithms: list = None,
+        custom_algorithms_only: bool = False,
+        custom_algorithm_configs: dict = None,
+        builtin_algorithms: list = None,
+        cpu_size: str = None,
+        memory: int = None,
+        algorithm_training_configs: list = None,
+    ):
         """
         Create a new model and start its training in the given project.
 
@@ -252,9 +299,38 @@ class Project(AbstractApiClass):
         Returns:
             Model: The new model which is being trained.
         """
-        return self.client.train_model(self.project_id, name, training_config, feature_group_ids, refresh_schedule, custom_algorithms, custom_algorithms_only, custom_algorithm_configs, builtin_algorithms, cpu_size, memory, algorithm_training_configs)
+        return self.client.train_model(
+            self.project_id,
+            name,
+            training_config,
+            feature_group_ids,
+            refresh_schedule,
+            custom_algorithms,
+            custom_algorithms_only,
+            custom_algorithm_configs,
+            builtin_algorithms,
+            cpu_size,
+            memory,
+            algorithm_training_configs,
+        )
 
-    def create_model_from_python(self, function_source_code: str, train_function_name: str, training_input_tables: list, predict_function_name: str = None, predict_many_function_name: str = None, initialize_function_name: str = None, name: str = None, cpu_size: str = None, memory: int = None, training_config: Union[dict, TrainingConfig] = None, exclusive_run: bool = False, package_requirements: list = None, use_gpu: bool = False, is_thread_safe: bool = None):
+    def create_model_from_python(
+        self,
+        function_source_code: str,
+        train_function_name: str,
+        training_input_tables: list,
+        predict_function_name: str = None,
+        predict_many_function_name: str = None,
+        initialize_function_name: str = None,
+        name: str = None,
+        cpu_size: str = None,
+        memory: int = None,
+        training_config: Union[dict, TrainingConfig] = None,
+        exclusive_run: bool = False,
+        package_requirements: list = None,
+        use_gpu: bool = False,
+        is_thread_safe: bool = None,
+    ):
         """
         Initializes a new Model from user-provided Python code. If a list of input feature groups is supplied, they will be provided as arguments to the train and predict functions with the materialized feature groups for those input feature groups.
 
@@ -280,7 +356,23 @@ class Project(AbstractApiClass):
         Returns:
             Model: The new model, which has not been trained.
         """
-        return self.client.create_model_from_python(self.project_id, function_source_code, train_function_name, training_input_tables, predict_function_name, predict_many_function_name, initialize_function_name, name, cpu_size, memory, training_config, exclusive_run, package_requirements, use_gpu, is_thread_safe)
+        return self.client.create_model_from_python(
+            self.project_id,
+            function_source_code,
+            train_function_name,
+            training_input_tables,
+            predict_function_name,
+            predict_many_function_name,
+            initialize_function_name,
+            name,
+            cpu_size,
+            memory,
+            training_config,
+            exclusive_run,
+            package_requirements,
+            use_gpu,
+            is_thread_safe,
+        )
 
     def list_models(self):
         """
@@ -294,7 +386,13 @@ class Project(AbstractApiClass):
         """
         return self.client.list_models(self.project_id)
 
-    def get_custom_train_function_info(self, feature_group_names_for_training: list = None, training_data_parameter_name_override: dict = None, training_config: Union[dict, TrainingConfig] = None, custom_algorithm_config: dict = None):
+    def get_custom_train_function_info(
+        self,
+        feature_group_names_for_training: list = None,
+        training_data_parameter_name_override: dict = None,
+        training_config: Union[dict, TrainingConfig] = None,
+        custom_algorithm_config: dict = None,
+    ):
         """
         Returns information about how to call the custom train function.
 
@@ -307,9 +405,34 @@ class Project(AbstractApiClass):
         Returns:
             CustomTrainFunctionInfo: Information about how to call the customer-provided train function.
         """
-        return self.client.get_custom_train_function_info(self.project_id, feature_group_names_for_training, training_data_parameter_name_override, training_config, custom_algorithm_config)
+        return self.client.get_custom_train_function_info(
+            self.project_id,
+            feature_group_names_for_training,
+            training_data_parameter_name_override,
+            training_config,
+            custom_algorithm_config,
+        )
 
-    def create_model_monitor(self, prediction_feature_group_id: str, training_feature_group_id: str = None, name: str = None, refresh_schedule: str = None, target_value: str = None, target_value_bias: str = None, target_value_performance: str = None, feature_mappings: dict = None, model_id: str = None, training_feature_mappings: dict = None, feature_group_base_monitor_config: dict = None, feature_group_comparison_monitor_config: dict = None, exclude_interactive_performance_analysis: bool = True, exclude_bias_analysis: bool = None, exclude_performance_analysis: bool = None, exclude_feature_drift_analysis: bool = None, exclude_data_integrity_analysis: bool = None):
+    def create_model_monitor(
+        self,
+        prediction_feature_group_id: str,
+        training_feature_group_id: str = None,
+        name: str = None,
+        refresh_schedule: str = None,
+        target_value: str = None,
+        target_value_bias: str = None,
+        target_value_performance: str = None,
+        feature_mappings: dict = None,
+        model_id: str = None,
+        training_feature_mappings: dict = None,
+        feature_group_base_monitor_config: dict = None,
+        feature_group_comparison_monitor_config: dict = None,
+        exclude_interactive_performance_analysis: bool = True,
+        exclude_bias_analysis: bool = None,
+        exclude_performance_analysis: bool = None,
+        exclude_feature_drift_analysis: bool = None,
+        exclude_data_integrity_analysis: bool = None,
+    ):
         """
         Runs a model monitor for the specified project.
 
@@ -335,7 +458,26 @@ class Project(AbstractApiClass):
         Returns:
             ModelMonitor: The new model monitor that was created.
         """
-        return self.client.create_model_monitor(self.project_id, prediction_feature_group_id, training_feature_group_id, name, refresh_schedule, target_value, target_value_bias, target_value_performance, feature_mappings, model_id, training_feature_mappings, feature_group_base_monitor_config, feature_group_comparison_monitor_config, exclude_interactive_performance_analysis, exclude_bias_analysis, exclude_performance_analysis, exclude_feature_drift_analysis, exclude_data_integrity_analysis)
+        return self.client.create_model_monitor(
+            self.project_id,
+            prediction_feature_group_id,
+            training_feature_group_id,
+            name,
+            refresh_schedule,
+            target_value,
+            target_value_bias,
+            target_value_performance,
+            feature_mappings,
+            model_id,
+            training_feature_mappings,
+            feature_group_base_monitor_config,
+            feature_group_comparison_monitor_config,
+            exclude_interactive_performance_analysis,
+            exclude_bias_analysis,
+            exclude_performance_analysis,
+            exclude_feature_drift_analysis,
+            exclude_data_integrity_analysis,
+        )
 
     def list_model_monitors(self, limit: int = None):
         """
@@ -349,7 +491,16 @@ class Project(AbstractApiClass):
         """
         return self.client.list_model_monitors(self.project_id, limit)
 
-    def create_vision_drift_monitor(self, prediction_feature_group_id: str, training_feature_group_id: str, name: str, feature_mappings: dict, training_feature_mappings: dict, target_value_performance: str = None, refresh_schedule: str = None):
+    def create_vision_drift_monitor(
+        self,
+        prediction_feature_group_id: str,
+        training_feature_group_id: str,
+        name: str,
+        feature_mappings: dict,
+        training_feature_mappings: dict,
+        target_value_performance: str = None,
+        refresh_schedule: str = None,
+    ):
         """
         Runs a vision drift monitor for the specified project.
 
@@ -365,9 +516,27 @@ class Project(AbstractApiClass):
         Returns:
             ModelMonitor: The new model monitor that was created.
         """
-        return self.client.create_vision_drift_monitor(self.project_id, prediction_feature_group_id, training_feature_group_id, name, feature_mappings, training_feature_mappings, target_value_performance, refresh_schedule)
+        return self.client.create_vision_drift_monitor(
+            self.project_id,
+            prediction_feature_group_id,
+            training_feature_group_id,
+            name,
+            feature_mappings,
+            training_feature_mappings,
+            target_value_performance,
+            refresh_schedule,
+        )
 
-    def create_nlp_drift_monitor(self, prediction_feature_group_id: str, training_feature_group_id: str, name: str, feature_mappings: dict, training_feature_mappings: dict, target_value_performance: str = None, refresh_schedule: str = None):
+    def create_nlp_drift_monitor(
+        self,
+        prediction_feature_group_id: str,
+        training_feature_group_id: str,
+        name: str,
+        feature_mappings: dict,
+        training_feature_mappings: dict,
+        target_value_performance: str = None,
+        refresh_schedule: str = None,
+    ):
         """
         Runs an NLP drift monitor for the specified project.
 
@@ -383,9 +552,27 @@ class Project(AbstractApiClass):
         Returns:
             ModelMonitor: The new model monitor that was created.
         """
-        return self.client.create_nlp_drift_monitor(self.project_id, prediction_feature_group_id, training_feature_group_id, name, feature_mappings, training_feature_mappings, target_value_performance, refresh_schedule)
+        return self.client.create_nlp_drift_monitor(
+            self.project_id,
+            prediction_feature_group_id,
+            training_feature_group_id,
+            name,
+            feature_mappings,
+            training_feature_mappings,
+            target_value_performance,
+            refresh_schedule,
+        )
 
-    def create_forecasting_monitor(self, name: str, prediction_feature_group_id: str, training_feature_group_id: str, training_forecast_config: Union[dict, ForecastingMonitorConfig], prediction_forecast_config: Union[dict, ForecastingMonitorConfig], forecast_frequency: str, refresh_schedule: str = None):
+    def create_forecasting_monitor(
+        self,
+        name: str,
+        prediction_feature_group_id: str,
+        training_feature_group_id: str,
+        training_forecast_config: Union[dict, ForecastingMonitorConfig],
+        prediction_forecast_config: Union[dict, ForecastingMonitorConfig],
+        forecast_frequency: str,
+        refresh_schedule: str = None,
+    ):
         """
         Runs a forecasting monitor for the specified project.
 
@@ -401,9 +588,31 @@ class Project(AbstractApiClass):
         Returns:
             ModelMonitor: The new model monitor that was created.
         """
-        return self.client.create_forecasting_monitor(self.project_id, name, prediction_feature_group_id, training_feature_group_id, training_forecast_config, prediction_forecast_config, forecast_frequency, refresh_schedule)
+        return self.client.create_forecasting_monitor(
+            self.project_id,
+            name,
+            prediction_feature_group_id,
+            training_feature_group_id,
+            training_forecast_config,
+            prediction_forecast_config,
+            forecast_frequency,
+            refresh_schedule,
+        )
 
-    def create_eda(self, feature_group_id: str, name: str, refresh_schedule: str = None, include_collinearity: bool = False, include_data_consistency: bool = False, collinearity_keys: list = None, primary_keys: list = None, data_consistency_test_config: dict = None, data_consistency_reference_config: dict = None, feature_mappings: dict = None, forecast_frequency: str = None):
+    def create_eda(
+        self,
+        feature_group_id: str,
+        name: str,
+        refresh_schedule: str = None,
+        include_collinearity: bool = False,
+        include_data_consistency: bool = False,
+        collinearity_keys: list = None,
+        primary_keys: list = None,
+        data_consistency_test_config: dict = None,
+        data_consistency_reference_config: dict = None,
+        feature_mappings: dict = None,
+        forecast_frequency: str = None,
+    ):
         """
         Run an Exploratory Data Analysis (EDA) for the specified project.
 
@@ -423,7 +632,20 @@ class Project(AbstractApiClass):
         Returns:
             Eda: The new EDA object that was created.
         """
-        return self.client.create_eda(self.project_id, feature_group_id, name, refresh_schedule, include_collinearity, include_data_consistency, collinearity_keys, primary_keys, data_consistency_test_config, data_consistency_reference_config, feature_mappings, forecast_frequency)
+        return self.client.create_eda(
+            self.project_id,
+            feature_group_id,
+            name,
+            refresh_schedule,
+            include_collinearity,
+            include_data_consistency,
+            collinearity_keys,
+            primary_keys,
+            data_consistency_test_config,
+            data_consistency_reference_config,
+            feature_mappings,
+            forecast_frequency,
+        )
 
     def list_eda(self):
         """
@@ -449,7 +671,14 @@ class Project(AbstractApiClass):
         """
         return self.client.list_holdout_analysis(self.project_id, model_id)
 
-    def create_monitor_alert(self, alert_name: str, condition_config: Union[dict, AlertConditionConfig], action_config: Union[dict, AlertActionConfig], model_monitor_id: str = None, realtime_monitor_id: str = None):
+    def create_monitor_alert(
+        self,
+        alert_name: str,
+        condition_config: Union[dict, AlertConditionConfig],
+        action_config: Union[dict, AlertActionConfig],
+        model_monitor_id: str = None,
+        realtime_monitor_id: str = None,
+    ):
         """
         Create a monitor alert for the given conditions and monitor. We can create monitor alert either for model monitor or real-time monitor.
 
@@ -463,7 +692,9 @@ class Project(AbstractApiClass):
         Returns:
             MonitorAlert: Object describing the monitor alert.
         """
-        return self.client.create_monitor_alert(self.project_id, alert_name, condition_config, action_config, model_monitor_id, realtime_monitor_id)
+        return self.client.create_monitor_alert(
+            self.project_id, alert_name, condition_config, action_config, model_monitor_id, realtime_monitor_id
+        )
 
     def list_prediction_operators(self):
         """
@@ -528,7 +759,16 @@ class Project(AbstractApiClass):
         """
         return self.client.list_realtime_monitors(self.project_id)
 
-    def list_refresh_policies(self, dataset_ids: List = [], feature_group_id: str = None, model_ids: List = [], deployment_ids: List = [], batch_prediction_ids: List = [], model_monitor_ids: List = [], notebook_ids: List = []):
+    def list_refresh_policies(
+        self,
+        dataset_ids: List = [],
+        feature_group_id: str = None,
+        model_ids: List = [],
+        deployment_ids: List = [],
+        batch_prediction_ids: List = [],
+        model_monitor_ids: List = [],
+        notebook_ids: List = [],
+    ):
         """
         List the refresh policies for the organization. If no filters are specified, all refresh policies are returned.
 
@@ -544,7 +784,16 @@ class Project(AbstractApiClass):
         Returns:
             list[RefreshPolicy]: List of all refresh policies in the organization.
         """
-        return self.client.list_refresh_policies(self.project_id, dataset_ids, feature_group_id, model_ids, deployment_ids, batch_prediction_ids, model_monitor_ids, notebook_ids)
+        return self.client.list_refresh_policies(
+            self.project_id,
+            dataset_ids,
+            feature_group_id,
+            model_ids,
+            deployment_ids,
+            batch_prediction_ids,
+            model_monitor_ids,
+            notebook_ids,
+        )
 
     def list_batch_predictions(self, limit: int = None):
         """
@@ -608,7 +857,27 @@ class Project(AbstractApiClass):
         """
         return self.client.list_builtin_algorithms(self.project_id, feature_group_ids, training_config)
 
-    def create_agent(self, function_source_code: str = None, agent_function_name: str = None, name: str = None, memory: int = None, package_requirements: list = [], description: str = None, enable_binary_input: bool = False, evaluation_feature_group_id: str = None, agent_input_schema: dict = None, agent_output_schema: dict = None, workflow_graph: Union[dict, WorkflowGraph] = None, agent_interface: Union[dict, AgentInterface] = AgentInterface.DEFAULT, included_modules: List = None, org_level_connectors: List = None, user_level_connectors: Dict = None, initialize_function_name: str = None, initialize_function_code: str = None, autonomous_trigger_type: Union[dict, AutonomousTriggerType] = None):
+    def create_agent(
+        self,
+        function_source_code: str = None,
+        agent_function_name: str = None,
+        name: str = None,
+        memory: int = None,
+        package_requirements: list = [],
+        description: str = None,
+        enable_binary_input: bool = False,
+        evaluation_feature_group_id: str = None,
+        agent_input_schema: dict = None,
+        agent_output_schema: dict = None,
+        workflow_graph: Union[dict, WorkflowGraph] = None,
+        agent_interface: Union[dict, AgentInterface] = AgentInterface.DEFAULT,
+        included_modules: List = None,
+        org_level_connectors: List = None,
+        user_level_connectors: Dict = None,
+        initialize_function_name: str = None,
+        initialize_function_code: str = None,
+        autonomous_trigger_type: Union[dict, AutonomousTriggerType] = None,
+    ):
         """
         Creates a new AI agent using the given agent workflow graph definition.
 
@@ -630,7 +899,27 @@ class Project(AbstractApiClass):
         Returns:
             Agent: The new agent.
         """
-        return self.client.create_agent(self.project_id, function_source_code, agent_function_name, name, memory, package_requirements, description, enable_binary_input, evaluation_feature_group_id, agent_input_schema, agent_output_schema, workflow_graph, agent_interface, included_modules, org_level_connectors, user_level_connectors, initialize_function_name, initialize_function_code, autonomous_trigger_type)
+        return self.client.create_agent(
+            self.project_id,
+            function_source_code,
+            agent_function_name,
+            name,
+            memory,
+            package_requirements,
+            description,
+            enable_binary_input,
+            evaluation_feature_group_id,
+            agent_input_schema,
+            agent_output_schema,
+            workflow_graph,
+            agent_interface,
+            included_modules,
+            org_level_connectors,
+            user_level_connectors,
+            initialize_function_name,
+            initialize_function_code,
+            autonomous_trigger_type,
+        )
 
     def generate_agent_code(self, prompt: str, fast_mode: bool = None):
         """
@@ -654,7 +943,9 @@ class Project(AbstractApiClass):
         """
         return self.client.list_agents(self.project_id)
 
-    def create_document_retriever(self, name: str, feature_group_id: str, document_retriever_config: Union[dict, VectorStoreConfig] = None):
+    def create_document_retriever(
+        self, name: str, feature_group_id: str, document_retriever_config: Union[dict, VectorStoreConfig] = None
+    ):
         """
         Returns a document retriever that stores embeddings for document chunks in a feature group.
 
@@ -684,7 +975,18 @@ class Project(AbstractApiClass):
         """
         return self.client.list_document_retrievers(self.project_id, limit, start_after_id)
 
-    def create_model_from_functions(self, train_function: callable, predict_function: callable = None, training_input_tables: list = None, predict_many_function: callable = None, initialize_function: callable = None, cpu_size: str = None, memory: int = None, training_config: dict = None, exclusive_run: bool = False):
+    def create_model_from_functions(
+        self,
+        train_function: callable,
+        predict_function: callable = None,
+        training_input_tables: list = None,
+        predict_many_function: callable = None,
+        initialize_function: callable = None,
+        cpu_size: str = None,
+        memory: int = None,
+        training_config: dict = None,
+        exclusive_run: bool = False,
+    ):
         """
         Creates a model using python.
 
@@ -699,4 +1001,15 @@ class Project(AbstractApiClass):
         Returns:
             Model: The model object.
         """
-        return self.client.create_model_from_functions(project_id=self.id, train_function=train_function, predict_function=predict_function, training_input_tables=training_input_tables, predict_many_function=predict_many_function, initialize_function=initialize_function, training_config=training_config, cpu_size=cpu_size, memory=memory, exclusive_run=exclusive_run)
+        return self.client.create_model_from_functions(
+            project_id=self.id,
+            train_function=train_function,
+            predict_function=predict_function,
+            training_input_tables=training_input_tables,
+            predict_many_function=predict_many_function,
+            initialize_function=initialize_function,
+            training_config=training_config,
+            cpu_size=cpu_size,
+            memory=memory,
+            exclusive_run=exclusive_run,
+        )

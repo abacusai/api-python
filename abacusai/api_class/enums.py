@@ -237,6 +237,7 @@ class FileFormat(ApiEnum):
     TS = 'TS'
     TSX = 'TSX'
     EPUB = 'epub'
+    ODT = 'odt'
 
 
 class ExperimentationMode(ApiEnum):

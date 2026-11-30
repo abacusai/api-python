@@ -3,12 +3,12 @@ from .return_class import AbstractApiClass
 
 class FileConnectorVerification(AbstractApiClass):
     """
-        To verify the file connector
+    To verify the file connector
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            verified (bool): `true` if the bucket has passed verification
-            writePermission (bool): `true` if Abacus.AI has permission to write to this bucket
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        verified (bool): `true` if the bucket has passed verification
+        writePermission (bool): `true` if Abacus.AI has permission to write to this bucket
     """
 
     def __init__(self, client, verified=None, writePermission=None):
@@ -18,11 +18,15 @@ class FileConnectorVerification(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'verified': repr(
-            self.verified), f'write_permission': repr(self.write_permission)}
+        repr_dict = {f'verified': repr(self.verified), f'write_permission': repr(self.write_permission)}
         class_name = "FileConnectorVerification"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -32,6 +36,5 @@ class FileConnectorVerification(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'verified': self.verified,
-                'write_permission': self.write_permission}
+        resp = {'verified': self.verified, 'write_permission': self.write_permission}
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

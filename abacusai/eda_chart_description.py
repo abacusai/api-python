@@ -3,12 +3,12 @@ from .return_class import AbstractApiClass
 
 class EdaChartDescription(AbstractApiClass):
     """
-        Eda Chart Description.
+    Eda Chart Description.
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            chartType (str): Name of chart.
-            description (str): Description of the eda chart.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        chartType (str): Name of chart.
+        description (str): Description of the eda chart.
     """
 
     def __init__(self, client, chartType=None, description=None):
@@ -18,11 +18,15 @@ class EdaChartDescription(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'chart_type': repr(
-            self.chart_type), f'description': repr(self.description)}
+        repr_dict = {f'chart_type': repr(self.chart_type), f'description': repr(self.description)}
         class_name = "EdaChartDescription"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):

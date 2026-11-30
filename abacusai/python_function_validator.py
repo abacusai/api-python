@@ -38,13 +38,14 @@ def validate_function_locally(client, python_function_name: str, kwargs: Dict = 
             value = kwargs.get(argument['name'])
             if value is not None:
                 if isinstance(value, str):
-                    feature_group = client.describe_feature_group_by_table_name(
-                        value)
+                    feature_group = client.describe_feature_group_by_table_name(value)
                     kwargs[argument['name']] = feature_group.load_as_pandas()
                 elif not isinstance(value, DataFrame):
-                    raise TypeError(f'Invalid type for feature group argument {argument["name"]}. '
-                                    f'It should be either a string or a Pandas DataFrame, '
-                                    f'but got {type(value).__name__}')
+                    raise TypeError(
+                        f'Invalid type for feature group argument {argument["name"]}. '
+                        f'It should be either a string or a Pandas DataFrame, '
+                        f'but got {type(value).__name__}'
+                    )
 
     # Create a temporary directory to store input values and Python code.
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -56,16 +57,13 @@ def validate_function_locally(client, python_function_name: str, kwargs: Dict = 
         if dependent_modules:
             for module in dependent_modules:
                 try:
-                    modules_and_source_code.append(
-                        client.describe_module(module))
+                    modules_and_source_code.append(client.describe_module(module))
                 except Exception as e:
-                    logging.exception(
-                        f'Error while retrieving dependent module "{module}"')
+                    logging.exception(f'Error while retrieving dependent module "{module}"')
                     raise e
 
         for dependent_module in modules_and_source_code:
-            dependent_module_path = os.path.join(
-                temp_dir, f'{dependent_module.name}.py')
+            dependent_module_path = os.path.join(temp_dir, f'{dependent_module.name}.py')
             with open(dependent_module_path, 'w') as f:
                 f.write(dependent_module.code_source.source_code)
 
@@ -79,8 +77,7 @@ def validate_function_locally(client, python_function_name: str, kwargs: Dict = 
         spec = importlib.util.spec_from_file_location(module_name, module_path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        function = getattr(
-            module, function_metadata.function_name or python_function_name)
+        function = getattr(module, function_metadata.function_name or python_function_name)
 
         with _MonkeyPatch().context() as m:
             m.syspath_prepend(temp_dir)
@@ -88,8 +85,7 @@ def validate_function_locally(client, python_function_name: str, kwargs: Dict = 
                 result = function(**kwargs)
                 return result
             except Exception as e:
-                logging.exception(
-                    f'Error while validating Python function "{python_function_name}"')
+                logging.exception(f'Error while validating Python function "{python_function_name}"')
                 raise e
 
 
@@ -124,6 +120,7 @@ class _MonkeyPatch:
         # this is only needed when pkg_resources was already loaded by the namespace package
         if 'pkg_resources' in sys.modules:
             from pkg_resources import fixup_namespace_packages
+
             fixup_namespace_packages(str(path))
         from importlib import invalidate_caches
 

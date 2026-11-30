@@ -3,22 +3,34 @@ from .return_class import AbstractApiClass
 
 class DatabaseConnector(AbstractApiClass):
     """
-        A connector to an external service
+    A connector to an external service
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            databaseConnectorId (str): A unique string identifier for the connection.
-            service (str): An enum string indicating the service this connection connects to.
-            name (str): A user-friendly name for the service.
-            status (str): The status of the database connector.
-            auth (dict): Non-secret connection information for this connector.
-            createdAt (str): The ISO-8601 string indicating when the API key was created.
-            createdBy (str): The email of the user who created this connector.
-            configOnly (bool): Whether this is a config-only connector.
-            baseConnector (str): The hashed ID of the config connector this user connector is based on (for config connector flows)
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        databaseConnectorId (str): A unique string identifier for the connection.
+        service (str): An enum string indicating the service this connection connects to.
+        name (str): A user-friendly name for the service.
+        status (str): The status of the database connector.
+        auth (dict): Non-secret connection information for this connector.
+        createdAt (str): The ISO-8601 string indicating when the API key was created.
+        createdBy (str): The email of the user who created this connector.
+        configOnly (bool): Whether this is a config-only connector.
+        baseConnector (str): The hashed ID of the config connector this user connector is based on (for config connector flows)
     """
 
-    def __init__(self, client, databaseConnectorId=None, service=None, name=None, status=None, auth=None, createdAt=None, createdBy=None, configOnly=None, baseConnector=None):
+    def __init__(
+        self,
+        client,
+        databaseConnectorId=None,
+        service=None,
+        name=None,
+        status=None,
+        auth=None,
+        createdAt=None,
+        createdBy=None,
+        configOnly=None,
+        baseConnector=None,
+    ):
         super().__init__(client, databaseConnectorId)
         self.database_connector_id = databaseConnectorId
         self.service = service
@@ -32,11 +44,25 @@ class DatabaseConnector(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'database_connector_id': repr(self.database_connector_id), f'service': repr(self.service), f'name': repr(self.name), f'status': repr(self.status), f'auth': repr(
-            self.auth), f'created_at': repr(self.created_at), f'created_by': repr(self.created_by), f'config_only': repr(self.config_only), f'base_connector': repr(self.base_connector)}
+        repr_dict = {
+            f'database_connector_id': repr(self.database_connector_id),
+            f'service': repr(self.service),
+            f'name': repr(self.name),
+            f'status': repr(self.status),
+            f'auth': repr(self.auth),
+            f'created_at': repr(self.created_at),
+            f'created_by': repr(self.created_by),
+            f'config_only': repr(self.config_only),
+            f'base_connector': repr(self.base_connector),
+        }
         class_name = "DatabaseConnector"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -46,8 +72,17 @@ class DatabaseConnector(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'database_connector_id': self.database_connector_id, 'service': self.service, 'name': self.name, 'status': self.status, 'auth': self.auth,
-                'created_at': self.created_at, 'created_by': self.created_by, 'config_only': self.config_only, 'base_connector': self.base_connector}
+        resp = {
+            'database_connector_id': self.database_connector_id,
+            'service': self.service,
+            'name': self.name,
+            'status': self.status,
+            'auth': self.auth,
+            'created_at': self.created_at,
+            'created_by': self.created_by,
+            'config_only': self.config_only,
+            'base_connector': self.base_connector,
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def list_objects(self, fetch_raw_data: bool = False):

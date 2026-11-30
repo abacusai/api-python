@@ -3,12 +3,12 @@ from .return_class import AbstractApiClass
 
 class SessionTranscripts(AbstractApiClass):
     """
-        A list of session transcripts
+    A list of session transcripts
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            transcripts (list[sessiontranscript]): A list of session transcripts.
-            transcriptShared (bool): False when the session's owner shares it without its transcript: the list is then empty for everyone but the owner.
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        transcripts (list[sessiontranscript]): A list of session transcripts.
+        transcriptShared (bool): False when the session's owner shares it without its transcript: the list is then empty for everyone but the owner.
     """
 
     def __init__(self, client, transcripts=None, transcriptShared=None):
@@ -18,11 +18,15 @@ class SessionTranscripts(AbstractApiClass):
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'transcripts': repr(
-            self.transcripts), f'transcript_shared': repr(self.transcript_shared)}
+        repr_dict = {f'transcripts': repr(self.transcripts), f'transcript_shared': repr(self.transcript_shared)}
         class_name = "SessionTranscripts"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -32,6 +36,5 @@ class SessionTranscripts(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'transcripts': self.transcripts,
-                'transcript_shared': self.transcript_shared}
+        resp = {'transcripts': self.transcripts, 'transcript_shared': self.transcript_shared}
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

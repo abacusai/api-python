@@ -11,44 +11,78 @@ from .return_class import AbstractApiClass
 
 class Deployment(AbstractApiClass):
     """
-        A model deployment
+    A model deployment
 
-        Args:
-            client (ApiClient): An authenticated API Client instance
-            deploymentId (str): A unique identifier for the deployment.
-            name (str): A user-friendly name for the deployment.
-            status (str): The status of the deployment.
-            description (str): A description of the deployment.
-            deployedAt (str): The date and time when the deployment became active, in ISO-8601 format.
-            createdAt (str): The date and time when the deployment was created, in ISO-8601 format.
-            projectId (str): A unique identifier for the project this deployment belongs to.
-            modelId (str): The model that is currently deployed.
-            modelVersion (str): The model version ID that is currently deployed.
-            featureGroupId (str): The feature group that is currently deployed.
-            featureGroupVersion (str): The feature group version ID that is currently deployed.
-            callsPerSecond (int): The number of calls per second the deployment can handle.
-            autoDeploy (bool): A flag marking the deployment as eligible for auto deployments whenever any model in the project finishes training.
-            skipMetricsCheck (bool): A flag to skip metric regression with this current deployment. This field is only relevant when auto_deploy is on
-            algoName (str): The name of the algorithm that is currently deployed.
-            regions (list): A list of regions that the deployment has been deployed to.
-            error (str): The relevant error, if the status is FAILED.
-            batchStreamingUpdates (bool): A flag marking the feature group deployment as having enabled a background process which caches streamed-in rows for quicker lookup.
-            algorithm (str): The algorithm that is currently deployed.
-            pendingModelVersion (dict): The model that the deployment is switching to, or being stopped.
-            modelDeploymentConfig (dict): The config for which model to be deployed.
-            predictionOperatorId (str): The prediction operator ID that is currently deployed.
-            predictionOperatorVersion (str): The prediction operator version ID that is currently deployed.
-            pendingPredictionOperatorVersion (str): The prediction operator version ID that the deployment is switching to, or being stopped.
-            outputOnlineFeatureGroupId (id): The online feature group ID that the deployment is outputting results to
-            realtimeMonitorId (id): The realtime monitor ID of the realtime-monitor that is associated with the deployment
-            runtimeConfigs (dict): The runtime configurations of a deployment which is used by some of the usecases during prediction.
-            isSystemCreated (bool): Whether the deployment is system created.
-            refreshSchedules (RefreshSchedule): A list of refresh schedules that indicate when the deployment will be updated to the latest model version.
-            featureGroupExportConfig (FeatureGroupExportConfig): The export config (file connector or database connector information) for feature group deployment exports.
-            defaultPredictionArguments (PredictionArguments): The default prediction arguments for prediction APIs
+    Args:
+        client (ApiClient): An authenticated API Client instance
+        deploymentId (str): A unique identifier for the deployment.
+        name (str): A user-friendly name for the deployment.
+        status (str): The status of the deployment.
+        description (str): A description of the deployment.
+        deployedAt (str): The date and time when the deployment became active, in ISO-8601 format.
+        createdAt (str): The date and time when the deployment was created, in ISO-8601 format.
+        projectId (str): A unique identifier for the project this deployment belongs to.
+        modelId (str): The model that is currently deployed.
+        modelVersion (str): The model version ID that is currently deployed.
+        featureGroupId (str): The feature group that is currently deployed.
+        featureGroupVersion (str): The feature group version ID that is currently deployed.
+        callsPerSecond (int): The number of calls per second the deployment can handle.
+        autoDeploy (bool): A flag marking the deployment as eligible for auto deployments whenever any model in the project finishes training.
+        skipMetricsCheck (bool): A flag to skip metric regression with this current deployment. This field is only relevant when auto_deploy is on
+        algoName (str): The name of the algorithm that is currently deployed.
+        regions (list): A list of regions that the deployment has been deployed to.
+        error (str): The relevant error, if the status is FAILED.
+        batchStreamingUpdates (bool): A flag marking the feature group deployment as having enabled a background process which caches streamed-in rows for quicker lookup.
+        algorithm (str): The algorithm that is currently deployed.
+        pendingModelVersion (dict): The model that the deployment is switching to, or being stopped.
+        modelDeploymentConfig (dict): The config for which model to be deployed.
+        predictionOperatorId (str): The prediction operator ID that is currently deployed.
+        predictionOperatorVersion (str): The prediction operator version ID that is currently deployed.
+        pendingPredictionOperatorVersion (str): The prediction operator version ID that the deployment is switching to, or being stopped.
+        outputOnlineFeatureGroupId (id): The online feature group ID that the deployment is outputting results to
+        realtimeMonitorId (id): The realtime monitor ID of the realtime-monitor that is associated with the deployment
+        runtimeConfigs (dict): The runtime configurations of a deployment which is used by some of the usecases during prediction.
+        isSystemCreated (bool): Whether the deployment is system created.
+        refreshSchedules (RefreshSchedule): A list of refresh schedules that indicate when the deployment will be updated to the latest model version.
+        featureGroupExportConfig (FeatureGroupExportConfig): The export config (file connector or database connector information) for feature group deployment exports.
+        defaultPredictionArguments (PredictionArguments): The default prediction arguments for prediction APIs
     """
 
-    def __init__(self, client, deploymentId=None, name=None, status=None, description=None, deployedAt=None, createdAt=None, projectId=None, modelId=None, modelVersion=None, featureGroupId=None, featureGroupVersion=None, callsPerSecond=None, autoDeploy=None, skipMetricsCheck=None, algoName=None, regions=None, error=None, batchStreamingUpdates=None, algorithm=None, pendingModelVersion=None, modelDeploymentConfig=None, predictionOperatorId=None, predictionOperatorVersion=None, pendingPredictionOperatorVersion=None, outputOnlineFeatureGroupId=None, realtimeMonitorId=None, runtimeConfigs=None, isSystemCreated=None, refreshSchedules={}, featureGroupExportConfig={}, defaultPredictionArguments={}):
+    def __init__(
+        self,
+        client,
+        deploymentId=None,
+        name=None,
+        status=None,
+        description=None,
+        deployedAt=None,
+        createdAt=None,
+        projectId=None,
+        modelId=None,
+        modelVersion=None,
+        featureGroupId=None,
+        featureGroupVersion=None,
+        callsPerSecond=None,
+        autoDeploy=None,
+        skipMetricsCheck=None,
+        algoName=None,
+        regions=None,
+        error=None,
+        batchStreamingUpdates=None,
+        algorithm=None,
+        pendingModelVersion=None,
+        modelDeploymentConfig=None,
+        predictionOperatorId=None,
+        predictionOperatorVersion=None,
+        pendingPredictionOperatorVersion=None,
+        outputOnlineFeatureGroupId=None,
+        realtimeMonitorId=None,
+        runtimeConfigs=None,
+        isSystemCreated=None,
+        refreshSchedules={},
+        featureGroupExportConfig={},
+        defaultPredictionArguments={},
+    ):
         super().__init__(client, deploymentId)
         self.deployment_id = deploymentId
         self.name = name
@@ -78,20 +112,53 @@ class Deployment(AbstractApiClass):
         self.realtime_monitor_id = realtimeMonitorId
         self.runtime_configs = runtimeConfigs
         self.is_system_created = isSystemCreated
-        self.refresh_schedules = client._build_class(
-            RefreshSchedule, refreshSchedules)
-        self.feature_group_export_config = client._build_class(
-            FeatureGroupExportConfig, featureGroupExportConfig)
-        self.default_prediction_arguments = client._build_class(
-            PredictionArguments, defaultPredictionArguments)
+        self.refresh_schedules = client._build_class(RefreshSchedule, refreshSchedules)
+        self.feature_group_export_config = client._build_class(FeatureGroupExportConfig, featureGroupExportConfig)
+        self.default_prediction_arguments = client._build_class(PredictionArguments, defaultPredictionArguments)
         self.deprecated_keys = {}
 
     def __repr__(self):
-        repr_dict = {f'deployment_id': repr(self.deployment_id), f'name': repr(self.name), f'status': repr(self.status), f'description': repr(self.description), f'deployed_at': repr(self.deployed_at), f'created_at': repr(self.created_at), f'project_id': repr(self.project_id), f'model_id': repr(self.model_id), f'model_version': repr(self.model_version), f'feature_group_id': repr(self.feature_group_id), f'feature_group_version': repr(self.feature_group_version), f'calls_per_second': repr(self.calls_per_second), f'auto_deploy': repr(self.auto_deploy), f'skip_metrics_check': repr(self.skip_metrics_check), f'algo_name': repr(self.algo_name), f'regions': repr(self.regions), f'error': repr(self.error), f'batch_streaming_updates': repr(self.batch_streaming_updates), f'algorithm': repr(
-            self.algorithm), f'pending_model_version': repr(self.pending_model_version), f'model_deployment_config': repr(self.model_deployment_config), f'prediction_operator_id': repr(self.prediction_operator_id), f'prediction_operator_version': repr(self.prediction_operator_version), f'pending_prediction_operator_version': repr(self.pending_prediction_operator_version), f'output_online_feature_group_id': repr(self.output_online_feature_group_id), f'realtime_monitor_id': repr(self.realtime_monitor_id), f'runtime_configs': repr(self.runtime_configs), f'is_system_created': repr(self.is_system_created), f'refresh_schedules': repr(self.refresh_schedules), f'feature_group_export_config': repr(self.feature_group_export_config), f'default_prediction_arguments': repr(self.default_prediction_arguments)}
+        repr_dict = {
+            f'deployment_id': repr(self.deployment_id),
+            f'name': repr(self.name),
+            f'status': repr(self.status),
+            f'description': repr(self.description),
+            f'deployed_at': repr(self.deployed_at),
+            f'created_at': repr(self.created_at),
+            f'project_id': repr(self.project_id),
+            f'model_id': repr(self.model_id),
+            f'model_version': repr(self.model_version),
+            f'feature_group_id': repr(self.feature_group_id),
+            f'feature_group_version': repr(self.feature_group_version),
+            f'calls_per_second': repr(self.calls_per_second),
+            f'auto_deploy': repr(self.auto_deploy),
+            f'skip_metrics_check': repr(self.skip_metrics_check),
+            f'algo_name': repr(self.algo_name),
+            f'regions': repr(self.regions),
+            f'error': repr(self.error),
+            f'batch_streaming_updates': repr(self.batch_streaming_updates),
+            f'algorithm': repr(self.algorithm),
+            f'pending_model_version': repr(self.pending_model_version),
+            f'model_deployment_config': repr(self.model_deployment_config),
+            f'prediction_operator_id': repr(self.prediction_operator_id),
+            f'prediction_operator_version': repr(self.prediction_operator_version),
+            f'pending_prediction_operator_version': repr(self.pending_prediction_operator_version),
+            f'output_online_feature_group_id': repr(self.output_online_feature_group_id),
+            f'realtime_monitor_id': repr(self.realtime_monitor_id),
+            f'runtime_configs': repr(self.runtime_configs),
+            f'is_system_created': repr(self.is_system_created),
+            f'refresh_schedules': repr(self.refresh_schedules),
+            f'feature_group_export_config': repr(self.feature_group_export_config),
+            f'default_prediction_arguments': repr(self.default_prediction_arguments),
+        }
         class_name = "Deployment"
-        repr_str = ',\n  '.join([f'{key}={value}' for key, value in repr_dict.items(
-        ) if getattr(self, key, None) is not None and key not in self.deprecated_keys])
+        repr_str = ',\n  '.join(
+            [
+                f'{key}={value}'
+                for key, value in repr_dict.items()
+                if getattr(self, key, None) is not None and key not in self.deprecated_keys
+            ]
+        )
         return f"{class_name}({repr_str})"
 
     def to_dict(self):
@@ -101,8 +168,39 @@ class Deployment(AbstractApiClass):
         Returns:
             dict: The dict value representation of the class parameters
         """
-        resp = {'deployment_id': self.deployment_id, 'name': self.name, 'status': self.status, 'description': self.description, 'deployed_at': self.deployed_at, 'created_at': self.created_at, 'project_id': self.project_id, 'model_id': self.model_id, 'model_version': self.model_version, 'feature_group_id': self.feature_group_id, 'feature_group_version': self.feature_group_version, 'calls_per_second': self.calls_per_second, 'auto_deploy': self.auto_deploy, 'skip_metrics_check': self.skip_metrics_check, 'algo_name': self.algo_name, 'regions': self.regions, 'error': self.error, 'batch_streaming_updates': self.batch_streaming_updates, 'algorithm': self.algorithm, 'pending_model_version': self.pending_model_version,
-                'model_deployment_config': self.model_deployment_config, 'prediction_operator_id': self.prediction_operator_id, 'prediction_operator_version': self.prediction_operator_version, 'pending_prediction_operator_version': self.pending_prediction_operator_version, 'output_online_feature_group_id': self.output_online_feature_group_id, 'realtime_monitor_id': self.realtime_monitor_id, 'runtime_configs': self.runtime_configs, 'is_system_created': self.is_system_created, 'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules), 'feature_group_export_config': self._get_attribute_as_dict(self.feature_group_export_config), 'default_prediction_arguments': self._get_attribute_as_dict(self.default_prediction_arguments)}
+        resp = {
+            'deployment_id': self.deployment_id,
+            'name': self.name,
+            'status': self.status,
+            'description': self.description,
+            'deployed_at': self.deployed_at,
+            'created_at': self.created_at,
+            'project_id': self.project_id,
+            'model_id': self.model_id,
+            'model_version': self.model_version,
+            'feature_group_id': self.feature_group_id,
+            'feature_group_version': self.feature_group_version,
+            'calls_per_second': self.calls_per_second,
+            'auto_deploy': self.auto_deploy,
+            'skip_metrics_check': self.skip_metrics_check,
+            'algo_name': self.algo_name,
+            'regions': self.regions,
+            'error': self.error,
+            'batch_streaming_updates': self.batch_streaming_updates,
+            'algorithm': self.algorithm,
+            'pending_model_version': self.pending_model_version,
+            'model_deployment_config': self.model_deployment_config,
+            'prediction_operator_id': self.prediction_operator_id,
+            'prediction_operator_version': self.prediction_operator_version,
+            'pending_prediction_operator_version': self.pending_prediction_operator_version,
+            'output_online_feature_group_id': self.output_online_feature_group_id,
+            'realtime_monitor_id': self.realtime_monitor_id,
+            'runtime_configs': self.runtime_configs,
+            'is_system_created': self.is_system_created,
+            'refresh_schedules': self._get_attribute_as_dict(self.refresh_schedules),
+            'feature_group_export_config': self._get_attribute_as_dict(self.feature_group_export_config),
+            'default_prediction_arguments': self._get_attribute_as_dict(self.default_prediction_arguments),
+        }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 
     def create_webhook(self, endpoint: str, webhook_event_type: str, payload_template: dict = None):
@@ -194,7 +292,9 @@ class Deployment(AbstractApiClass):
             algorithm (str): The algorithm to use for the model version. If not specified, the algorithm will be inferred from the model version.
             model_deployment_config (dict): The deployment configuration for the model to deploy.
         """
-        return self.client.set_deployment_model_version(self.deployment_id, model_version, algorithm, model_deployment_config)
+        return self.client.set_deployment_model_version(
+            self.deployment_id, model_version, algorithm, model_deployment_config
+        )
 
     def set_feature_group_version(self, feature_group_version: str):
         """
@@ -249,9 +349,19 @@ class Deployment(AbstractApiClass):
             file_format (str): The type of export output, either CSV or JSON.
             output_location (str): The file connector (cloud) location where the output should be exported.
         """
-        return self.client.set_deployment_feature_group_export_file_connector_output(self.deployment_id, file_format, output_location)
+        return self.client.set_deployment_feature_group_export_file_connector_output(
+            self.deployment_id, file_format, output_location
+        )
 
-    def set_feature_group_export_database_connector_output(self, database_connector_id: str, object_name: str, write_mode: str, database_feature_mapping: dict, id_column: str = None, additional_id_columns: list = None):
+    def set_feature_group_export_database_connector_output(
+        self,
+        database_connector_id: str,
+        object_name: str,
+        write_mode: str,
+        database_feature_mapping: dict,
+        id_column: str = None,
+        additional_id_columns: list = None,
+    ):
         """
         Sets the export output for the Feature Group Deployment to a Database connector.
 
@@ -263,7 +373,15 @@ class Deployment(AbstractApiClass):
             id_column (str): The id column to use as the upsert key.
             additional_id_columns (list): For database connectors which support it, a list of additional ID columns to use as a complex key for upserting.
         """
-        return self.client.set_deployment_feature_group_export_database_connector_output(self.deployment_id, database_connector_id, object_name, write_mode, database_feature_mapping, id_column, additional_id_columns)
+        return self.client.set_deployment_feature_group_export_database_connector_output(
+            self.deployment_id,
+            database_connector_id,
+            object_name,
+            write_mode,
+            database_feature_mapping,
+            id_column,
+            additional_id_columns,
+        )
 
     def remove_feature_group_export_output(self):
         """
@@ -274,7 +392,9 @@ class Deployment(AbstractApiClass):
         """
         return self.client.remove_deployment_feature_group_export_output(self.deployment_id)
 
-    def set_default_prediction_arguments(self, prediction_arguments: Union[dict, PredictionArguments], set_as_override: bool = False):
+    def set_default_prediction_arguments(
+        self, prediction_arguments: Union[dict, PredictionArguments], set_as_override: bool = False
+    ):
         """
         Sets the deployment config.
 
@@ -301,7 +421,12 @@ class Deployment(AbstractApiClass):
         """
         return self.client.get_prediction_logs_records(self.deployment_id, limit, last_log_request_id, last_log_timestamp)
 
-    def create_alert(self, alert_name: str, condition_config: Union[dict, AlertConditionConfig], action_config: Union[dict, AlertActionConfig]):
+    def create_alert(
+        self,
+        alert_name: str,
+        condition_config: Union[dict, AlertConditionConfig],
+        action_config: Union[dict, AlertActionConfig],
+    ):
         """
         Create a deployment alert for the given conditions.
 
@@ -357,7 +482,24 @@ class Deployment(AbstractApiClass):
         """
         return self.client.lookup_features(self.deployment_id, query_data, limit_results, result_columns)
 
-    def get_conversation_response(self, message: str, deployment_token: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, doc_infos: list = None, user_info: dict = None, execute_usercode_tool: bool = False, exclude_thinking_segments: bool = False):
+    def get_conversation_response(
+        self,
+        message: str,
+        deployment_token: str,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = None,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        doc_infos: list = None,
+        user_info: dict = None,
+        execute_usercode_tool: bool = False,
+        exclude_thinking_segments: bool = False,
+    ):
         """
         Return a conversation response which continues the conversation based on the input message and deployment conversation id (if exists).
 
@@ -376,9 +518,41 @@ class Deployment(AbstractApiClass):
             execute_usercode_tool (bool): If True, will return the tool output in the response.
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False.
         """
-        return self.client.get_conversation_response(self.deployment_id, message, deployment_token, deployment_conversation_id, external_session_id, llm_name, num_completion_tokens, system_message, temperature, filter_key_values, search_score_cutoff, chat_config, doc_infos, user_info, execute_usercode_tool, exclude_thinking_segments)
+        return self.client.get_conversation_response(
+            self.deployment_id,
+            message,
+            deployment_token,
+            deployment_conversation_id,
+            external_session_id,
+            llm_name,
+            num_completion_tokens,
+            system_message,
+            temperature,
+            filter_key_values,
+            search_score_cutoff,
+            chat_config,
+            doc_infos,
+            user_info,
+            execute_usercode_tool,
+            exclude_thinking_segments,
+        )
 
-    def get_conversation_response_with_binary_data(self, deployment_token: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, exclude_thinking_segments: bool = False, attachments: None = None):
+    def get_conversation_response_with_binary_data(
+        self,
+        deployment_token: str,
+        message: str,
+        deployment_conversation_id: str = None,
+        external_session_id: str = None,
+        llm_name: str = None,
+        num_completion_tokens: int = None,
+        system_message: str = None,
+        temperature: float = None,
+        filter_key_values: dict = None,
+        search_score_cutoff: float = None,
+        chat_config: dict = None,
+        exclude_thinking_segments: bool = False,
+        attachments: None = None,
+    ):
         """
         Return a conversation response which continues the conversation based on the input message and deployment conversation id (if exists).
 
@@ -396,9 +570,42 @@ class Deployment(AbstractApiClass):
             exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False.
             attachments (None): A dictionary of binary data to use to answer the queries.
         """
-        return self.client.get_conversation_response_with_binary_data(self.deployment_id, deployment_token, message, deployment_conversation_id, external_session_id, llm_name, num_completion_tokens, system_message, temperature, filter_key_values, search_score_cutoff, chat_config, exclude_thinking_segments, attachments)
+        return self.client.get_conversation_response_with_binary_data(
+            self.deployment_id,
+            deployment_token,
+            message,
+            deployment_conversation_id,
+            external_session_id,
+            llm_name,
+            num_completion_tokens,
+            system_message,
+            temperature,
+            filter_key_values,
+            search_score_cutoff,
+            chat_config,
+            exclude_thinking_segments,
+            attachments,
+        )
 
-    def create_batch_prediction(self, table_name: str = None, name: str = None, global_prediction_args: Union[dict, BatchPredictionArgs] = None, batch_prediction_args: Union[dict, BatchPredictionArgs] = None, explanations: bool = False, output_format: str = None, output_location: str = None, database_connector_id: str = None, database_output_config: dict = None, refresh_schedule: str = None, csv_input_prefix: str = None, csv_prediction_prefix: str = None, csv_explanations_prefix: str = None, output_includes_metadata: bool = None, result_input_columns: list = None, input_feature_groups: dict = None):
+    def create_batch_prediction(
+        self,
+        table_name: str = None,
+        name: str = None,
+        global_prediction_args: Union[dict, BatchPredictionArgs] = None,
+        batch_prediction_args: Union[dict, BatchPredictionArgs] = None,
+        explanations: bool = False,
+        output_format: str = None,
+        output_location: str = None,
+        database_connector_id: str = None,
+        database_output_config: dict = None,
+        refresh_schedule: str = None,
+        csv_input_prefix: str = None,
+        csv_prediction_prefix: str = None,
+        csv_explanations_prefix: str = None,
+        output_includes_metadata: bool = None,
+        result_input_columns: list = None,
+        input_feature_groups: dict = None,
+    ):
         """
         Creates a batch prediction job description for the given deployment.
 
@@ -421,7 +628,25 @@ class Deployment(AbstractApiClass):
         Returns:
             BatchPrediction: The batch prediction description.
         """
-        return self.client.create_batch_prediction(self.deployment_id, table_name, name, global_prediction_args, batch_prediction_args, explanations, output_format, output_location, database_connector_id, database_output_config, refresh_schedule, csv_input_prefix, csv_prediction_prefix, csv_explanations_prefix, output_includes_metadata, result_input_columns, input_feature_groups)
+        return self.client.create_batch_prediction(
+            self.deployment_id,
+            table_name,
+            name,
+            global_prediction_args,
+            batch_prediction_args,
+            explanations,
+            output_format,
+            output_location,
+            database_connector_id,
+            database_output_config,
+            refresh_schedule,
+            csv_input_prefix,
+            csv_prediction_prefix,
+            csv_explanations_prefix,
+            output_includes_metadata,
+            result_input_columns,
+            input_feature_groups,
+        )
 
     def get_statistics_over_time(self, start_date: str, end_date: str):
         """
@@ -449,7 +674,15 @@ class Deployment(AbstractApiClass):
         """
         return self.client.create_deployment_conversation(self.deployment_id, name, external_application_id)
 
-    def list_conversations(self, external_application_id: str = None, conversation_type: Union[dict, DeploymentConversationType] = None, fetch_last_llm_info: bool = False, limit: int = None, search: str = None, include_org_level_conversations: bool = False):
+    def list_conversations(
+        self,
+        external_application_id: str = None,
+        conversation_type: Union[dict, DeploymentConversationType] = None,
+        fetch_last_llm_info: bool = False,
+        limit: int = None,
+        search: str = None,
+        include_org_level_conversations: bool = False,
+    ):
         """
         Lists all conversations for the given deployment and current user.
 
@@ -464,7 +697,15 @@ class Deployment(AbstractApiClass):
         Returns:
             list[DeploymentConversation]: The deployment conversations.
         """
-        return self.client.list_deployment_conversations(self.deployment_id, external_application_id, conversation_type, fetch_last_llm_info, limit, search, include_org_level_conversations)
+        return self.client.list_deployment_conversations(
+            self.deployment_id,
+            external_application_id,
+            conversation_type,
+            fetch_last_llm_info,
+            limit,
+            search,
+            include_org_level_conversations,
+        )
 
     def create_external_application(self, name: str = None, description: str = None, logo: str = None, theme: dict = None):
         """
@@ -511,6 +752,7 @@ class Deployment(AbstractApiClass):
             Deployment: the latest deployment object.
         """
         import time
+
         start_time = time.time()
         while True:
             if timeout and time.time() - start_time > timeout:
