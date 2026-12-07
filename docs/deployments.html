@@ -1,0 +1,230 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deployments &mdash; AbacusAI  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sdk-guide.css?v=b63647b2" />
+
+
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Predictions" href="predictions.html" />
+    <link rel="prev" title="Abacus.AI Python SDK" href="index.html" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+
+          <a href="index.html" class="icon icon-home">
+            AbacusAI
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">SDK guide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Deployments</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#find-a-deployment">Find a deployment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#manage-the-deployment">Manage the deployment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#work-with-the-response">Work with the response</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#manage-prediction-tokens">Manage prediction tokens</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="predictions.html">Predictions</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="autoapi/abacusai/index.html">Package reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">AbacusAI</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Deployments</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/deployments.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+
+  <section id="deployments">
+<h1>Deployments<a class="headerlink" href="#deployments" title="Link to this heading"></a></h1>
+<div class="sdk-intro docutils container">
+<p>Use <a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ApiClient" title="abacusai.client.ApiClient"><code class="xref py py-class docutils literal notranslate"><span class="pre">ApiClient</span></code></a> with an API key to
+manage the model and feature group deployments in a project.</p>
+</div>
+<nav class="contents sdk-contents local" id="on-this-page">
+<p class="topic-title">On this page</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#find-a-deployment" id="id2">Find a deployment</a></p></li>
+<li><p><a class="reference internal" href="#manage-the-deployment" id="id3">Manage the deployment</a></p></li>
+<li><p><a class="reference internal" href="#work-with-the-response" id="id4">Work with the response</a></p></li>
+<li><p><a class="reference internal" href="#manage-prediction-tokens" id="id5">Manage prediction tokens</a></p></li>
+</ul>
+</nav>
+<section id="find-a-deployment">
+<h2>Find a deployment<a class="headerlink" href="#find-a-deployment" title="Link to this heading"></a></h2>
+<p>Use a project ID to find available deployments and inspect their status.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">abacusai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ApiClient</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">ApiClient</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">deployment</span> <span class="ow">in</span> <span class="n">client</span><span class="o">.</span><span class="n">list_deployments</span><span class="p">(</span><span class="n">project_id</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"ABACUS_PROJECT_ID"</span><span class="p">]):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">deployment</span><span class="o">.</span><span class="n">deployment_id</span><span class="p">,</span> <span class="n">deployment</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">deployment</span><span class="o">.</span><span class="n">status</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="sdk-methods docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Use it to</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ReadOnlyClient.list_deployments" title="abacusai.client.ReadOnlyClient.list_deployments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">list_deployments()</span></code></a></p></td>
+<td><p>Find deployments in a project.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ReadOnlyClient.describe_deployment" title="abacusai.client.ReadOnlyClient.describe_deployment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">describe_deployment()</span></code></a></p></td>
+<td><p>Fetch one deployment by ID.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ReadOnlyClient.get_deployment_statistics_over_time" title="abacusai.client.ReadOnlyClient.get_deployment_statistics_over_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_deployment_statistics_over_time()</span></code></a></p></td>
+<td><p>Review request counts and latency over time.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="manage-the-deployment">
+<h2>Manage the deployment<a class="headerlink" href="#manage-the-deployment" title="Link to this heading"></a></h2>
+<table class="sdk-methods docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Use it to</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ApiClient.create_deployment" title="abacusai.client.ApiClient.create_deployment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_deployment()</span></code></a></p></td>
+<td><p>Deploy a model or feature group.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ApiClient.update_deployment" title="abacusai.client.ApiClient.update_deployment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_deployment()</span></code></a></p></td>
+<td><p>Update deployment settings.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ApiClient.set_deployment_model_version" title="abacusai.client.ApiClient.set_deployment_model_version"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_deployment_model_version()</span></code></a></p></td>
+<td><p>Switch the model version serving requests.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ApiClient.start_deployment" title="abacusai.client.ApiClient.start_deployment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">start_deployment()</span></code></a></p></td>
+<td><p>Start serving requests.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ApiClient.stop_deployment" title="abacusai.client.ApiClient.stop_deployment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stop_deployment()</span></code></a></p></td>
+<td><p>Take the deployment offline.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ApiClient.delete_deployment" title="abacusai.client.ApiClient.delete_deployment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">delete_deployment()</span></code></a></p></td>
+<td><p>Remove the deployment.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="work-with-the-response">
+<h2>Work with the response<a class="headerlink" href="#work-with-the-response" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">describe_deployment()</span></code> and <code class="docutils literal notranslate"><span class="pre">create_deployment()</span></code> return a
+<a class="reference internal" href="autoapi/abacusai/deployment/index.html#abacusai.deployment.Deployment" title="abacusai.deployment.Deployment"><code class="xref py py-class docutils literal notranslate"><span class="pre">Deployment</span></code></a>. Use its
+<a class="reference internal" href="autoapi/abacusai/deployment/index.html#abacusai.deployment.Deployment.deployment_id" title="abacusai.deployment.Deployment.deployment_id"><code class="xref py py-attr docutils literal notranslate"><span class="pre">deployment_id</span></code></a>,
+<a class="reference internal" href="autoapi/abacusai/deployment/index.html#abacusai.deployment.Deployment.status" title="abacusai.deployment.Deployment.status"><code class="xref py py-attr docutils literal notranslate"><span class="pre">status</span></code></a>, and
+<a class="reference internal" href="autoapi/abacusai/deployment/index.html#abacusai.deployment.Deployment.model_version" title="abacusai.deployment.Deployment.model_version"><code class="xref py py-attr docutils literal notranslate"><span class="pre">model_version</span></code></a>
+to identify the deployment and inspect its current state.
+Call <a class="reference internal" href="autoapi/abacusai/deployment/index.html#abacusai.deployment.Deployment.wait_for_deployment" title="abacusai.deployment.Deployment.wait_for_deployment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wait_for_deployment()</span></code></a>
+after starting a deployment if your workflow needs to wait for it to finish deploying.</p>
+</section>
+<section id="manage-prediction-tokens">
+<span id="id1"></span><h2>Manage prediction tokens<a class="headerlink" href="#manage-prediction-tokens" title="Link to this heading"></a></h2>
+<p>Use an API key to manage project-scoped deployment tokens. Pass a token to
+the prediction methods in <a class="reference internal" href="predictions.html"><span class="doc">Predictions</span></a>.</p>
+<table class="sdk-methods docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Use it to</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ApiClient.create_deployment_token" title="abacusai.client.ApiClient.create_deployment_token"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_deployment_token()</span></code></a></p></td>
+<td><p>Issue a prediction token for a project.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ReadOnlyClient.list_deployment_tokens" title="abacusai.client.ReadOnlyClient.list_deployment_tokens"><code class="xref py py-meth docutils literal notranslate"><span class="pre">list_deployment_tokens()</span></code></a></p></td>
+<td><p>Review a project’s deployment tokens.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="autoapi/abacusai/client/index.html#abacusai.client.ApiClient.delete_deployment_token" title="abacusai.client.ApiClient.delete_deployment_token"><code class="xref py py-meth docutils literal notranslate"><span class="pre">delete_deployment_token()</span></code></a></p></td>
+<td><p>Revoke a token.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Abacus.AI Python SDK" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="predictions.html" class="btn btn-neutral float-right" title="Predictions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2022, Abacus.ai.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+</body>
+</html>

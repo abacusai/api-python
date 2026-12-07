@@ -1,0 +1,140 @@
+/* The generated reference continues to use the theme's default typography and layout. */
+body:has(.sdk-intro) {
+  --sdk-ink: #14243c;
+  --sdk-muted: #465870;
+  --sdk-link: #2456a5;
+  --sdk-border: #dbe5f2;
+  --sdk-wash: #f3f7fc;
+}
+
+body:has(.sdk-intro) .wy-nav-content {
+  max-width: 1000px;
+  padding: 2rem clamp(1rem, 5vw, 4rem) 3rem;
+}
+
+body:has(.sdk-intro) .wy-nav-side,
+body:has(.sdk-intro) .wy-side-nav-search {
+  background: #152842;
+}
+
+body:has(.sdk-intro) .wy-nav-top {
+  background: #152842;
+}
+
+body:has(.sdk-intro) .wy-side-nav-search input {
+  border: 1px solid #829fbe;
+  border-radius: 6px;
+}
+
+body:has(.sdk-intro) .wy-menu-vertical .caption-text {
+  color: #9ec5f6;
+}
+
+body:has(.sdk-intro) .rst-content :is(h1, h2) {
+  color: var(--sdk-ink);
+  font-family: system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+body:has(.sdk-intro) .rst-content h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+body:has(.sdk-intro) .rst-content h2 {
+  font-size: 1.4rem;
+  margin-top: 2rem;
+  margin-bottom: 0.8rem;
+}
+
+body:has(.sdk-intro) .rst-content a.reference {
+  color: var(--sdk-link);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.sdk-intro p {
+  color: var(--sdk-muted);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-width: 58ch;
+}
+
+.sdk-cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+}
+
+.sdk-card,
+body .rst-content .sdk-contents {
+  background: var(--sdk-wash);
+  border: 1px solid var(--sdk-border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.sdk-card p:first-child {
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.sdk-card p:last-child {
+  color: var(--sdk-muted);
+  margin-bottom: 0;
+}
+
+body .rst-content .sdk-contents p {
+  color: var(--sdk-ink);
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+body .rst-content .sdk-contents ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.2rem;
+  margin: 0;
+}
+
+body .rst-content .sdk-contents li {
+  list-style: none;
+  margin: 0;
+}
+
+body:has(.sdk-intro) .rst-content div[class^="highlight"] {
+  border-color: var(--sdk-border);
+  border-radius: 8px;
+}
+
+body:has(.sdk-intro) .rst-content .highlight {
+  background: var(--sdk-wash);
+}
+
+body .rst-content table.sdk-methods {
+  border: 1px solid var(--sdk-border);
+  width: 100%;
+}
+
+body .rst-content table.sdk-methods th {
+  background: var(--sdk-wash);
+  color: var(--sdk-ink);
+}
+
+body .rst-content table.sdk-methods :is(td, th) {
+  border-color: var(--sdk-border);
+  padding: 0.7rem 0.85rem;
+  white-space: normal;
+}
+
+body .rst-content table.sdk-methods code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+body:has(.sdk-intro) .rst-content .highlight pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
