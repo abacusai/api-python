@@ -1,3 +1,6 @@
+from pathlib import Path
+from zipfile import ZipFile
+
 import sphinx_rtd_theme
 
 # -- Project information -----------------------------------------------------
@@ -59,3 +62,19 @@ html_theme = 'sphinx_rtd_theme'
 
 html_static_path = ['_static']
 html_css_files = ['sdk-guide.css']
+
+
+def restore_legacy_reference(app, exception):
+    if exception is not None or app.builder.name != 'html':
+        return
+
+    # Snapshot of published API pages and their source downloads from SDK 1.4.125
+    # that AutoAPI no longer generates. Keep any files the current build produced.
+    with ZipFile(Path(app.confdir) / 'legacy-reference.zip') as archive:
+        for member in archive.namelist():
+            if not (Path(app.outdir) / member).exists():
+                archive.extract(member, app.outdir)
+
+
+def setup(app):
+    app.connect('build-finished', restore_legacy_reference)
