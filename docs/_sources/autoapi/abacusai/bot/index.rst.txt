@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: Bot(client, botId=None, ownerUserId=None, isOwner=None, canEdit=None, ownerEmail=None, name=None, description=None, instructions=None, personality=None, memory=None, avatar=None, status=None, lifecycle=None, role=None, deploymentConversationId=None, chatllmProjectId=None, externalApplicationId=None, lastMessagePreview=None, lastMessageAt=None, unreadCount=None, createdAt=None, schedule=None, template=None, tasks=None, numTasks=None, taskPreviews=None, numScheduledTasks=None, channels=None, channelNames=None, learnedPersonality=None, learnedInstructions=None, profileHistory=None, selfReview=None, playbooks=None, proactiveBudget=None, chattyGreetings=None, quietHours=None, agentNetwork=None, pushNotificationsEnabled=None, taskEffort=None, timezone=None, workHours=None, channelHandle=None)
+.. py:class:: Bot(client, botId=None, ownerUserId=None, isOwner=None, canEdit=None, ownerEmail=None, name=None, description=None, instructions=None, personality=None, memory=None, avatar=None, status=None, lifecycle=None, role=None, deploymentConversationId=None, chatllmProjectId=None, externalApplicationId=None, lastMessagePreview=None, lastMessageAt=None, unreadCount=None, createdAt=None, schedule=None, template=None, tasks=None, numTasks=None, taskPreviews=None, numScheduledTasks=None, channels=None, channelNames=None, learnedPersonality=None, learnedInstructions=None, profileHistory=None, selfReview=None, playbooks=None, proactiveBudget=None, chattyGreetings=None, voiceReplies=None, quietHours=None, agentNetwork=None, pushNotificationsEnabled=None, taskEffort=None, timezone=None, workHours=None, channelHandle=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -96,6 +96,8 @@ Module Contents
    :type proactiveBudget: int
    :param chattyGreetings: Whether the agent says a short personal hello when the owner opens its chat in the web UI (default True); _describeBot only.
    :type chattyGreetings: bool
+   :param voiceReplies: When the agent answers in voice on WhatsApp, Telegram and Discord: auto (only to a voice note), always or off; _describeBot only.
+   :type voiceReplies: str
    :param quietHours: {'start': 'HH:MM', 'end': 'HH:MM'} window (agent timezone) in which high-frequency fires stay silent; None when the owner turned quiet hours off; _describeBot only.
    :type quietHours: dict
    :param agentNetwork: Agent-to-agent messaging state (discoverable/own_agents/contacts); _describeBot only.
@@ -288,6 +290,11 @@ Module Contents
 
 
    .. py:attribute:: chatty_greetings
+      :value: None
+
+
+
+   .. py:attribute:: voice_replies
       :value: None
 
 

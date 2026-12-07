@@ -144,6 +144,9 @@ class Agent(AbstractApiClass):
         """
         List all versions of an agent.
 
+        The listed versions leave out the workflow graph and the code source's source code; use describe_agent_version for those.
+
+
         Args:
             limit (int): If provided, limits the number of agent versions returned.
             start_after_version (str): Unique string identifier of the version after which the list starts.

@@ -18,6 +18,8 @@ class ApiKey(AbstractApiClass):
         logRequests (bool): Whether RouteLLM API calls made with the key are recorded for the organization's activity log export.
         ownerEmail (str): The email of the key's owner; only in an administrator's listing of the organization's keys.
         systemCreated (bool): Whether the platform created the key (the agent's and deployed apps' keys); only in that listing.
+        projectIds (list): The projects the key is limited to; absent when the key has no project limit.
+        deploymentIds (list): The deployments the key is limited to; absent when the key has no deployment limit.
     """
 
     def __init__(
@@ -34,6 +36,8 @@ class ApiKey(AbstractApiClass):
         logRequests=None,
         ownerEmail=None,
         systemCreated=None,
+        projectIds=None,
+        deploymentIds=None,
     ):
         super().__init__(client, apiKeyId)
         self.api_key_id = apiKeyId
@@ -47,6 +51,8 @@ class ApiKey(AbstractApiClass):
         self.log_requests = logRequests
         self.owner_email = ownerEmail
         self.system_created = systemCreated
+        self.project_ids = projectIds
+        self.deployment_ids = deploymentIds
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -62,6 +68,8 @@ class ApiKey(AbstractApiClass):
             f'log_requests': repr(self.log_requests),
             f'owner_email': repr(self.owner_email),
             f'system_created': repr(self.system_created),
+            f'project_ids': repr(self.project_ids),
+            f'deployment_ids': repr(self.deployment_ids),
         }
         class_name = "ApiKey"
         repr_str = ',\n  '.join(
@@ -92,6 +100,8 @@ class ApiKey(AbstractApiClass):
             'log_requests': self.log_requests,
             'owner_email': self.owner_email,
             'system_created': self.system_created,
+            'project_ids': self.project_ids,
+            'deployment_ids': self.deployment_ids,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
 

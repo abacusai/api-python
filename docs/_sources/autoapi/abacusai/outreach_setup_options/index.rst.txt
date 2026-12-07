@@ -1,0 +1,57 @@
+abacusai.outreach_setup_options
+===============================
+
+.. py:module:: abacusai.outreach_setup_options
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.outreach_setup_options.OutreachSetupOptions
+
+
+Module Contents
+---------------
+
+.. py:class:: OutreachSetupOptions(client, customerOptions=None, sourceCatalog=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   What the new-company form of Outreach offers before a company exists (cluster_proxy/app/public/outreach.py).
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param customerOptions: The choices for customers: industries, regions, each a list of {id, label}.
+   :type customerOptions: dict
+   :param sourceCatalog: What can be connected: type, name, group, connectorService, synced.
+   :type sourceCatalog: list
+
+
+   .. py:attribute:: customer_options
+      :value: None
+
+
+
+   .. py:attribute:: source_catalog
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

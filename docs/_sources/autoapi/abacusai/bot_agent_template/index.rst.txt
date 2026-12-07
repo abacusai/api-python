@@ -1,0 +1,134 @@
+abacusai.bot_agent_template
+===========================
+
+.. py:module:: abacusai.bot_agent_template
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.bot_agent_template.BotAgentTemplate
+
+
+Module Contents
+---------------
+
+.. py:class:: BotAgentTemplate(client, templateId=None, name=None, agentName=None, description=None, personality=None, instructions=None, avatar=None, schedule=None, routines=None, isMine=None, canEdit=None, accessConfig=None, createdAt=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A team agent's setup saved as a template, which the people it is shared with create a team agent of their own from
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param templateId: The id of the template.
+   :type templateId: str
+   :param name: The template's name.
+   :type name: str
+   :param agentName: The default name of an agent created from it: the name of the agent it was saved from.
+   :type agentName: str
+   :param description: The description of an agent created from it.
+   :type description: str
+   :param personality: The persona of an agent created from it.
+   :type personality: str
+   :param instructions: The instructions of an agent created from it.
+   :type instructions: str
+   :param avatar: The avatar of an agent created from it.
+   :type avatar: str
+   :param schedule: The check-in schedule of an agent created from it (frequency, time, day_of_week); none keeps the default.
+   :type schedule: dict
+   :param routines: The routines an agent created from it gets ([{name, prompt, schedule, required_service_type or required_service, routine_id}]).
+   :type routines: list
+   :param isMine: Whether the caller saved the template.
+   :type isMine: bool
+   :param canEdit: Whether the caller may share or delete it (its creator or an org admin).
+   :type canEdit: bool
+   :param accessConfig: Who it is shared with ({org, user_ids, user_group_ids}); only for those who may change it.
+   :type accessConfig: dict
+   :param createdAt: When it was saved.
+   :type createdAt: str
+
+
+   .. py:attribute:: template_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: agent_name
+      :value: None
+
+
+
+   .. py:attribute:: description
+      :value: None
+
+
+
+   .. py:attribute:: personality
+      :value: None
+
+
+
+   .. py:attribute:: instructions
+      :value: None
+
+
+
+   .. py:attribute:: avatar
+      :value: None
+
+
+
+   .. py:attribute:: schedule
+      :value: None
+
+
+
+   .. py:attribute:: routines
+      :value: None
+
+
+
+   .. py:attribute:: is_mine
+      :value: None
+
+
+
+   .. py:attribute:: can_edit
+      :value: None
+
+
+
+   .. py:attribute:: access_config
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

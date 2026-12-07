@@ -19,6 +19,7 @@ class CoordinatorRun(AbstractApiClass):
         waiting (bool): Whether the run stopped on a question for its agent (state reads running).
         sentBack (bool): Whether the run is working on a message its agent sent on its own (e.g. a result it rejected).
         summary (str): The latest finished turn's result as shown to the user (the run's final message, condensed when long); null while the run is mid-turn.
+        followUpOffer (str): The next-step offer the latest finished turn closed on (shown under its result with a Yes button); null when it made none, while the run is mid-turn, or once it has taken its last message.
         deliverables (list): The files that turn declared, {path, url} each; empty while the run is mid-turn.
         plan (list): While the run works, its own plan for the current turn ({id, task, status} per step, status pending, in_progress or completed); null otherwise or before it writes one.
         step (str): While the run works, the step it is on; null otherwise.
@@ -40,6 +41,7 @@ class CoordinatorRun(AbstractApiClass):
         waiting=None,
         sentBack=None,
         summary=None,
+        followUpOffer=None,
         deliverables=None,
         plan=None,
         step=None,
@@ -58,6 +60,7 @@ class CoordinatorRun(AbstractApiClass):
         self.waiting = waiting
         self.sent_back = sentBack
         self.summary = summary
+        self.follow_up_offer = followUpOffer
         self.deliverables = deliverables
         self.plan = plan
         self.step = step
@@ -78,6 +81,7 @@ class CoordinatorRun(AbstractApiClass):
             f'waiting': repr(self.waiting),
             f'sent_back': repr(self.sent_back),
             f'summary': repr(self.summary),
+            f'follow_up_offer': repr(self.follow_up_offer),
             f'deliverables': repr(self.deliverables),
             f'plan': repr(self.plan),
             f'step': repr(self.step),
@@ -113,6 +117,7 @@ class CoordinatorRun(AbstractApiClass):
             'waiting': self.waiting,
             'sent_back': self.sent_back,
             'summary': self.summary,
+            'follow_up_offer': self.follow_up_offer,
             'deliverables': self.deliverables,
             'plan': self.plan,
             'step': self.step,

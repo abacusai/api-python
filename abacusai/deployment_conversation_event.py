@@ -14,6 +14,7 @@ class DeploymentConversationEvent(AbstractApiClass):
         isTriggered (bool): Whether this user message was injected by the scheduler to resume a paused conversation (e.g. a wait-for-condition check), rather than typed by the user.
         triggerSource (dict): For a server-started user message, what started it (collaborator comments picked up by the agent, or a personal agent's delegated brief with `type` bot_delegation and the brief as `task`).
         agentTaskId (str): Personal agent conversations only. On a bot message posting a delegated run's result, the run's task id (the run card it belongs to).
+        followUpOffer (str): Personal agent conversations only. On a bot message posting a delegated run's result, the next-step offer that turn closed on, which the chat shows under the result with a Yes button.
         isNoopReply (bool): Personal agent conversations only. Whether this bot message is a server-fired turn's "nothing to report" reply, which clients hide.
         attachmentOnlyMessage (bool): Whether this user message was sent as attachments with no typed text; `text` is then the server-built list of the attachment filenames, which the chat shows as attachment chips only.
         backgroundWake (dict): Cloud CLI conversations only. Set on a user message the client sent to resume the agent for finished background tasks: `tasks` with each task's id, label, exit code, runtime and kind, so a transcript renders the message as task notices rather than as the person speaking.
@@ -83,6 +84,7 @@ class DeploymentConversationEvent(AbstractApiClass):
         isTriggered=None,
         triggerSource=None,
         agentTaskId=None,
+        followUpOffer=None,
         isNoopReply=None,
         attachmentOnlyMessage=None,
         backgroundWake=None,
@@ -149,6 +151,7 @@ class DeploymentConversationEvent(AbstractApiClass):
         self.is_triggered = isTriggered
         self.trigger_source = triggerSource
         self.agent_task_id = agentTaskId
+        self.follow_up_offer = followUpOffer
         self.is_noop_reply = isNoopReply
         self.attachment_only_message = attachmentOnlyMessage
         self.background_wake = backgroundWake
@@ -217,6 +220,7 @@ class DeploymentConversationEvent(AbstractApiClass):
             f'is_triggered': repr(self.is_triggered),
             f'trigger_source': repr(self.trigger_source),
             f'agent_task_id': repr(self.agent_task_id),
+            f'follow_up_offer': repr(self.follow_up_offer),
             f'is_noop_reply': repr(self.is_noop_reply),
             f'attachment_only_message': repr(self.attachment_only_message),
             f'background_wake': repr(self.background_wake),
@@ -300,6 +304,7 @@ class DeploymentConversationEvent(AbstractApiClass):
             'is_triggered': self.is_triggered,
             'trigger_source': self.trigger_source,
             'agent_task_id': self.agent_task_id,
+            'follow_up_offer': self.follow_up_offer,
             'is_noop_reply': self.is_noop_reply,
             'attachment_only_message': self.attachment_only_message,
             'background_wake': self.background_wake,

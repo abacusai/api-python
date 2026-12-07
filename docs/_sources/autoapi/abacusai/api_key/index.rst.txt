@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: ApiKey(client, apiKeyId=None, apiKey=None, apiKeySuffix=None, tag=None, type=None, createdAt=None, expiresAt=None, isExpired=None, logRequests=None, ownerEmail=None, systemCreated=None)
+.. py:class:: ApiKey(client, apiKeyId=None, apiKey=None, apiKeySuffix=None, tag=None, type=None, createdAt=None, expiresAt=None, isExpired=None, logRequests=None, ownerEmail=None, systemCreated=None, projectIds=None, deploymentIds=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -46,6 +46,10 @@ Module Contents
    :type ownerEmail: str
    :param systemCreated: Whether the platform created the key (the agent's and deployed apps' keys); only in that listing.
    :type systemCreated: bool
+   :param projectIds: The projects the key is limited to; absent when the key has no project limit.
+   :type projectIds: list
+   :param deploymentIds: The deployments the key is limited to; absent when the key has no deployment limit.
+   :type deploymentIds: list
 
 
    .. py:attribute:: api_key_id
@@ -99,6 +103,16 @@ Module Contents
 
 
    .. py:attribute:: system_created
+      :value: None
+
+
+
+   .. py:attribute:: project_ids
+      :value: None
+
+
+
+   .. py:attribute:: deployment_ids
       :value: None
 
 

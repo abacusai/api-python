@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: MobileAppBuildStatus(client, status=None, buildUrl=None, mobileAppBuildId=None, hostname=None, requiredInput=None, providers=None, selectionType=None, phoneNumbers=None, error=None, expired=None, phase=None, createdAt=None, testflight=None, inAppPurchases=None, logUrl=None, appVersion=None, buildNumber=None)
+.. py:class:: MobileAppBuildStatus(client, status=None, buildUrl=None, mobileAppBuildId=None, hostname=None, requiredInput=None, providers=None, selectionType=None, phoneNumbers=None, error=None, expired=None, phase=None, createdAt=None, testflight=None, inAppPurchases=None, logUrl=None, appVersion=None, buildNumber=None, failureKind=None, failureDetail=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -58,6 +58,10 @@ Module Contents
    :type appVersion: str
    :param buildNumber: The automatic build number of the build (Android versionCode, iOS CFBundleVersion)
    :type buildNumber: int
+   :param failureKind: FAILED builds: whose problem it is -- 'app' (the app's code, libraries or config: the agent can fix it), 'platform' (our build service: build again), 'user_action' (the owner's account, such as an Apple agreement) or 'unknown' (no cause recorded)
+   :type failureKind: str
+   :param failureDetail: FAILED builds: the line of the error that says why, with build-machine paths shortened; absent when the error names only the failing step
+   :type failureDetail: str
 
 
    .. py:attribute:: status
@@ -141,6 +145,16 @@ Module Contents
 
 
    .. py:attribute:: build_number
+      :value: None
+
+
+
+   .. py:attribute:: failure_kind
+      :value: None
+
+
+
+   .. py:attribute:: failure_detail
       :value: None
 
 

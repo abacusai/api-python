@@ -460,6 +460,7 @@ class ApplicationConnectorType(ApiEnum):
     SMARTSHEET = 'SMARTSHEET'
     ONENOTE = 'ONENOTE'
     DYNAMICS365 = 'DYNAMICS365'
+    DYNAMICSFO = 'DYNAMICSFO'
     AUTODESK = 'AUTODESK'
     ZOOM = 'ZOOM'
     METAADS = 'METAADS'
@@ -523,6 +524,7 @@ class ApplicationConnectorType(ApiEnum):
             cls.SMARTSHEET,
             cls.ONENOTE,
             cls.DYNAMICS365,
+            cls.DYNAMICSFO,
             cls.AUTODESK,
             cls.ZOOM,
             cls.METAADS,
@@ -621,11 +623,11 @@ class VectorStoreTextEncoder(ApiEnum):
                   'GEMINI_2_5_PRO', 'GEMINI_3_PRO',
                   'XAI_GROK', 'XAI_GROK_3', 'XAI_GROK_3_MINI', 'XAI_GROK_4', 'XAI_GROK_4_2',
                   'CLAUDE_V3_HAIKU', 'CLAUDE_V3_OPUS', 'CLAUDE_V3_5_HAIKU', 'CLAUDE_V3_5_SONNET', 'CLAUDE_V3_7_SONNET',
-                  'CLAUDE_V4_SONNET', 'CLAUDE_V4_OPUS',
+                  'CLAUDE_V4_SONNET', 'CLAUDE_V4_OPUS', 'CLAUDE_V4_5_SONNET',
                   'LLAMA3_LARGE_CHAT', 'LLAMA3_1_405B', 'LLAMA3_1_70B', 'LLAMA3_1_8B', 'LLAMA3_3_70B', 'LLAMA4_MAVERICK',
                   'QWEN_2_5_32B_BASE', 'QWEN_2_5_32B', 'QWEN_2_5_72B', 'QWQ_32B',
                   'QWEN3_32B', 'QWEN3_235B_A22B', 'QWEN3_CODER', 'QWEN3_6', 'QWEN3_6_27B', 'QWEN3_7_MAX',
-                  'MINIMAX_M2_7', 'MUSE_SPARK_1_1', 'XIAOMI_MIMO_V2_PRO',
+                  'MINIMAX_M2_7', 'MUSE_SPARK_1_1', 'XIAOMI_MIMO_V2_PRO', 'KIMI_K2_7_CODE',
                   'DEEPSEEK_V3_1', 'DEEPSEEK_R1',
                   'ZAI_GLM_5_1', 'OX_ALPHA', 'UNION_ALPHA', 'ABACUS_DRACARYS',
                   'CLAUDE_V5_5_OPUS_THINKING',
@@ -751,6 +753,7 @@ class LLMName(ApiEnum):
     MUSE_SPARK_1_3 = 'MUSE_SPARK_1_3'
     MUSE_SPARK_1_3_CONTRIBUTOR = 'MUSE_SPARK_1_3_CONTRIBUTOR'
     MUSE_WONDER_1_0 = 'MUSE_WONDER_1_0'
+    AMAZON_ERGO_1_0 = 'AMAZON_ERGO_1_0'
     XIAOMI_MIMO_V2_PRO = 'XIAOMI_MIMO_V2_PRO'
     XIAOMI_MIMO_V2_6_PRO = 'XIAOMI_MIMO_V2_6_PRO'
     GEMMA_4_31B = 'GEMMA_4_31B'
@@ -1081,6 +1084,9 @@ class VerticalType(ApiEnum):
     ROLE_PLAY = 'ROLE_PLAY'
     LEGAL = 'LEGAL'
     FINANCE = 'FINANCE'
+    FUNNEL = 'FUNNEL'
+    OUTREACH = 'OUTREACH'
+    REVENUE_ANALYTICS = 'REVENUE_ANALYTICS'
 
 
 class SemanticViewImportMode(ApiEnum):

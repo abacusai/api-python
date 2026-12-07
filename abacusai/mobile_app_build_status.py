@@ -24,6 +24,8 @@ class MobileAppBuildStatus(AbstractApiClass):
         logUrl (str): Native Swift builds: short-lived link to the archive log once the build finished
         appVersion (str): The release version the build shipped as (Android versionName, iOS CFBundleShortVersionString)
         buildNumber (int): The automatic build number of the build (Android versionCode, iOS CFBundleVersion)
+        failureKind (str): FAILED builds: whose problem it is -- 'app' (the app's code, libraries or config: the agent can fix it), 'platform' (our build service: build again), 'user_action' (the owner's account, such as an Apple agreement) or 'unknown' (no cause recorded)
+        failureDetail (str): FAILED builds: the line of the error that says why, with build-machine paths shortened; absent when the error names only the failing step
     """
 
     def __init__(
@@ -46,6 +48,8 @@ class MobileAppBuildStatus(AbstractApiClass):
         logUrl=None,
         appVersion=None,
         buildNumber=None,
+        failureKind=None,
+        failureDetail=None,
     ):
         super().__init__(client, None)
         self.status = status
@@ -65,6 +69,8 @@ class MobileAppBuildStatus(AbstractApiClass):
         self.log_url = logUrl
         self.app_version = appVersion
         self.build_number = buildNumber
+        self.failure_kind = failureKind
+        self.failure_detail = failureDetail
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -86,6 +92,8 @@ class MobileAppBuildStatus(AbstractApiClass):
             f'log_url': repr(self.log_url),
             f'app_version': repr(self.app_version),
             f'build_number': repr(self.build_number),
+            f'failure_kind': repr(self.failure_kind),
+            f'failure_detail': repr(self.failure_detail),
         }
         class_name = "MobileAppBuildStatus"
         repr_str = ',\n  '.join(
@@ -122,5 +130,7 @@ class MobileAppBuildStatus(AbstractApiClass):
             'log_url': self.log_url,
             'app_version': self.app_version,
             'build_number': self.build_number,
+            'failure_kind': self.failure_kind,
+            'failure_detail': self.failure_detail,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

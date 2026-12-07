@@ -107,6 +107,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../batch_prediction_version/index.html">abacusai.batch_prediction_version</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../batch_prediction_version_logs/index.html">abacusai.batch_prediction_version_logs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../bot/index.html">abacusai.bot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../bot_agent_template/index.html">abacusai.bot_agent_template</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../bot_agent_template_routine/index.html">abacusai.bot_agent_template_routine</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../bot_channel_options/index.html">abacusai.bot_channel_options</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../bot_creation_block/index.html">abacusai.bot_creation_block</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../bot_info/index.html">abacusai.bot_info</a></li>
@@ -334,6 +336,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../organization_network_policy/index.html">abacusai.organization_network_policy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../organization_search_result/index.html">abacusai.organization_search_result</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../organization_secret/index.html">abacusai.organization_secret</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outreach_records/index.html">abacusai.outreach_records</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outreach_setup_options/index.html">abacusai.outreach_setup_options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outreach_workspace_overview/index.html">abacusai.outreach_workspace_overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../page_data/index.html">abacusai.page_data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../pipeline/index.html">abacusai.pipeline</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../pipeline_reference/index.html">abacusai.pipeline_reference</a></li>
@@ -427,6 +432,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../video_gen_model_options/index.html">abacusai.video_gen_model_options</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../video_gen_settings/index.html">abacusai.video_gen_settings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../video_search_result/index.html">abacusai.video_search_result</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../voice_agent_list_item/index.html">abacusai.voice_agent_list_item</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../voice_gen_details/index.html">abacusai.voice_gen_details</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../web_app_api_key/index.html">abacusai.web_app_api_key</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../web_app_conversation/index.html">abacusai.web_app_conversation</a></li>
@@ -712,16 +718,16 @@ covers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>pool_connections</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The number of urllib3 connection pools to cache.</p></li>
-<li><p><strong>pool_maxsize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The maximum number of connections to save in the pool.</p></li>
-<li><p><strong>max_retries</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>urllib3.util.retry.Retry</em>) – The maximum number of retries each connection
+<li><p><strong>pool_connections</strong> – The number of urllib3 connection pools to cache.</p></li>
+<li><p><strong>pool_maxsize</strong> – The maximum number of connections to save in the pool.</p></li>
+<li><p><strong>max_retries</strong> – The maximum number of retries each connection
 should attempt. Note, this applies only to failed DNS lookups, socket
 connections and connection timeouts, never to requests where data has
 made it to the server. By default, Requests does not retry failed
 connections. If you need granular control over the conditions under
 which we retry a request, import urllib3’s <code class="docutils literal notranslate"><span class="pre">Retry</span></code> class and pass
 that instead.</p></li>
-<li><p><strong>pool_block</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the connection pool should block for connections.</p></li>
+<li><p><strong>pool_block</strong> – Whether the connection pool should block for connections.</p></li>
 </ul>
 </dd>
 </dl>
@@ -729,7 +735,7 @@ that instead.</p></li>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">s</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">adapters</span><span class="o">.</span><span class="n">HTTPAdapter</span><span class="p">(</span><span class="n">max_retries</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">s</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s1">'http://'</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s1">&#39;http://&#39;</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
 </pre></div>
 </div>
 <dl class="py method">
@@ -1267,7 +1273,7 @@ and avoids execution of the further workflow.</p>
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="abacusai.client.BaseApiClient.client_version">
-<span class="sig-name descname"><span class="pre">client_version</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'1.4.124'</span></span><a class="headerlink" href="#abacusai.client.BaseApiClient.client_version" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">client_version</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'1.4.125'</span></span><a class="headerlink" href="#abacusai.client.BaseApiClient.client_version" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -2486,6 +2492,7 @@ and avoids execution of the further workflow.</p>
 <dt class="sig sig-object py" id="abacusai.client.ReadOnlyClient.get_connector_auth">
 <span class="sig-name descname"><span class="pre">get_connector_auth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">application_connector_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scopes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">generic_oauth_service</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#abacusai.client.ReadOnlyClient.get_connector_auth" title="Link to this definition"></a></dt>
 <dd><p>Get the authentication details for a given connector. For user level connectors, the service is required. For org level connectors, the application_connector_id is required.</p>
+<p>For QuickBooks by service, a caller with no connection of their own gets the org-level connection an admin shared with the organization, if there is one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2508,6 +2515,7 @@ and avoids execution of the further workflow.</p>
 <dt class="sig sig-object py" id="abacusai.client.ReadOnlyClient.get_user_connector_auth">
 <span class="sig-name descname"><span class="pre">get_user_connector_auth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">service</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scopes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">generic_oauth_service</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_connector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#abacusai.client.ReadOnlyClient.get_user_connector_auth" title="Link to this definition"></a></dt>
 <dd><p>Get the authentication details for a given user level connector.</p>
+<p>For QuickBooks, a caller with no connection of their own gets the org-level connection an admin shared with the organization, if there is one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -4868,6 +4876,7 @@ Use with the conversation ID of a Deep Agent conversation to download all genera
 <dt class="sig sig-object py" id="abacusai.client.ReadOnlyClient.list_agent_versions">
 <span class="sig-name descname"><span class="pre">list_agent_versions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">agent_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_after_version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#abacusai.client.ReadOnlyClient.list_agent_versions" title="Link to this definition"></a></dt>
 <dd><p>List all versions of an agent.</p>
+<p>The listed versions leave out the workflow graph and the code source’s source code; use describe_agent_version for those.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

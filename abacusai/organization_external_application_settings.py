@@ -15,6 +15,7 @@ class OrganizationExternalApplicationSettings(AbstractApiClass):
         exp (str): The logged-out experiment arm assigned to the visitor, if any.
         freeTierSignup (bool): Whether that arm grants the free tier at sign-up (not a paid-path sign-up).
         abacusaibotLiteSignup (bool): Whether AbacusAI Bot sign-ups go to the lightweight /app/signup page.
+        funnelSignin (bool): Whether the sign-in page may take Abacus Funnel's name (the Funnel is on for everyone).
     """
 
     def __init__(
@@ -28,6 +29,7 @@ class OrganizationExternalApplicationSettings(AbstractApiClass):
         exp=None,
         freeTierSignup=None,
         abacusaibotLiteSignup=None,
+        funnelSignin=None,
     ):
         super().__init__(client, None)
         self.logo = logo
@@ -38,6 +40,7 @@ class OrganizationExternalApplicationSettings(AbstractApiClass):
         self.exp = exp
         self.free_tier_signup = freeTierSignup
         self.abacusaibot_lite_signup = abacusaibotLiteSignup
+        self.funnel_signin = funnelSignin
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -50,6 +53,7 @@ class OrganizationExternalApplicationSettings(AbstractApiClass):
             f'exp': repr(self.exp),
             f'free_tier_signup': repr(self.free_tier_signup),
             f'abacusaibot_lite_signup': repr(self.abacusaibot_lite_signup),
+            f'funnel_signin': repr(self.funnel_signin),
         }
         class_name = "OrganizationExternalApplicationSettings"
         repr_str = ',\n  '.join(
@@ -77,5 +81,6 @@ class OrganizationExternalApplicationSettings(AbstractApiClass):
             'exp': self.exp,
             'free_tier_signup': self.free_tier_signup,
             'abacusaibot_lite_signup': self.abacusaibot_lite_signup,
+            'funnel_signin': self.funnel_signin,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

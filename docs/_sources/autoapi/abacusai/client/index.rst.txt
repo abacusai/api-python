@@ -103,7 +103,7 @@ Module Contents
 
 .. py:data:: _TCP_KEEPALIVE_SOCKET_OPTIONS
 
-.. py:class:: _KeepAliveHTTPAdapter(pool_connections = DEFAULT_POOLSIZE, pool_maxsize = DEFAULT_POOLSIZE, max_retries = DEFAULT_RETRIES, pool_block = DEFAULT_POOLBLOCK)
+.. py:class:: _KeepAliveHTTPAdapter(pool_connections=DEFAULT_POOLSIZE, pool_maxsize=DEFAULT_POOLSIZE, max_retries=DEFAULT_RETRIES, pool_block=DEFAULT_POOLBLOCK)
 
    Bases: :py:obj:`requests.adapters.HTTPAdapter`
 
@@ -636,7 +636,7 @@ Module Contents
 
 
    .. py:attribute:: client_version
-      :value: '1.4.124'
+      :value: '1.4.125'
 
 
 
@@ -1476,6 +1476,9 @@ Module Contents
 
       Get the authentication details for a given connector. For user level connectors, the service is required. For org level connectors, the application_connector_id is required.
 
+      For QuickBooks by service, a caller with no connection of their own gets the org-level connection an admin shared with the organization, if there is one.
+
+
       :param service: The service name.
       :type service: ApplicationConnectorType
       :param application_connector_id: The unique ID associated with the connector.
@@ -1493,6 +1496,9 @@ Module Contents
    .. py:method:: get_user_connector_auth(service, scopes = None, generic_oauth_service = None, config_connector = None)
 
       Get the authentication details for a given user level connector.
+
+      For QuickBooks, a caller with no connection of their own gets the org-level connection an admin shared with the organization, if there is one.
+
 
       :param service: The service name.
       :type service: ApplicationConnectorType
@@ -3236,6 +3242,9 @@ Module Contents
    .. py:method:: list_agent_versions(agent_id, limit = 100, start_after_version = None)
 
       List all versions of an agent.
+
+      The listed versions leave out the workflow graph and the code source's source code; use describe_agent_version for those.
+
 
       :param agent_id: The unique identifier associated with the agent.
       :type agent_id: str

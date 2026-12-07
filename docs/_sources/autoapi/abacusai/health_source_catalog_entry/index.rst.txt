@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: HealthSourceCatalogEntry(client, provider=None, name=None, connectName=None, category=None, kind=None, color=None, glyph=None, iconUrl=None, iconStyle=None, attributionRequired=None, connectMode=None, primaryRank=None, comingSoon=None, deprecating=None, closedToNew=None, shutoffDate=None, shutOff=None, directUpload=None, mobileOnlyDetail=None)
+.. py:class:: HealthSourceCatalogEntry(client, provider=None, name=None, connectName=None, category=None, kind=None, color=None, glyph=None, iconUrl=None, iconStyle=None, attributionRequired=None, connectMode=None, primaryRank=None, comingSoon=None, deprecating=None, closedToNew=None, shutoffDate=None, shutOff=None, directUpload=None, switchToPhoneStore=None, mobileOnlyDetail=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -60,6 +60,8 @@ Module Contents
    :type shutOff: bool
    :param directUpload: For a mobile_app provider, whether THIS org's app connects it on our own pipeline — the app reads the phone's health store and uploads to _uploadHealthKitSamples — rather than through Terra's on-device SDK. True for apple_health; true for health_connect on an org on health_health_connect_direct; false for every other provider. Always present.
    :type directUpload: bool
+   :param switchToPhoneStore: Whether a user whose row of this provider is held (error_kind provider_held) is told it now syncs through Apple Health / Health Connect, with a card to connect it. Always present.
+   :type switchToPhoneStore: bool
    :param mobileOnlyDetail: Why a browser can't connect this one, for a web user. Present only when connect_mode is mobile_app.
    :type mobileOnlyDetail: str
 
@@ -150,6 +152,11 @@ Module Contents
 
 
    .. py:attribute:: direct_upload
+      :value: None
+
+
+
+   .. py:attribute:: switch_to_phone_store
       :value: None
 
 

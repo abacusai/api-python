@@ -1,0 +1,127 @@
+abacusai.outreach_records
+=========================
+
+.. py:module:: abacusai.outreach_records
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.outreach_records.OutreachRecords
+
+
+Module Contents
+---------------
+
+.. py:class:: OutreachRecords(client, accounts=None, people=None, sequences=None, enrollments=None, activities=None, automations=None, automationTemplates=None, inbox=None, doNotContact=None, sending=None, truncated=None, result=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   Everything the Outreach pages of one company show (reainternal/outreach/views.py). Ids are hashed; what a page
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param accounts: The companies people were found at: id, name, website, industry, size, status, onDoNotContact, lastActivityAt.
+   :type accounts: list
+   :param people: The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log.
+   :type people: list
+   :param sequences: The sequences with their steps and sending settings.
+   :type sequences: list
+   :param enrollments: Who is in which sequence, at which step, and why paused or stopped.
+   :type enrollments: list
+   :param activities: Steps (waiting, scheduled, sent, cancelled) and replies with their kind and outcome.
+   :type activities: list
+   :param automations: The automations with their schedule, scoring and newest runs.
+   :type automations: list
+   :param automationTemplates: What a new automation of each template starts with.
+   :type automationTemplates: list
+   :param inbox: The lines of Home: results, things that wait for the user, problems.
+   :type inbox: list
+   :param doNotContact: The Do not contact list.
+   :type doNotContact: list
+   :param sending: The sending settings, whether sending is paused, and how many steps went out today.
+   :type sending: dict
+   :param truncated: Whether the company has more people or activities than one read returns.
+   :type truncated: bool
+   :param result: What the call that returned these records did (counts, who was skipped), empty for a plain read.
+   :type result: dict
+
+
+   .. py:attribute:: accounts
+      :value: None
+
+
+
+   .. py:attribute:: people
+      :value: None
+
+
+
+   .. py:attribute:: sequences
+      :value: None
+
+
+
+   .. py:attribute:: enrollments
+      :value: None
+
+
+
+   .. py:attribute:: activities
+      :value: None
+
+
+
+   .. py:attribute:: automations
+      :value: None
+
+
+
+   .. py:attribute:: automation_templates
+      :value: None
+
+
+
+   .. py:attribute:: inbox
+      :value: None
+
+
+
+   .. py:attribute:: do_not_contact
+      :value: None
+
+
+
+   .. py:attribute:: sending
+      :value: None
+
+
+
+   .. py:attribute:: truncated
+      :value: None
+
+
+
+   .. py:attribute:: result
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

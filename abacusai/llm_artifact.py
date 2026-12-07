@@ -24,6 +24,7 @@ class LlmArtifact(AbstractApiClass):
         supportsPreviewRestore (bool): Whether the artifact supports preview restore
         accessLevel (str): The access level of the artifact
         isDatabaseLimited (bool): Whether the database has exceeded its storage quota and is in read-only mode
+        createdByName (str): The name of the user who saved this version
     """
 
     def __init__(
@@ -46,6 +47,7 @@ class LlmArtifact(AbstractApiClass):
         supportsPreviewRestore=None,
         accessLevel=None,
         isDatabaseLimited=None,
+        createdByName=None,
     ):
         super().__init__(client, llmArtifactId)
         self.llm_artifact_id = llmArtifactId
@@ -65,6 +67,7 @@ class LlmArtifact(AbstractApiClass):
         self.supports_preview_restore = supportsPreviewRestore
         self.access_level = accessLevel
         self.is_database_limited = isDatabaseLimited
+        self.created_by_name = createdByName
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -86,6 +89,7 @@ class LlmArtifact(AbstractApiClass):
             f'supports_preview_restore': repr(self.supports_preview_restore),
             f'access_level': repr(self.access_level),
             f'is_database_limited': repr(self.is_database_limited),
+            f'created_by_name': repr(self.created_by_name),
         }
         class_name = "LlmArtifact"
         repr_str = ',\n  '.join(
@@ -122,5 +126,6 @@ class LlmArtifact(AbstractApiClass):
             'supports_preview_restore': self.supports_preview_restore,
             'access_level': self.access_level,
             'is_database_limited': self.is_database_limited,
+            'created_by_name': self.created_by_name,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

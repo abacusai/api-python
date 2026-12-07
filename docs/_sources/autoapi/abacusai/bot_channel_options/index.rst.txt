@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: BotChannelOptions(client, sharedChannels=None, telegramBotUsername=None, channels=None, slackWorkspace=None)
+.. py:class:: BotChannelOptions(client, sharedChannels=None, telegramBotUsername=None, channels=None, slackWorkspace=None, disabledChannels=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -32,6 +32,8 @@ Module Contents
    :type channels: list
    :param slackWorkspace: The admin-installed Slack workspace personal agents can be reached from (team_id, workspace_name, linked: whether this user tied their Slack account to Abacus.AI), when the org has one.
    :type slackWorkspace: dict
+   :param disabledChannels: Channels the organization's admin disabled: shown as disabled, never offered; a link already made on one can only be disconnected.
+   :type disabledChannels: list
 
 
    .. py:attribute:: shared_channels
@@ -50,6 +52,11 @@ Module Contents
 
 
    .. py:attribute:: slack_workspace
+      :value: None
+
+
+
+   .. py:attribute:: disabled_channels
       :value: None
 
 

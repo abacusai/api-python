@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: WebServiceTriggerRun(client, endpoint=None, createdAt=None, payload=None, headers=None, method=None, responseStatus=None, responseBody=None, error=None, lifecycle=None)
+.. py:class:: WebServiceTriggerRun(client, endpoint=None, createdAt=None, payload=None, headers=None, method=None, responseStatus=None, responseBody=None, error=None, lifecycle=None, isJob=None, jobExitCode=None, jobDurationSecs=None, jobStartFailed=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -42,6 +42,14 @@ Module Contents
    :type error: str
    :param lifecycle: The lifecycle status of the run.
    :type lifecycle: str
+   :param isJob: Whether the run follows a long job until it reports an exit code.
+   :type isJob: bool
+   :param jobExitCode: The exit code the job reported.
+   :type jobExitCode: int
+   :param jobDurationSecs: How long the job ran, in seconds, once the run has ended.
+   :type jobDurationSecs: int
+   :param jobStartFailed: Whether the start call of a run that follows a long job failed.
+   :type jobStartFailed: bool
 
 
    .. py:attribute:: endpoint
@@ -85,6 +93,26 @@ Module Contents
 
 
    .. py:attribute:: lifecycle
+      :value: None
+
+
+
+   .. py:attribute:: is_job
+      :value: None
+
+
+
+   .. py:attribute:: job_exit_code
+      :value: None
+
+
+
+   .. py:attribute:: job_duration_secs
+      :value: None
+
+
+
+   .. py:attribute:: job_start_failed
       :value: None
 
 

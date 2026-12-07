@@ -71,6 +71,8 @@ Submodules
    /autoapi/abacusai/batch_prediction_version/index
    /autoapi/abacusai/batch_prediction_version_logs/index
    /autoapi/abacusai/bot/index
+   /autoapi/abacusai/bot_agent_template/index
+   /autoapi/abacusai/bot_agent_template_routine/index
    /autoapi/abacusai/bot_channel_options/index
    /autoapi/abacusai/bot_creation_block/index
    /autoapi/abacusai/bot_info/index
@@ -291,6 +293,9 @@ Submodules
    /autoapi/abacusai/organization_network_policy/index
    /autoapi/abacusai/organization_search_result/index
    /autoapi/abacusai/organization_secret/index
+   /autoapi/abacusai/outreach_records/index
+   /autoapi/abacusai/outreach_setup_options/index
+   /autoapi/abacusai/outreach_workspace_overview/index
    /autoapi/abacusai/page_data/index
    /autoapi/abacusai/pipeline/index
    /autoapi/abacusai/pipeline_reference/index
@@ -384,6 +389,7 @@ Submodules
    /autoapi/abacusai/video_gen_model_options/index
    /autoapi/abacusai/video_gen_settings/index
    /autoapi/abacusai/video_search_result/index
+   /autoapi/abacusai/voice_agent_list_item/index
    /autoapi/abacusai/voice_gen_details/index
    /autoapi/abacusai/web_app_api_key/index
    /autoapi/abacusai/web_app_conversation/index
@@ -728,6 +734,8 @@ Classes
    abacusai.BatchPredictionVersion
    abacusai.BatchPredictionVersionLogs
    abacusai.Bot
+   abacusai.BotAgentTemplate
+   abacusai.BotAgentTemplateRoutine
    abacusai.BotChannelOptions
    abacusai.BotCreationBlock
    abacusai.BotInfo
@@ -951,6 +959,9 @@ Classes
    abacusai.OrganizationNetworkPolicy
    abacusai.OrganizationSearchResult
    abacusai.OrganizationSecret
+   abacusai.OutreachRecords
+   abacusai.OutreachSetupOptions
+   abacusai.OutreachWorkspaceOverview
    abacusai.PageData
    abacusai.Pipeline
    abacusai.PipelineReference
@@ -1042,6 +1053,7 @@ Classes
    abacusai.VideoGenModelOptions
    abacusai.VideoGenSettings
    abacusai.VideoSearchResult
+   abacusai.VoiceAgentListItem
    abacusai.VoiceGenDetails
    abacusai.WebAppApiKey
    abacusai.WebAppConversation
@@ -1564,6 +1576,9 @@ Package Contents
    .. py:method:: list_versions(limit = 100, start_after_version = None)
 
       List all versions of an agent.
+
+      The listed versions leave out the workflow graph and the code source's source code; use describe_agent_version for those.
+
 
       :param limit: If provided, limits the number of agent versions returned.
       :type limit: int
@@ -9708,6 +9723,11 @@ Package Contents
 
 
 
+   .. py:attribute:: DYNAMICSFO
+      :value: 'DYNAMICSFO'
+
+
+
    .. py:attribute:: AUTODESK
       :value: 'AUTODESK'
 
@@ -10737,6 +10757,11 @@ Package Contents
 
    .. py:attribute:: MUSE_WONDER_1_0
       :value: 'MUSE_WONDER_1_0'
+
+
+
+   .. py:attribute:: AMAZON_ERGO_1_0
+      :value: 'AMAZON_ERGO_1_0'
 
 
 
@@ -12575,6 +12600,21 @@ Package Contents
 
    .. py:attribute:: FINANCE
       :value: 'FINANCE'
+
+
+
+   .. py:attribute:: FUNNEL
+      :value: 'FUNNEL'
+
+
+
+   .. py:attribute:: OUTREACH
+      :value: 'OUTREACH'
+
+
+
+   .. py:attribute:: REVENUE_ANALYTICS
+      :value: 'REVENUE_ANALYTICS'
 
 
 
@@ -15623,11 +15663,6 @@ Package Contents
 
    .. py:method:: to_dict()
 
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
-
 
 .. py:class:: ForecastingMonitorConfig
 
@@ -15688,11 +15723,6 @@ Package Contents
 
    .. py:method:: to_dict()
 
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
-
 
 .. py:class:: StdDevThreshold
 
@@ -15721,11 +15751,6 @@ Package Contents
 
    .. py:method:: to_dict()
 
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
-
 
 .. py:class:: ItemAttributesStdDevThreshold
 
@@ -15753,11 +15778,6 @@ Package Contents
 
 
    .. py:method:: to_dict()
-
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
 
 
 .. py:class:: RestrictFeatureMappings
@@ -15819,11 +15839,6 @@ Package Contents
 
    .. py:method:: to_dict()
 
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
-
 
 .. py:class:: MonitorFilteringConfig
 
@@ -15883,11 +15898,6 @@ Package Contents
 
 
    .. py:method:: to_dict()
-
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
 
 
 .. py:class:: AlertConditionConfig
@@ -17038,7 +17048,7 @@ Package Contents
 
 
 
-.. py:class:: ApiKey(client, apiKeyId=None, apiKey=None, apiKeySuffix=None, tag=None, type=None, createdAt=None, expiresAt=None, isExpired=None, logRequests=None, ownerEmail=None, systemCreated=None)
+.. py:class:: ApiKey(client, apiKeyId=None, apiKey=None, apiKeySuffix=None, tag=None, type=None, createdAt=None, expiresAt=None, isExpired=None, logRequests=None, ownerEmail=None, systemCreated=None, projectIds=None, deploymentIds=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -17069,6 +17079,10 @@ Package Contents
    :type ownerEmail: str
    :param systemCreated: Whether the platform created the key (the agent's and deployed apps' keys); only in that listing.
    :type systemCreated: bool
+   :param projectIds: The projects the key is limited to; absent when the key has no project limit.
+   :type projectIds: list
+   :param deploymentIds: The deployments the key is limited to; absent when the key has no deployment limit.
+   :type deploymentIds: list
 
 
    .. py:attribute:: api_key_id
@@ -17122,6 +17136,16 @@ Package Contents
 
 
    .. py:attribute:: system_created
+      :value: None
+
+
+
+   .. py:attribute:: project_ids
+      :value: None
+
+
+
+   .. py:attribute:: deployment_ids
       :value: None
 
 
@@ -20210,7 +20234,7 @@ Package Contents
 
 
 
-.. py:class:: Bot(client, botId=None, ownerUserId=None, isOwner=None, canEdit=None, ownerEmail=None, name=None, description=None, instructions=None, personality=None, memory=None, avatar=None, status=None, lifecycle=None, role=None, deploymentConversationId=None, chatllmProjectId=None, externalApplicationId=None, lastMessagePreview=None, lastMessageAt=None, unreadCount=None, createdAt=None, schedule=None, template=None, tasks=None, numTasks=None, taskPreviews=None, numScheduledTasks=None, channels=None, channelNames=None, learnedPersonality=None, learnedInstructions=None, profileHistory=None, selfReview=None, playbooks=None, proactiveBudget=None, chattyGreetings=None, quietHours=None, agentNetwork=None, pushNotificationsEnabled=None, taskEffort=None, timezone=None, workHours=None, channelHandle=None)
+.. py:class:: Bot(client, botId=None, ownerUserId=None, isOwner=None, canEdit=None, ownerEmail=None, name=None, description=None, instructions=None, personality=None, memory=None, avatar=None, status=None, lifecycle=None, role=None, deploymentConversationId=None, chatllmProjectId=None, externalApplicationId=None, lastMessagePreview=None, lastMessageAt=None, unreadCount=None, createdAt=None, schedule=None, template=None, tasks=None, numTasks=None, taskPreviews=None, numScheduledTasks=None, channels=None, channelNames=None, learnedPersonality=None, learnedInstructions=None, profileHistory=None, selfReview=None, playbooks=None, proactiveBudget=None, chattyGreetings=None, voiceReplies=None, quietHours=None, agentNetwork=None, pushNotificationsEnabled=None, taskEffort=None, timezone=None, workHours=None, channelHandle=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -20291,6 +20315,8 @@ Package Contents
    :type proactiveBudget: int
    :param chattyGreetings: Whether the agent says a short personal hello when the owner opens its chat in the web UI (default True); _describeBot only.
    :type chattyGreetings: bool
+   :param voiceReplies: When the agent answers in voice on WhatsApp, Telegram and Discord: auto (only to a voice note), always or off; _describeBot only.
+   :type voiceReplies: str
    :param quietHours: {'start': 'HH:MM', 'end': 'HH:MM'} window (agent timezone) in which high-frequency fires stay silent; None when the owner turned quiet hours off; _describeBot only.
    :type quietHours: dict
    :param agentNetwork: Agent-to-agent messaging state (discoverable/own_agents/contacts); _describeBot only.
@@ -20487,6 +20513,11 @@ Package Contents
 
 
 
+   .. py:attribute:: voice_replies
+      :value: None
+
+
+
    .. py:attribute:: quiet_hours
       :value: None
 
@@ -20537,7 +20568,185 @@ Package Contents
 
 
 
-.. py:class:: BotChannelOptions(client, sharedChannels=None, telegramBotUsername=None, channels=None, slackWorkspace=None)
+.. py:class:: BotAgentTemplate(client, templateId=None, name=None, agentName=None, description=None, personality=None, instructions=None, avatar=None, schedule=None, routines=None, isMine=None, canEdit=None, accessConfig=None, createdAt=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A team agent's setup saved as a template, which the people it is shared with create a team agent of their own from
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param templateId: The id of the template.
+   :type templateId: str
+   :param name: The template's name.
+   :type name: str
+   :param agentName: The default name of an agent created from it: the name of the agent it was saved from.
+   :type agentName: str
+   :param description: The description of an agent created from it.
+   :type description: str
+   :param personality: The persona of an agent created from it.
+   :type personality: str
+   :param instructions: The instructions of an agent created from it.
+   :type instructions: str
+   :param avatar: The avatar of an agent created from it.
+   :type avatar: str
+   :param schedule: The check-in schedule of an agent created from it (frequency, time, day_of_week); none keeps the default.
+   :type schedule: dict
+   :param routines: The routines an agent created from it gets ([{name, prompt, schedule, required_service_type or required_service, routine_id}]).
+   :type routines: list
+   :param isMine: Whether the caller saved the template.
+   :type isMine: bool
+   :param canEdit: Whether the caller may share or delete it (its creator or an org admin).
+   :type canEdit: bool
+   :param accessConfig: Who it is shared with ({org, user_ids, user_group_ids}); only for those who may change it.
+   :type accessConfig: dict
+   :param createdAt: When it was saved.
+   :type createdAt: str
+
+
+   .. py:attribute:: template_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: agent_name
+      :value: None
+
+
+
+   .. py:attribute:: description
+      :value: None
+
+
+
+   .. py:attribute:: personality
+      :value: None
+
+
+
+   .. py:attribute:: instructions
+      :value: None
+
+
+
+   .. py:attribute:: avatar
+      :value: None
+
+
+
+   .. py:attribute:: schedule
+      :value: None
+
+
+
+   .. py:attribute:: routines
+      :value: None
+
+
+
+   .. py:attribute:: is_mine
+      :value: None
+
+
+
+   .. py:attribute:: can_edit
+      :value: None
+
+
+
+   .. py:attribute:: access_config
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: BotAgentTemplateRoutine(client, daemonTaskId=None, name=None, prompt=None, schedule=None, paused=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A routine of a team agent that a template saved from it can carry
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param daemonTaskId: The id of the routine's scheduled task, to pick it when saving the template.
+   :type daemonTaskId: str
+   :param name: The routine's name.
+   :type name: str
+   :param prompt: What the routine runs.
+   :type prompt: str
+   :param schedule: When it runs (frequency cron, cron, timezone).
+   :type schedule: dict
+   :param paused: Whether the routine is paused; the save dialog leaves it out unless picked.
+   :type paused: bool
+
+
+   .. py:attribute:: daemon_task_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: prompt
+      :value: None
+
+
+
+   .. py:attribute:: schedule
+      :value: None
+
+
+
+   .. py:attribute:: paused
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: BotChannelOptions(client, sharedChannels=None, telegramBotUsername=None, channels=None, slackWorkspace=None, disabledChannels=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -20554,6 +20763,8 @@ Package Contents
    :type channels: list
    :param slackWorkspace: The admin-installed Slack workspace personal agents can be reached from (team_id, workspace_name, linked: whether this user tied their Slack account to Abacus.AI), when the org has one.
    :type slackWorkspace: dict
+   :param disabledChannels: Channels the organization's admin disabled: shown as disabled, never offered; a link already made on one can only be disconnected.
+   :type disabledChannels: list
 
 
    .. py:attribute:: shared_channels
@@ -20572,6 +20783,11 @@ Package Contents
 
 
    .. py:attribute:: slack_workspace
+      :value: None
+
+
+
+   .. py:attribute:: disabled_channels
       :value: None
 
 
@@ -30243,6 +30459,9 @@ Package Contents
 
       Get the authentication details for a given connector. For user level connectors, the service is required. For org level connectors, the application_connector_id is required.
 
+      For QuickBooks by service, a caller with no connection of their own gets the org-level connection an admin shared with the organization, if there is one.
+
+
       :param service: The service name.
       :type service: ApplicationConnectorType
       :param application_connector_id: The unique ID associated with the connector.
@@ -30260,6 +30479,9 @@ Package Contents
    .. py:method:: get_user_connector_auth(service, scopes = None, generic_oauth_service = None, config_connector = None)
 
       Get the authentication details for a given user level connector.
+
+      For QuickBooks, a caller with no connection of their own gets the org-level connection an admin shared with the organization, if there is one.
+
 
       :param service: The service name.
       :type service: ApplicationConnectorType
@@ -32004,6 +32226,9 @@ Package Contents
 
       List all versions of an agent.
 
+      The listed versions leave out the workflow graph and the code source's source code; use describe_agent_version for those.
+
+
       :param agent_id: The unique identifier associated with the agent.
       :type agent_id: str
       :param limit: If provided, limits the number of agent versions returned.
@@ -32399,7 +32624,7 @@ Package Contents
 
 
 
-.. py:class:: CodeBot(client, llmName=None, name=None, coworkName=None, imageUploadSupported=None, codeAgentSupported=None, codeEditSupported=None, isPremium=None, llmBotIcon=None, provider=None, isUserApiKeyAllowed=None, isRateLimited=None, apiKeyUrl=None, isCustomRouter=None)
+.. py:class:: CodeBot(client, llmName=None, name=None, coworkName=None, imageUploadSupported=None, codeAgentSupported=None, codeEditSupported=None, isPremium=None, llmBotIcon=None, provider=None, isUserApiKeyAllowed=None, isRateLimited=None, apiKeyUrl=None, isCustomRouter=None, replaces=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -32434,6 +32659,8 @@ Package Contents
    :type apiKeyUrl: str
    :param isCustomRouter: Whether this entry is an org-defined custom router (custom_<slug>).
    :type isCustomRouter: bool
+   :param replaces: Models taken off the picker whose saved pick moves to this one ({llm_name, name}).
+   :type replaces: list
 
 
    .. py:attribute:: llm_name
@@ -32497,6 +32724,11 @@ Package Contents
 
 
    .. py:attribute:: is_custom_router
+      :value: None
+
+
+
+   .. py:attribute:: replaces
       :value: None
 
 
@@ -33808,7 +34040,7 @@ Package Contents
 
 
 
-.. py:class:: CoordinatorRun(client, taskId=None, title=None, state=None, startedAt=None, deploymentConversationId=None, computePointsUsed=None, hasDeliverables=None, turns=None, maxTurns=None, waiting=None, sentBack=None, summary=None, deliverables=None, plan=None, step=None, turnStartedAt=None)
+.. py:class:: CoordinatorRun(client, taskId=None, title=None, state=None, startedAt=None, deploymentConversationId=None, computePointsUsed=None, hasDeliverables=None, turns=None, maxTurns=None, waiting=None, sentBack=None, summary=None, followUpOffer=None, deliverables=None, plan=None, step=None, turnStartedAt=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -33841,6 +34073,8 @@ Package Contents
    :type sentBack: bool
    :param summary: The latest finished turn's result as shown to the user (the run's final message, condensed when long); null while the run is mid-turn.
    :type summary: str
+   :param followUpOffer: The next-step offer the latest finished turn closed on (shown under its result with a Yes button); null when it made none, while the run is mid-turn, or once it has taken its last message.
+   :type followUpOffer: str
    :param deliverables: The files that turn declared, {path, url} each; empty while the run is mid-turn.
    :type deliverables: list
    :param plan: While the run works, its own plan for the current turn ({id, task, status} per step, status pending, in_progress or completed); null otherwise or before it writes one.
@@ -33907,6 +34141,11 @@ Package Contents
 
 
    .. py:attribute:: summary
+      :value: None
+
+
+
+   .. py:attribute:: follow_up_offer
       :value: None
 
 
@@ -37888,7 +38127,7 @@ Package Contents
 
 
 
-.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, midTurn=None, queuedMessageIds=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
+.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, followUpOffer=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, midTurn=None, queuedMessageIds=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -37911,6 +38150,8 @@ Package Contents
    :type triggerSource: dict
    :param agentTaskId: Personal agent conversations only. On a bot message posting a delegated run's result, the run's task id (the run card it belongs to).
    :type agentTaskId: str
+   :param followUpOffer: Personal agent conversations only. On a bot message posting a delegated run's result, the next-step offer that turn closed on, which the chat shows under the result with a Yes button.
+   :type followUpOffer: str
    :param isNoopReply: Personal agent conversations only. Whether this bot message is a server-fired turn's "nothing to report" reply, which clients hide.
    :type isNoopReply: bool
    :param attachmentOnlyMessage: Whether this user message was sent as attachments with no typed text; `text` is then the server-built list of the attachment filenames, which the chat shows as attachment chips only.
@@ -38058,6 +38299,11 @@ Package Contents
 
 
    .. py:attribute:: agent_task_id
+      :value: None
+
+
+
+   .. py:attribute:: follow_up_offer
       :value: None
 
 
@@ -45357,7 +45603,7 @@ Package Contents
 
 
 
-.. py:class:: HealthSourceCatalogEntry(client, provider=None, name=None, connectName=None, category=None, kind=None, color=None, glyph=None, iconUrl=None, iconStyle=None, attributionRequired=None, connectMode=None, primaryRank=None, comingSoon=None, deprecating=None, closedToNew=None, shutoffDate=None, shutOff=None, directUpload=None, mobileOnlyDetail=None)
+.. py:class:: HealthSourceCatalogEntry(client, provider=None, name=None, connectName=None, category=None, kind=None, color=None, glyph=None, iconUrl=None, iconStyle=None, attributionRequired=None, connectMode=None, primaryRank=None, comingSoon=None, deprecating=None, closedToNew=None, shutoffDate=None, shutOff=None, directUpload=None, switchToPhoneStore=None, mobileOnlyDetail=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -45402,6 +45648,8 @@ Package Contents
    :type shutOff: bool
    :param directUpload: For a mobile_app provider, whether THIS org's app connects it on our own pipeline — the app reads the phone's health store and uploads to _uploadHealthKitSamples — rather than through Terra's on-device SDK. True for apple_health; true for health_connect on an org on health_health_connect_direct; false for every other provider. Always present.
    :type directUpload: bool
+   :param switchToPhoneStore: Whether a user whose row of this provider is held (error_kind provider_held) is told it now syncs through Apple Health / Health Connect, with a card to connect it. Always present.
+   :type switchToPhoneStore: bool
    :param mobileOnlyDetail: Why a browser can't connect this one, for a web user. Present only when connect_mode is mobile_app.
    :type mobileOnlyDetail: str
 
@@ -45492,6 +45740,11 @@ Package Contents
 
 
    .. py:attribute:: direct_upload
+      :value: None
+
+
+
+   .. py:attribute:: switch_to_phone_store
       :value: None
 
 
@@ -47139,7 +47392,7 @@ Package Contents
 
 
 
-.. py:class:: LlmArtifact(client, llmArtifactId=None, info=None, description=None, createdAt=None, webAppDeploymentId=None, deploymentStatus=None, isLatest=None, deploymentConversationId=None, webAppProjectId=None, hasDatabase=None, hasStorage=None, projectMetadata=None, hasSeparateProdDatabase=None, hasDatabaseSnapshot=None, supportsPreviewRestore=None, accessLevel=None, isDatabaseLimited=None)
+.. py:class:: LlmArtifact(client, llmArtifactId=None, info=None, description=None, createdAt=None, webAppDeploymentId=None, deploymentStatus=None, isLatest=None, deploymentConversationId=None, webAppProjectId=None, hasDatabase=None, hasStorage=None, projectMetadata=None, hasSeparateProdDatabase=None, hasDatabaseSnapshot=None, supportsPreviewRestore=None, accessLevel=None, isDatabaseLimited=None, createdByName=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -47182,6 +47435,8 @@ Package Contents
    :type accessLevel: str
    :param isDatabaseLimited: Whether the database has exceeded its storage quota and is in read-only mode
    :type isDatabaseLimited: bool
+   :param createdByName: The name of the user who saved this version
+   :type createdByName: str
 
 
    .. py:attribute:: llm_artifact_id
@@ -47265,6 +47520,11 @@ Package Contents
 
 
    .. py:attribute:: is_database_limited
+      :value: None
+
+
+
+   .. py:attribute:: created_by_name
       :value: None
 
 
@@ -48730,7 +48990,7 @@ Package Contents
 
 
 
-.. py:class:: MobileAppBuildStatus(client, status=None, buildUrl=None, mobileAppBuildId=None, hostname=None, requiredInput=None, providers=None, selectionType=None, phoneNumbers=None, error=None, expired=None, phase=None, createdAt=None, testflight=None, inAppPurchases=None, logUrl=None, appVersion=None, buildNumber=None)
+.. py:class:: MobileAppBuildStatus(client, status=None, buildUrl=None, mobileAppBuildId=None, hostname=None, requiredInput=None, providers=None, selectionType=None, phoneNumbers=None, error=None, expired=None, phase=None, createdAt=None, testflight=None, inAppPurchases=None, logUrl=None, appVersion=None, buildNumber=None, failureKind=None, failureDetail=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -48773,6 +49033,10 @@ Package Contents
    :type appVersion: str
    :param buildNumber: The automatic build number of the build (Android versionCode, iOS CFBundleVersion)
    :type buildNumber: int
+   :param failureKind: FAILED builds: whose problem it is -- 'app' (the app's code, libraries or config: the agent can fix it), 'platform' (our build service: build again), 'user_action' (the owner's account, such as an Apple agreement) or 'unknown' (no cause recorded)
+   :type failureKind: str
+   :param failureDetail: FAILED builds: the line of the error that says why, with build-machine paths shortened; absent when the error names only the failing step
+   :type failureDetail: str
 
 
    .. py:attribute:: status
@@ -48856,6 +49120,16 @@ Package Contents
 
 
    .. py:attribute:: build_number
+      :value: None
+
+
+
+   .. py:attribute:: failure_kind
+      :value: None
+
+
+
+   .. py:attribute:: failure_detail
       :value: None
 
 
@@ -52470,7 +52744,7 @@ Package Contents
 
 
 
-.. py:class:: OrganizationExternalApplicationSettings(client, logo=None, theme=None, managedUserService=None, passwordsDisabled=None, externalServiceForRoles=None, exp=None, freeTierSignup=None, abacusaibotLiteSignup=None)
+.. py:class:: OrganizationExternalApplicationSettings(client, logo=None, theme=None, managedUserService=None, passwordsDisabled=None, externalServiceForRoles=None, exp=None, freeTierSignup=None, abacusaibotLiteSignup=None, funnelSignin=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -52495,6 +52769,8 @@ Package Contents
    :type freeTierSignup: bool
    :param abacusaibotLiteSignup: Whether AbacusAI Bot sign-ups go to the lightweight /app/signup page.
    :type abacusaibotLiteSignup: bool
+   :param funnelSignin: Whether the sign-in page may take Abacus Funnel's name (the Funnel is on for everyone).
+   :type funnelSignin: bool
 
 
    .. py:attribute:: logo
@@ -52533,6 +52809,11 @@ Package Contents
 
 
    .. py:attribute:: abacusaibot_lite_signup
+      :value: None
+
+
+
+   .. py:attribute:: funnel_signin
       :value: None
 
 
@@ -52916,6 +53197,280 @@ Package Contents
 
 
    .. py:attribute:: allowed_user_group_ids
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: OutreachRecords(client, accounts=None, people=None, sequences=None, enrollments=None, activities=None, automations=None, automationTemplates=None, inbox=None, doNotContact=None, sending=None, truncated=None, result=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   Everything the Outreach pages of one company show (reainternal/outreach/views.py). Ids are hashed; what a page
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param accounts: The companies people were found at: id, name, website, industry, size, status, onDoNotContact, lastActivityAt.
+   :type accounts: list
+   :param people: The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log.
+   :type people: list
+   :param sequences: The sequences with their steps and sending settings.
+   :type sequences: list
+   :param enrollments: Who is in which sequence, at which step, and why paused or stopped.
+   :type enrollments: list
+   :param activities: Steps (waiting, scheduled, sent, cancelled) and replies with their kind and outcome.
+   :type activities: list
+   :param automations: The automations with their schedule, scoring and newest runs.
+   :type automations: list
+   :param automationTemplates: What a new automation of each template starts with.
+   :type automationTemplates: list
+   :param inbox: The lines of Home: results, things that wait for the user, problems.
+   :type inbox: list
+   :param doNotContact: The Do not contact list.
+   :type doNotContact: list
+   :param sending: The sending settings, whether sending is paused, and how many steps went out today.
+   :type sending: dict
+   :param truncated: Whether the company has more people or activities than one read returns.
+   :type truncated: bool
+   :param result: What the call that returned these records did (counts, who was skipped), empty for a plain read.
+   :type result: dict
+
+
+   .. py:attribute:: accounts
+      :value: None
+
+
+
+   .. py:attribute:: people
+      :value: None
+
+
+
+   .. py:attribute:: sequences
+      :value: None
+
+
+
+   .. py:attribute:: enrollments
+      :value: None
+
+
+
+   .. py:attribute:: activities
+      :value: None
+
+
+
+   .. py:attribute:: automations
+      :value: None
+
+
+
+   .. py:attribute:: automation_templates
+      :value: None
+
+
+
+   .. py:attribute:: inbox
+      :value: None
+
+
+
+   .. py:attribute:: do_not_contact
+      :value: None
+
+
+
+   .. py:attribute:: sending
+      :value: None
+
+
+
+   .. py:attribute:: truncated
+      :value: None
+
+
+
+   .. py:attribute:: result
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: OutreachSetupOptions(client, customerOptions=None, sourceCatalog=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   What the new-company form of Outreach offers before a company exists (cluster_proxy/app/public/outreach.py).
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param customerOptions: The choices for customers: industries, regions, each a list of {id, label}.
+   :type customerOptions: dict
+   :param sourceCatalog: What can be connected: type, name, group, connectorService, synced.
+   :type sourceCatalog: list
+
+
+   .. py:attribute:: customer_options
+      :value: None
+
+
+
+   .. py:attribute:: source_catalog
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: OutreachWorkspaceOverview(client, company=None, customers=None, customerOptions=None, notes=None, sources=None, sourceCatalog=None, canSync=None, dataGaps=None, syncProgress=None, databaseReady=None, setupStatus=None, syncing=None, lastRun=None, liveRun=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   Where an outreach workspace stands (cluster_proxy/app/public/outreach.py).
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param company: The company details beside its name: website, whatYouSell.
+   :type company: dict
+   :param customers: Who the company sells to: industries, regions (ids from customer_options).
+   :type customers: dict
+   :param customerOptions: The choices for customers: industries, regions, each a list of {id, label}.
+   :type customerOptions: dict
+   :param notes: What the company told us in its own words; every chat and run reads it.
+   :type notes: str
+   :param sources: The connected systems: type, name, group, status (ACTIVE or NEEDS_REAUTH), error, addedAt, synced, connectorService, connectedByName and connectedAccount (the teammate whose sign-in the company reads it with, and which account that is), isConnectedByMe.
+   :type sources: list
+   :param sourceCatalog: What can be connected: type, name, group, connectorService, synced.
+   :type sourceCatalog: list
+   :param canSync: Whether the workspace has something a sync can copy (a connected CRM).
+   :type canSync: bool
+   :param dataGaps: The questions on what the data is still missing after the first sync, while the user has not been through them: id, title, why, question, tools ({type, name} that can be connected). Empty otherwise.
+   :type dataGaps: list
+   :param syncProgress: The steps of the newest sync: id, label, status (done, running, pending, failed).
+   :type syncProgress: list
+   :param databaseReady: Whether the workspace database is set up.
+   :type databaseReady: bool
+   :param setupStatus: Where a new company's setup stands (its database, its tools' sign-ins, its first sync being started): running, or failed when it stopped part way. Not set once it is done.
+   :type setupStatus: str
+   :param syncing: Whether a sync is running now.
+   :type syncing: bool
+   :param lastRun: The newest sync run: status, error, startedAt, finishedAt, promotedAt, rowCounts.
+   :type lastRun: dict
+   :param liveRun: The sync run whose data is live.
+   :type liveRun: dict
+
+
+   .. py:attribute:: company
+      :value: None
+
+
+
+   .. py:attribute:: customers
+      :value: None
+
+
+
+   .. py:attribute:: customer_options
+      :value: None
+
+
+
+   .. py:attribute:: notes
+      :value: None
+
+
+
+   .. py:attribute:: sources
+      :value: None
+
+
+
+   .. py:attribute:: source_catalog
+      :value: None
+
+
+
+   .. py:attribute:: can_sync
+      :value: None
+
+
+
+   .. py:attribute:: data_gaps
+      :value: None
+
+
+
+   .. py:attribute:: sync_progress
+      :value: None
+
+
+
+   .. py:attribute:: database_ready
+      :value: None
+
+
+
+   .. py:attribute:: setup_status
+      :value: None
+
+
+
+   .. py:attribute:: syncing
+      :value: None
+
+
+
+   .. py:attribute:: last_run
+      :value: None
+
+
+
+   .. py:attribute:: live_run
       :value: None
 
 
@@ -62313,6 +62868,277 @@ Package Contents
 
 
 
+.. py:class:: VoiceAgentListItem(client, name=None, externalApplicationId=None, deploymentId=None, description=None, logo=None, theme=None, userGroupIds=None, useCase=None, isAgent=None, createdAt=None, status=None, deploymentConversationRetentionHours=None, managedUserService=None, predictionOverrides=None, isSystemCreated=None, isVirtualModel=None, isCustomizable=None, browserAgentTiers=None, browserAgentUnavailableMessage=None, browserAgentActionSafetyAvailable=None, isDeprecated=None, isVisible=None, hasThinkingOption=None, hasFastMode=None, hasEffortOption=None, availableEffortLevels=None, onlyImageGenEnabled=None, projectId=None, isCodellmChatmodeSupported=None, urlPath=None, deepagentEffortModes=None, defaultDeepagentEffortMode=None, deepagentDefaultFromGroup=None, channelHandle=None, voiceIcon=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   An Abacus AI Voice agent in the agents list: the external application, with how the Voice screens draw it.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param name: The name of the external application.
+   :type name: str
+   :param externalApplicationId: The unique identifier of the external application.
+   :type externalApplicationId: str
+   :param deploymentId: The deployment id associated with the external application.
+   :type deploymentId: str
+   :param description: The description of the external application.
+   :type description: str
+   :param logo: The logo.
+   :type logo: str
+   :param theme: The theme used for the External Application.
+   :type theme: dict
+   :param userGroupIds: A list of App User Groups with access to this external application
+   :type userGroupIds: list
+   :param useCase: Use Case of the project of this deployment
+   :type useCase: str
+   :param isAgent: Whether the external application is an agent.
+   :type isAgent: bool
+   :param createdAt: When the external application was created.
+   :type createdAt: str
+   :param status: The status of the deployment.
+   :type status: str
+   :param deploymentConversationRetentionHours: The retention policy for the external application.
+   :type deploymentConversationRetentionHours: int
+   :param managedUserService: The external service that is managing the user accounts.
+   :type managedUserService: str
+   :param predictionOverrides: The prediction overrides for the external application.
+   :type predictionOverrides: dict
+   :param isSystemCreated: Whether the external application is system created.
+   :type isSystemCreated: bool
+   :param isVirtualModel: Whether the entry is a virtual model listed under a base router application rather than an external application of its own.
+   :type isVirtualModel: bool
+   :param isCustomizable: Whether the external application is customizable.
+   :type isCustomizable: bool
+   :param browserAgentTiers: The browser extension agent tiers the organization can serve, each with its tier, label, the model it resolves to and the screen frame that model grounds on. Only set when the listing is requested with browser_agent_tiers.
+   :type browserAgentTiers: list
+   :param browserAgentUnavailableMessage: Why no browser extension agent tier is available, when browser_agent_tiers is empty.
+   :type browserAgentUnavailableMessage: str
+   :param browserAgentActionSafetyAvailable: Whether the browser extension's Auto mode (a safety check on each page action) has a model the organization's policy permits. Only set when the listing is requested with browser_agent_tiers.
+   :type browserAgentActionSafetyAvailable: bool
+   :param isDeprecated: Whether the external application is deprecated.
+   :type isDeprecated: bool
+   :param isVisible: Whether the external application should be shown in the dropdown.
+   :type isVisible: bool
+   :param hasThinkingOption: Always false; kept for native builds that still read it. Effort is the only reasoning control.
+   :type hasThinkingOption: bool
+   :param hasFastMode: Whether the external application has fast mode.
+   :type hasFastMode: bool
+   :param hasEffortOption: Whether the external application has an effort option.
+   :type hasEffortOption: bool
+   :param availableEffortLevels: List of available effort levels for the model (e.g. ['low', 'high']).
+   :type availableEffortLevels: list
+   :param onlyImageGenEnabled: Whether to LLM only allows image generation.
+   :type onlyImageGenEnabled: bool
+   :param projectId: The project id associated with the external application.
+   :type projectId: str
+   :param isCodellmChatmodeSupported: Whether the external application is codellm chatmode supported
+   :type isCodellmChatmodeSupported: bool
+   :param urlPath: A short URL-friendly path for the external application. Only set for system created bots.
+   :type urlPath: str
+   :param deepagentEffortModes: List of available effort modes for the Deep Agent. Only applicable for super agent applications.
+   :type deepagentEffortModes: list
+   :param defaultDeepagentEffortMode: The default effort mode for the Deep Agent. Only applicable for super agent applications.
+   :type defaultDeepagentEffortMode: str
+   :param deepagentDefaultFromGroup: Whether default_deepagent_effort_mode comes from an admin-set user group default, which seeds new conversations ahead of the user's remembered effort pick. Only applicable for super agent applications.
+   :type deepagentDefaultFromGroup: bool
+   :param channelHandle: The @handle that reaches this application from a personal agent's messaging channel.
+   :type channelHandle: str
+   :param voiceIcon: How the Voice screens draw the agent ({tone}); null draws the default.
+   :type voiceIcon: dict
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: external_application_id
+      :value: None
+
+
+
+   .. py:attribute:: deployment_id
+      :value: None
+
+
+
+   .. py:attribute:: description
+      :value: None
+
+
+
+   .. py:attribute:: logo
+      :value: None
+
+
+
+   .. py:attribute:: theme
+      :value: None
+
+
+
+   .. py:attribute:: user_group_ids
+      :value: None
+
+
+
+   .. py:attribute:: use_case
+      :value: None
+
+
+
+   .. py:attribute:: is_agent
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: status
+      :value: None
+
+
+
+   .. py:attribute:: deployment_conversation_retention_hours
+      :value: None
+
+
+
+   .. py:attribute:: managed_user_service
+      :value: None
+
+
+
+   .. py:attribute:: prediction_overrides
+      :value: None
+
+
+
+   .. py:attribute:: is_system_created
+      :value: None
+
+
+
+   .. py:attribute:: is_virtual_model
+      :value: None
+
+
+
+   .. py:attribute:: is_customizable
+      :value: None
+
+
+
+   .. py:attribute:: browser_agent_tiers
+      :value: None
+
+
+
+   .. py:attribute:: browser_agent_unavailable_message
+      :value: None
+
+
+
+   .. py:attribute:: browser_agent_action_safety_available
+      :value: None
+
+
+
+   .. py:attribute:: is_deprecated
+      :value: None
+
+
+
+   .. py:attribute:: is_visible
+      :value: None
+
+
+
+   .. py:attribute:: has_thinking_option
+      :value: None
+
+
+
+   .. py:attribute:: has_fast_mode
+      :value: None
+
+
+
+   .. py:attribute:: has_effort_option
+      :value: None
+
+
+
+   .. py:attribute:: available_effort_levels
+      :value: None
+
+
+
+   .. py:attribute:: only_image_gen_enabled
+      :value: None
+
+
+
+   .. py:attribute:: project_id
+      :value: None
+
+
+
+   .. py:attribute:: is_codellm_chatmode_supported
+      :value: None
+
+
+
+   .. py:attribute:: url_path
+      :value: None
+
+
+
+   .. py:attribute:: deepagent_effort_modes
+      :value: None
+
+
+
+   .. py:attribute:: default_deepagent_effort_mode
+      :value: None
+
+
+
+   .. py:attribute:: deepagent_default_from_group
+      :value: None
+
+
+
+   .. py:attribute:: channel_handle
+      :value: None
+
+
+
+   .. py:attribute:: voice_icon
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
 .. py:class:: VoiceGenDetails(client, model=None, voice=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
@@ -63435,7 +64261,7 @@ Package Contents
 
 
 
-.. py:class:: WebServiceTriggerRun(client, endpoint=None, createdAt=None, payload=None, headers=None, method=None, responseStatus=None, responseBody=None, error=None, lifecycle=None)
+.. py:class:: WebServiceTriggerRun(client, endpoint=None, createdAt=None, payload=None, headers=None, method=None, responseStatus=None, responseBody=None, error=None, lifecycle=None, isJob=None, jobExitCode=None, jobDurationSecs=None, jobStartFailed=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -63462,6 +64288,14 @@ Package Contents
    :type error: str
    :param lifecycle: The lifecycle status of the run.
    :type lifecycle: str
+   :param isJob: Whether the run follows a long job until it reports an exit code.
+   :type isJob: bool
+   :param jobExitCode: The exit code the job reported.
+   :type jobExitCode: int
+   :param jobDurationSecs: How long the job ran, in seconds, once the run has ended.
+   :type jobDurationSecs: int
+   :param jobStartFailed: Whether the start call of a run that follows a long job failed.
+   :type jobStartFailed: bool
 
 
    .. py:attribute:: endpoint
@@ -63505,6 +64339,26 @@ Package Contents
 
 
    .. py:attribute:: lifecycle
+      :value: None
+
+
+
+   .. py:attribute:: is_job
+      :value: None
+
+
+
+   .. py:attribute:: job_exit_code
+      :value: None
+
+
+
+   .. py:attribute:: job_duration_secs
+      :value: None
+
+
+
+   .. py:attribute:: job_start_failed
       :value: None
 
 
@@ -63825,6 +64679,6 @@ Package Contents
 
 
 .. py:data:: __version__
-   :value: '1.4.124'
+   :value: '1.4.125'
 
 

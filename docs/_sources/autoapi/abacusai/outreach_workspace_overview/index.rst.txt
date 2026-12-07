@@ -1,0 +1,141 @@
+abacusai.outreach_workspace_overview
+====================================
+
+.. py:module:: abacusai.outreach_workspace_overview
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.outreach_workspace_overview.OutreachWorkspaceOverview
+
+
+Module Contents
+---------------
+
+.. py:class:: OutreachWorkspaceOverview(client, company=None, customers=None, customerOptions=None, notes=None, sources=None, sourceCatalog=None, canSync=None, dataGaps=None, syncProgress=None, databaseReady=None, setupStatus=None, syncing=None, lastRun=None, liveRun=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   Where an outreach workspace stands (cluster_proxy/app/public/outreach.py).
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param company: The company details beside its name: website, whatYouSell.
+   :type company: dict
+   :param customers: Who the company sells to: industries, regions (ids from customer_options).
+   :type customers: dict
+   :param customerOptions: The choices for customers: industries, regions, each a list of {id, label}.
+   :type customerOptions: dict
+   :param notes: What the company told us in its own words; every chat and run reads it.
+   :type notes: str
+   :param sources: The connected systems: type, name, group, status (ACTIVE or NEEDS_REAUTH), error, addedAt, synced, connectorService, connectedByName and connectedAccount (the teammate whose sign-in the company reads it with, and which account that is), isConnectedByMe.
+   :type sources: list
+   :param sourceCatalog: What can be connected: type, name, group, connectorService, synced.
+   :type sourceCatalog: list
+   :param canSync: Whether the workspace has something a sync can copy (a connected CRM).
+   :type canSync: bool
+   :param dataGaps: The questions on what the data is still missing after the first sync, while the user has not been through them: id, title, why, question, tools ({type, name} that can be connected). Empty otherwise.
+   :type dataGaps: list
+   :param syncProgress: The steps of the newest sync: id, label, status (done, running, pending, failed).
+   :type syncProgress: list
+   :param databaseReady: Whether the workspace database is set up.
+   :type databaseReady: bool
+   :param setupStatus: Where a new company's setup stands (its database, its tools' sign-ins, its first sync being started): running, or failed when it stopped part way. Not set once it is done.
+   :type setupStatus: str
+   :param syncing: Whether a sync is running now.
+   :type syncing: bool
+   :param lastRun: The newest sync run: status, error, startedAt, finishedAt, promotedAt, rowCounts.
+   :type lastRun: dict
+   :param liveRun: The sync run whose data is live.
+   :type liveRun: dict
+
+
+   .. py:attribute:: company
+      :value: None
+
+
+
+   .. py:attribute:: customers
+      :value: None
+
+
+
+   .. py:attribute:: customer_options
+      :value: None
+
+
+
+   .. py:attribute:: notes
+      :value: None
+
+
+
+   .. py:attribute:: sources
+      :value: None
+
+
+
+   .. py:attribute:: source_catalog
+      :value: None
+
+
+
+   .. py:attribute:: can_sync
+      :value: None
+
+
+
+   .. py:attribute:: data_gaps
+      :value: None
+
+
+
+   .. py:attribute:: sync_progress
+      :value: None
+
+
+
+   .. py:attribute:: database_ready
+      :value: None
+
+
+
+   .. py:attribute:: setup_status
+      :value: None
+
+
+
+   .. py:attribute:: syncing
+      :value: None
+
+
+
+   .. py:attribute:: last_run
+      :value: None
+
+
+
+   .. py:attribute:: live_run
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

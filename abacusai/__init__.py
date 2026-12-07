@@ -58,6 +58,8 @@ from .batch_prediction import BatchPrediction
 from .batch_prediction_version import BatchPredictionVersion
 from .batch_prediction_version_logs import BatchPredictionVersionLogs
 from .bot import Bot
+from .bot_agent_template import BotAgentTemplate
+from .bot_agent_template_routine import BotAgentTemplateRoutine
 from .bot_channel_options import BotChannelOptions
 from .bot_creation_block import BotCreationBlock
 from .bot_info import BotInfo
@@ -279,6 +281,9 @@ from .organization_ingress_policy import OrganizationIngressPolicy
 from .organization_network_policy import OrganizationNetworkPolicy
 from .organization_search_result import OrganizationSearchResult
 from .organization_secret import OrganizationSecret
+from .outreach_records import OutreachRecords
+from .outreach_setup_options import OutreachSetupOptions
+from .outreach_workspace_overview import OutreachWorkspaceOverview
 from .page_data import PageData
 from .pipeline import Pipeline
 from .pipeline_reference import PipelineReference
@@ -370,6 +375,7 @@ from .video_gen_model import VideoGenModel
 from .video_gen_model_options import VideoGenModelOptions
 from .video_gen_settings import VideoGenSettings
 from .video_search_result import VideoSearchResult
+from .voice_agent_list_item import VoiceAgentListItem
 from .voice_gen_details import VoiceGenDetails
 from .web_app_api_key import WebAppApiKey
 from .web_app_conversation import WebAppConversation
@@ -393,4 +399,4 @@ from .workflow_graph_node_details import WorkflowGraphNodeDetails
 from .workflow_node_template import WorkflowNodeTemplate
 
 
-__version__ = "1.4.124"
+__version__ = "1.4.125"

@@ -738,7 +738,7 @@ class BaseApiClient:
         skip_version_check (bool): If true, will skip checking the server's current API version on initializing the client
     """
 
-    client_version = '1.4.124'
+    client_version = '1.4.125'
 
     def __init__(
         self,
@@ -818,7 +818,7 @@ class BaseApiClient:
         if self.prediction_endpoint:
             return self.prediction_endpoint
         global _cached_endpoints
-        cache_key = deployment_id + '|' + deployment_token
+        cache_key = f'{deployment_id}|{deployment_token}'
         endpoint_info = _cached_endpoints.get(cache_key)
         if not endpoint_info:
             endpoint_info = self._call_api(
@@ -831,7 +831,7 @@ class BaseApiClient:
         if self.proxy_endpoint:
             return self.proxy_endpoint
         global _cached_endpoints
-        cache_key = deployment_id + '|' + deployment_token
+        cache_key = f'{deployment_id}|{deployment_token}'
         endpoint_info = _cached_endpoints.get(cache_key)
         if not endpoint_info:
             endpoint_info = self._call_api(
@@ -2078,6 +2078,9 @@ class ReadOnlyClient(BaseApiClient):
     ) -> UnifiedConnector:
         """Get the authentication details for a given connector. For user level connectors, the service is required. For org level connectors, the application_connector_id is required.
 
+        For QuickBooks by service, a caller with no connection of their own gets the org-level connection an admin shared with the organization, if there is one.
+
+
         Args:
             service (ApplicationConnectorType): The service name.
             application_connector_id (str): The unique ID associated with the connector.
@@ -2106,6 +2109,9 @@ class ReadOnlyClient(BaseApiClient):
         config_connector: str = None,
     ) -> UnifiedConnector:
         """Get the authentication details for a given user level connector.
+
+        For QuickBooks, a caller with no connection of their own gets the org-level connection an admin shared with the organization, if there is one.
+
 
         Args:
             service (ApplicationConnectorType): The service name.
@@ -4114,6 +4120,9 @@ class ReadOnlyClient(BaseApiClient):
 
     def list_agent_versions(self, agent_id: str, limit: int = 100, start_after_version: str = None) -> List[AgentVersion]:
         """List all versions of an agent.
+
+        The listed versions leave out the workflow graph and the code source's source code; use describe_agent_version for those.
+
 
         Args:
             agent_id (str): The unique identifier associated with the agent.

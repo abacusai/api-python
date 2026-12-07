@@ -1,0 +1,78 @@
+abacusai.bot_agent_template_routine
+===================================
+
+.. py:module:: abacusai.bot_agent_template_routine
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.bot_agent_template_routine.BotAgentTemplateRoutine
+
+
+Module Contents
+---------------
+
+.. py:class:: BotAgentTemplateRoutine(client, daemonTaskId=None, name=None, prompt=None, schedule=None, paused=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A routine of a team agent that a template saved from it can carry
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param daemonTaskId: The id of the routine's scheduled task, to pick it when saving the template.
+   :type daemonTaskId: str
+   :param name: The routine's name.
+   :type name: str
+   :param prompt: What the routine runs.
+   :type prompt: str
+   :param schedule: When it runs (frequency cron, cron, timezone).
+   :type schedule: dict
+   :param paused: Whether the routine is paused; the save dialog leaves it out unless picked.
+   :type paused: bool
+
+
+   .. py:attribute:: daemon_task_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: prompt
+      :value: None
+
+
+
+   .. py:attribute:: schedule
+      :value: None
+
+
+
+   .. py:attribute:: paused
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

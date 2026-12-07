@@ -25,6 +25,7 @@ class HealthSourceCatalogEntry(AbstractApiClass):
         shutoffDate (str): The UTC day this provider's connections are shut off here, ISO `YYYY-MM-DD` (models.SOURCE_SHUTOFF_DATE_BY_PROVIDER — Google Fit: 2026-12-01). Absent for a provider with no shutoff. A client's retiring notice names this day, formatted in the user's locale.
         shutOff (bool): Whether that day has come, by the server's calendar: the provider's rows are being retired (disconnected) and the connect endpoint refuses it to everyone, owners included — so a client offers no Reconnect on its rows. Always present.
         directUpload (bool): For a mobile_app provider, whether THIS org's app connects it on our own pipeline — the app reads the phone's health store and uploads to _uploadHealthKitSamples — rather than through Terra's on-device SDK. True for apple_health; true for health_connect on an org on health_health_connect_direct; false for every other provider. Always present.
+        switchToPhoneStore (bool): Whether a user whose row of this provider is held (error_kind provider_held) is told it now syncs through Apple Health / Health Connect, with a card to connect it. Always present.
         mobileOnlyDetail (str): Why a browser can't connect this one, for a web user. Present only when connect_mode is mobile_app.
     """
 
@@ -49,6 +50,7 @@ class HealthSourceCatalogEntry(AbstractApiClass):
         shutoffDate=None,
         shutOff=None,
         directUpload=None,
+        switchToPhoneStore=None,
         mobileOnlyDetail=None,
     ):
         super().__init__(client, None)
@@ -70,6 +72,7 @@ class HealthSourceCatalogEntry(AbstractApiClass):
         self.shutoff_date = shutoffDate
         self.shut_off = shutOff
         self.direct_upload = directUpload
+        self.switch_to_phone_store = switchToPhoneStore
         self.mobile_only_detail = mobileOnlyDetail
         self.deprecated_keys = {}
 
@@ -93,6 +96,7 @@ class HealthSourceCatalogEntry(AbstractApiClass):
             f'shutoff_date': repr(self.shutoff_date),
             f'shut_off': repr(self.shut_off),
             f'direct_upload': repr(self.direct_upload),
+            f'switch_to_phone_store': repr(self.switch_to_phone_store),
             f'mobile_only_detail': repr(self.mobile_only_detail),
         }
         class_name = "HealthSourceCatalogEntry"
@@ -131,6 +135,7 @@ class HealthSourceCatalogEntry(AbstractApiClass):
             'shutoff_date': self.shutoff_date,
             'shut_off': self.shut_off,
             'direct_upload': self.direct_upload,
+            'switch_to_phone_store': self.switch_to_phone_store,
             'mobile_only_detail': self.mobile_only_detail,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

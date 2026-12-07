@@ -20,6 +20,7 @@ class CodeBot(AbstractApiClass):
         isRateLimited (bool): Whether the LLM is rate limited.
         apiKeyUrl (str): The URL to get the API key.
         isCustomRouter (bool): Whether this entry is an org-defined custom router (custom_<slug>).
+        replaces (list): Models taken off the picker whose saved pick moves to this one ({llm_name, name}).
     """
 
     def __init__(
@@ -38,6 +39,7 @@ class CodeBot(AbstractApiClass):
         isRateLimited=None,
         apiKeyUrl=None,
         isCustomRouter=None,
+        replaces=None,
     ):
         super().__init__(client, None)
         self.llm_name = llmName
@@ -53,6 +55,7 @@ class CodeBot(AbstractApiClass):
         self.is_rate_limited = isRateLimited
         self.api_key_url = apiKeyUrl
         self.is_custom_router = isCustomRouter
+        self.replaces = replaces
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -70,6 +73,7 @@ class CodeBot(AbstractApiClass):
             f'is_rate_limited': repr(self.is_rate_limited),
             f'api_key_url': repr(self.api_key_url),
             f'is_custom_router': repr(self.is_custom_router),
+            f'replaces': repr(self.replaces),
         }
         class_name = "CodeBot"
         repr_str = ',\n  '.join(
@@ -102,5 +106,6 @@ class CodeBot(AbstractApiClass):
             'is_rate_limited': self.is_rate_limited,
             'api_key_url': self.api_key_url,
             'is_custom_router': self.is_custom_router,
+            'replaces': self.replaces,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

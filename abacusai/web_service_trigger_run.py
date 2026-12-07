@@ -16,6 +16,10 @@ class WebServiceTriggerRun(AbstractApiClass):
         responseBody (str): The HTTP response body.
         error (str): Error message if the request failed.
         lifecycle (str): The lifecycle status of the run.
+        isJob (bool): Whether the run follows a long job until it reports an exit code.
+        jobExitCode (int): The exit code the job reported.
+        jobDurationSecs (int): How long the job ran, in seconds, once the run has ended.
+        jobStartFailed (bool): Whether the start call of a run that follows a long job failed.
     """
 
     def __init__(
@@ -30,6 +34,10 @@ class WebServiceTriggerRun(AbstractApiClass):
         responseBody=None,
         error=None,
         lifecycle=None,
+        isJob=None,
+        jobExitCode=None,
+        jobDurationSecs=None,
+        jobStartFailed=None,
     ):
         super().__init__(client, None)
         self.endpoint = endpoint
@@ -41,6 +49,10 @@ class WebServiceTriggerRun(AbstractApiClass):
         self.response_body = responseBody
         self.error = error
         self.lifecycle = lifecycle
+        self.is_job = isJob
+        self.job_exit_code = jobExitCode
+        self.job_duration_secs = jobDurationSecs
+        self.job_start_failed = jobStartFailed
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -54,6 +66,10 @@ class WebServiceTriggerRun(AbstractApiClass):
             f'response_body': repr(self.response_body),
             f'error': repr(self.error),
             f'lifecycle': repr(self.lifecycle),
+            f'is_job': repr(self.is_job),
+            f'job_exit_code': repr(self.job_exit_code),
+            f'job_duration_secs': repr(self.job_duration_secs),
+            f'job_start_failed': repr(self.job_start_failed),
         }
         class_name = "WebServiceTriggerRun"
         repr_str = ',\n  '.join(
@@ -82,5 +98,9 @@ class WebServiceTriggerRun(AbstractApiClass):
             'response_body': self.response_body,
             'error': self.error,
             'lifecycle': self.lifecycle,
+            'is_job': self.is_job,
+            'job_exit_code': self.job_exit_code,
+            'job_duration_secs': self.job_duration_secs,
+            'job_start_failed': self.job_start_failed,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}
