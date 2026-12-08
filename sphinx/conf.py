@@ -68,7 +68,7 @@ def restore_legacy_reference(app, exception):
     if exception is not None or app.builder.name != 'html':
         return
 
-    # Snapshot of published API pages and their source downloads from SDK 1.4.125
+    # Snapshot of published API pages, source downloads, and assets from SDK 1.4.125
     # that AutoAPI no longer generates. Keep any files the current build produced.
     with ZipFile(Path(app.confdir) / 'legacy-reference.zip') as archive:
         for member in archive.namelist():
