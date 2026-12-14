@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: AppSecret(client, name=None, createdAt=None, updatedAt=None, createdByEmail=None, updatedByEmail=None, webAppProjectIds=None)
+.. py:class:: AppSecret(client, name=None, createdAt=None, updatedAt=None, createdByEmail=None, updatedByEmail=None, webAppProjectIds=None, hasDevelopmentValue=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -36,6 +36,8 @@ Module Contents
    :type updatedByEmail: str
    :param webAppProjectIds: The web app projects it is attached to.
    :type webAppProjectIds: list
+   :param hasDevelopmentValue: Whether a development value is set for preview and the agent; like the production value, it is never read back.
+   :type hasDevelopmentValue: bool
 
 
    .. py:attribute:: name
@@ -64,6 +66,11 @@ Module Contents
 
 
    .. py:attribute:: web_app_project_ids
+      :value: None
+
+
+
+   .. py:attribute:: has_development_value
       :value: None
 
 

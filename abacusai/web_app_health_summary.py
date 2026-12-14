@@ -13,6 +13,7 @@ class WebAppHealthSummary(AbstractApiClass):
         lastSecurityScanAt (str): When the app's last security scan completed. Omitted when it never had one.
         securityScanOnDeploy (bool): Whether the app is scanned after a production deploy. Omitted when scan-on-deploy is unavailable to the org.
         securityScanIntervalHours (int): Hours after a scan before a deploy scans the app again; 0 scans after every deploy. Omitted like security_scan_on_deploy.
+        appReviewSelected (bool): Whether the app is switched on for app review. Omitted unless the caller is an admin of an organization app review is available to.
     """
 
     def __init__(
@@ -24,6 +25,7 @@ class WebAppHealthSummary(AbstractApiClass):
         lastSecurityScanAt=None,
         securityScanOnDeploy=None,
         securityScanIntervalHours=None,
+        appReviewSelected=None,
     ):
         super().__init__(client, None)
         self.web_app_project_id = webAppProjectId
@@ -32,6 +34,7 @@ class WebAppHealthSummary(AbstractApiClass):
         self.last_security_scan_at = lastSecurityScanAt
         self.security_scan_on_deploy = securityScanOnDeploy
         self.security_scan_interval_hours = securityScanIntervalHours
+        self.app_review_selected = appReviewSelected
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -42,6 +45,7 @@ class WebAppHealthSummary(AbstractApiClass):
             f'last_security_scan_at': repr(self.last_security_scan_at),
             f'security_scan_on_deploy': repr(self.security_scan_on_deploy),
             f'security_scan_interval_hours': repr(self.security_scan_interval_hours),
+            f'app_review_selected': repr(self.app_review_selected),
         }
         class_name = "WebAppHealthSummary"
         repr_str = ',\n  '.join(
@@ -67,5 +71,6 @@ class WebAppHealthSummary(AbstractApiClass):
             'last_security_scan_at': self.last_security_scan_at,
             'security_scan_on_deploy': self.security_scan_on_deploy,
             'security_scan_interval_hours': self.security_scan_interval_hours,
+            'app_review_selected': self.app_review_selected,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

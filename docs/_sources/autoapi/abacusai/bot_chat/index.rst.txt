@@ -1,0 +1,62 @@
+abacusai.bot_chat
+=================
+
+.. py:module:: abacusai.bot_chat
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.bot_chat.BotChat
+
+
+Module Contents
+---------------
+
+.. py:class:: BotChat(client, deploymentConversationId=None, created=None, bot={})
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The caller's chat with a personal agent shared as an AI TeamMate (_openBotChat)
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param deploymentConversationId: The caller's conversation with the agent: the agent's own for its owner, the caller's private one for a team member.
+   :type deploymentConversationId: str
+   :param created: Whether this call created the conversation (a team member's first open).
+   :type created: bool
+   :param bot: The agent as the caller sees it (as _describeBot).
+   :type bot: Bot
+
+
+   .. py:attribute:: deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: created
+      :value: None
+
+
+
+   .. py:attribute:: bot
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

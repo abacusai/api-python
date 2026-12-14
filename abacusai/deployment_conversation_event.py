@@ -11,13 +11,14 @@ class DeploymentConversationEvent(AbstractApiClass):
         text (str): The text of the message
         timestamp (str): The timestamp at which the message was sent
         isDaemonResumeReply (bool): Daemon task conversations only. Whether this user message is a reply to a run's request_user_input (rendered as a normal chat message instead of a task run block).
-        isTriggered (bool): Whether this user message was injected by the scheduler to resume a paused conversation (e.g. a wait-for-condition check), rather than typed by the user.
-        triggerSource (dict): For a server-started user message, what started it (collaborator comments picked up by the agent, or a personal agent's delegated brief with `type` bot_delegation and the brief as `task`).
+        isTriggered (bool): Whether this user message was sent by the server rather than typed by the user; with no trigger_source, the scheduler's prompt resuming a paused conversation (e.g. a wait-for-condition check).
+        triggerSource (dict): For a server-started user message, what started it (collaborator comments picked up by the agent, a personal agent's delegated brief with `type` bot_delegation and the brief as `task`, or for a turn a feature such as autofix or self-healing started, `type` naming it).
         agentTaskId (str): Personal agent conversations only. On a bot message posting a delegated run's result, the run's task id (the run card it belongs to).
         followUpOffer (str): Personal agent conversations only. On a bot message posting a delegated run's result, the next-step offer that turn closed on, which the chat shows under the result with a Yes button.
         isNoopReply (bool): Personal agent conversations only. Whether this bot message is a server-fired turn's "nothing to report" reply, which clients hide.
         attachmentOnlyMessage (bool): Whether this user message was sent as attachments with no typed text; `text` is then the server-built list of the attachment filenames, which the chat shows as attachment chips only.
         backgroundWake (dict): Cloud CLI conversations only. Set on a user message the client sent to resume the agent for finished background tasks: `tasks` with each task's id, label, exit code, runtime and kind, so a transcript renders the message as task notices rather than as the person speaking.
+        taskMessageReceipt (dict): Cloud CLI only. The task and message IDs for a turn addressed directly to a subagent.
         midTurn (bool): Set on a user message the agent took into a turn that was still running (a message queued while it worked, or a background wake). The bot messages around it are one turn: only the last one carries the turn's whole spend.
         queuedMessageIds (list): With `mid_turn`: the client-side ids of the queued messages this message delivered, so a client that was away when the turn ended knows which of its queued messages went.
         messageIndex (int): The index of the message in the conversation
@@ -88,6 +89,7 @@ class DeploymentConversationEvent(AbstractApiClass):
         isNoopReply=None,
         attachmentOnlyMessage=None,
         backgroundWake=None,
+        taskMessageReceipt=None,
         midTurn=None,
         queuedMessageIds=None,
         messageIndex=None,
@@ -155,6 +157,7 @@ class DeploymentConversationEvent(AbstractApiClass):
         self.is_noop_reply = isNoopReply
         self.attachment_only_message = attachmentOnlyMessage
         self.background_wake = backgroundWake
+        self.task_message_receipt = taskMessageReceipt
         self.mid_turn = midTurn
         self.queued_message_ids = queuedMessageIds
         self.message_index = messageIndex
@@ -224,6 +227,7 @@ class DeploymentConversationEvent(AbstractApiClass):
             f'is_noop_reply': repr(self.is_noop_reply),
             f'attachment_only_message': repr(self.attachment_only_message),
             f'background_wake': repr(self.background_wake),
+            f'task_message_receipt': repr(self.task_message_receipt),
             f'mid_turn': repr(self.mid_turn),
             f'queued_message_ids': repr(self.queued_message_ids),
             f'message_index': repr(self.message_index),
@@ -308,6 +312,7 @@ class DeploymentConversationEvent(AbstractApiClass):
             'is_noop_reply': self.is_noop_reply,
             'attachment_only_message': self.attachment_only_message,
             'background_wake': self.background_wake,
+            'task_message_receipt': self.task_message_receipt,
             'mid_turn': self.mid_turn,
             'queued_message_ids': self.queued_message_ids,
             'message_index': self.message_index,

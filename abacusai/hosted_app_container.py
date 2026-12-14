@@ -33,8 +33,10 @@ class HostedAppContainer(AbstractApiClass):
         isThrottled (bool): Whether the app was stopped due to excessive resource usage
         scDeployedUrls (list): Live deployed URLs of a supercomputer conversation (tracked in conversation metadata)
         hasSupportAgent (bool): Whether this app has a support agent linked
-        appAccessOnly (bool): The app is listed only because the caller can load a deployment of it, not through any of its conversations; its hostnames are then just the ones they can open, and the row carries only name, the three ids, artifact_type, the timestamps, hostnames (hostname, deployment_tag, access_level, can_view_analytics, published_at), deployed_status, access_level, is_throttled, project_metadata, app_access_only and can_edit
+        appAccessOnly (bool): The app is listed only because the caller can load a deployment of it, not through any of its conversations; its hostnames are then just the ones they can open, and the row carries only name, the three ids, artifact_type, the timestamps, hostnames (hostname, deployment_tag, access_level, can_view_analytics, published_at), deployed_status, access_level, is_throttled, project_metadata, app_access_only, can_edit, and developers and can_manage_developers (empty, false)
         canEdit (bool): Whether the caller passes the app's edit gate (rename, fork, memory, stop, deploy): owner, admin, editor, or a project/task/org-wide edit grant
+        developers (list[dict]): The users ({user_id, name, email}) and user groups ({user_group_id, name}) holding EDIT on the app's first chat, its owner aside; empty unless the caller may manage that chat's sharing
+        canManageDevelopers (bool): Whether the caller may change the developers (_setHostedAppDevelopers), by the chat share dialog's rule: the owner of the app's first chat or an admin who can open it
         versionCount (int): Number of saved versions (distinct checkpoints) of the app
         previewImageUrl (str): Screenshot of the newest checkpoint that captured one, for tiling the app in listings
     """
@@ -70,6 +72,8 @@ class HostedAppContainer(AbstractApiClass):
         hasSupportAgent=None,
         appAccessOnly=None,
         canEdit=None,
+        developers=None,
+        canManageDevelopers=None,
         versionCount=None,
         previewImageUrl=None,
     ):
@@ -102,6 +106,8 @@ class HostedAppContainer(AbstractApiClass):
         self.has_support_agent = hasSupportAgent
         self.app_access_only = appAccessOnly
         self.can_edit = canEdit
+        self.developers = developers
+        self.can_manage_developers = canManageDevelopers
         self.version_count = versionCount
         self.preview_image_url = previewImageUrl
         self.deprecated_keys = {}
@@ -136,6 +142,8 @@ class HostedAppContainer(AbstractApiClass):
             f'has_support_agent': repr(self.has_support_agent),
             f'app_access_only': repr(self.app_access_only),
             f'can_edit': repr(self.can_edit),
+            f'developers': repr(self.developers),
+            f'can_manage_developers': repr(self.can_manage_developers),
             f'version_count': repr(self.version_count),
             f'preview_image_url': repr(self.preview_image_url),
         }
@@ -185,6 +193,8 @@ class HostedAppContainer(AbstractApiClass):
             'has_support_agent': self.has_support_agent,
             'app_access_only': self.app_access_only,
             'can_edit': self.can_edit,
+            'developers': self.developers,
+            'can_manage_developers': self.can_manage_developers,
             'version_count': self.version_count,
             'preview_image_url': self.preview_image_url,
         }

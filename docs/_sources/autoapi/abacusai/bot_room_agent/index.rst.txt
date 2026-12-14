@@ -1,0 +1,92 @@
+abacusai.bot_room_agent
+=======================
+
+.. py:module:: abacusai.bot_room_agent
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.bot_room_agent.BotRoomAgent
+
+
+Module Contents
+---------------
+
+.. py:class:: BotRoomAgent(client, botId=None, name=None, lifecycle=None, deploymentConversationId=None, state=None, waitingForBotId=None, requestId=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   An agent in a room, with its conversation for that room
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param botId: The agent.
+   :type botId: str
+   :param name: The agent's name.
+   :type name: str
+   :param lifecycle: The agent's lifecycle (ACTIVE or ARCHIVED).
+   :type lifecycle: str
+   :param deploymentConversationId: The agent's room chat: its own conversation for this room.
+   :type deploymentConversationId: str
+   :param state: Where it stands on the latest message sent to it: WORKING, WAITING, PASSED, REPLIED, or empty before any.
+   :type state: str
+   :param waitingForBotId: The agent it waits for, when WAITING.
+   :type waitingForBotId: str
+   :param requestId: The request of its running turn, when WORKING and the turn has started: its stream is joined with it.
+   :type requestId: str
+
+
+   .. py:attribute:: bot_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: lifecycle
+      :value: None
+
+
+
+   .. py:attribute:: deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: state
+      :value: None
+
+
+
+   .. py:attribute:: waiting_for_bot_id
+      :value: None
+
+
+
+   .. py:attribute:: request_id
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

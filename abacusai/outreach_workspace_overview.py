@@ -16,7 +16,7 @@ class OutreachWorkspaceOverview(AbstractApiClass):
         canSync (bool): Whether the workspace has something a sync can copy (a connected CRM).
         dataGaps (list): The questions on what the data is still missing after the first sync, while the user has not been through them: id, title, why, question, tools ({type, name} that can be connected). Empty otherwise.
         syncProgress (list): The steps of the newest sync: id, label, status (done, running, pending, failed).
-        databaseReady (bool): Whether the workspace database is set up.
+        databaseReady (bool): Whether the workspace database is set up; null when none was asked for (a company made on the Sales Agent's free start: its first sync asks for one).
         setupStatus (str): Where a new company's setup stands (its database, its tools' sign-ins, its first sync being started): running, or failed when it stopped part way. Not set once it is done.
         syncing (bool): Whether a sync is running now.
         lastRun (dict): The newest sync run: status, error, startedAt, finishedAt, promotedAt, rowCounts.

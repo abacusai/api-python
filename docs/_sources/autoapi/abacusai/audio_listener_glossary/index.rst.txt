@@ -1,0 +1,71 @@
+abacusai.audio_listener_glossary
+================================
+
+.. py:module:: abacusai.audio_listener_glossary
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.audio_listener_glossary.AudioListenerGlossary
+
+
+Module Contents
+---------------
+
+.. py:class:: AudioListenerGlossary(client, terms=None, autoAdd=None, maxTerms=None, maxTermChars=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The organization's Listener glossary: its own names and terms, which its sessions' transcripts and summaries spell as listed.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param terms: The organization's terms, oldest first.
+   :type terms: list
+   :param autoAdd: Whether this user's sessions may add terms to the glossary when they end.
+   :type autoAdd: bool
+   :param maxTerms: The most terms the glossary holds.
+   :type maxTerms: int
+   :param maxTermChars: The most characters a term may have.
+   :type maxTermChars: int
+
+
+   .. py:attribute:: terms
+      :value: None
+
+
+
+   .. py:attribute:: auto_add
+      :value: None
+
+
+
+   .. py:attribute:: max_terms
+      :value: None
+
+
+
+   .. py:attribute:: max_term_chars
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

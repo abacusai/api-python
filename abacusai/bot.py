@@ -12,6 +12,11 @@ class Bot(AbstractApiClass):
         isOwner (bool): Whether the caller owns the agent; False for a teammate's agent shared with the caller (via its conversation).
         canEdit (bool): Whether the caller may edit, delete and re-share the agent (the owner, a teammate shared with the editor role, or any teammate with conversation access to the agent's project).
         ownerEmail (str): The owner's email; shared agents in _listBots only.
+        shareScope (str): Who the agent is shared with as an AI TeamMate: ONLY_ME, PEOPLE (specific people / groups) or ORG (everyone at the organization).
+        shareRole (str): The caller's role on the agent: OWNER, EDIT (Can edit) or VIEW (Can chat).
+        sharedBy (str): The owner's name (else email) when the caller is not the owner.
+        memberCount (int): How many people and groups the agent is shared with (the organization itself not counted).
+        opened (bool): Whether the caller has a chat with the agent: always for the owner; for a team member once _openBotChat made their private one (deployment_conversation_id is then that chat's, else None).
         name (str): The name of the bot.
         description (str): The description of the bot.
         instructions (str): The user-provided instructions/persona for the bot.
@@ -61,6 +66,11 @@ class Bot(AbstractApiClass):
         isOwner=None,
         canEdit=None,
         ownerEmail=None,
+        shareScope=None,
+        shareRole=None,
+        sharedBy=None,
+        memberCount=None,
+        opened=None,
         name=None,
         description=None,
         instructions=None,
@@ -107,6 +117,11 @@ class Bot(AbstractApiClass):
         self.is_owner = isOwner
         self.can_edit = canEdit
         self.owner_email = ownerEmail
+        self.share_scope = shareScope
+        self.share_role = shareRole
+        self.shared_by = sharedBy
+        self.member_count = memberCount
+        self.opened = opened
         self.name = name
         self.description = description
         self.instructions = instructions
@@ -155,6 +170,11 @@ class Bot(AbstractApiClass):
             f'is_owner': repr(self.is_owner),
             f'can_edit': repr(self.can_edit),
             f'owner_email': repr(self.owner_email),
+            f'share_scope': repr(self.share_scope),
+            f'share_role': repr(self.share_role),
+            f'shared_by': repr(self.shared_by),
+            f'member_count': repr(self.member_count),
+            f'opened': repr(self.opened),
             f'name': repr(self.name),
             f'description': repr(self.description),
             f'instructions': repr(self.instructions),
@@ -218,6 +238,11 @@ class Bot(AbstractApiClass):
             'is_owner': self.is_owner,
             'can_edit': self.can_edit,
             'owner_email': self.owner_email,
+            'share_scope': self.share_scope,
+            'share_role': self.share_role,
+            'shared_by': self.shared_by,
+            'member_count': self.member_count,
+            'opened': self.opened,
             'name': self.name,
             'description': self.description,
             'instructions': self.instructions,

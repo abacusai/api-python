@@ -1,0 +1,106 @@
+abacusai.bot_room_event
+=======================
+
+.. py:module:: abacusai.bot_room_event
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.bot_room_event.BotRoomEvent
+
+
+Module Contents
+---------------
+
+.. py:class:: BotRoomEvent(client, messageIndex=None, kind=None, text=None, createdAt=None, botId=None, name=None, to=None, forBotId=None, lost=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   One line of a room: the person's message, or an agent's reply, wait or pass
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param messageIndex: Its position in the room.
+   :type messageIndex: int
+   :param kind: message, reply, wait, pass or stopped.
+   :type kind: str
+   :param text: The message or the reply; empty for a wait or a pass.
+   :type text: str
+   :param createdAt: When it was written.
+   :type createdAt: str
+   :param botId: The agent it is from; absent on the person's message.
+   :type botId: str
+   :param name: That agent's name.
+   :type name: str
+   :param to: The agents a message was sent to.
+   :type to: list
+   :param forBotId: The agent a wait is for.
+   :type forBotId: str
+   :param lost: On a pass, whether the agent's turn never started or was lost.
+   :type lost: bool
+
+
+   .. py:attribute:: message_index
+      :value: None
+
+
+
+   .. py:attribute:: kind
+      :value: None
+
+
+
+   .. py:attribute:: text
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: bot_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: to
+      :value: None
+
+
+
+   .. py:attribute:: for_bot_id
+      :value: None
+
+
+
+   .. py:attribute:: lost
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

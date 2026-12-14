@@ -1,0 +1,92 @@
+abacusai.audio_listener_notice
+==============================
+
+.. py:module:: abacusai.audio_listener_notice
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.audio_listener_notice.AudioListenerNotice
+
+
+Module Contents
+---------------
+
+.. py:class:: AudioListenerNotice(client, status=None, kind=None, reason=None, channel=None, message=None, atMs=None, hold=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   What became of a note a Listener session posts in its meeting's chat.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param status: sent or not_sent.
+   :type status: str
+   :param kind: Which note: start, pause or stop.
+   :type kind: str
+   :param reason: Why it was not sent: off, no_meeting, unsupported_app, not_now, meeting_changed, confirm (asks the user first), not_started (a pause or stop note before the start one was posted), superseded (a change older than the newest one asked about), not_connected, needs_permission, reconnect, app_off, meeting_not_found, not_in_chat or failed.
+   :type reason: str
+   :param channel: Where it went, or was tried (teams_chat); absent when no channel fits the meeting.
+   :type channel: str
+   :param message: The note itself, for the user to copy when it was not sent.
+   :type message: str
+   :param atMs: When it was sent or tried.
+   :type atMs: int
+   :param hold: The organization requires this start note and it was not posted: the client keeps the session paused until it is (a resume asks again).
+   :type hold: bool
+
+
+   .. py:attribute:: status
+      :value: None
+
+
+
+   .. py:attribute:: kind
+      :value: None
+
+
+
+   .. py:attribute:: reason
+      :value: None
+
+
+
+   .. py:attribute:: channel
+      :value: None
+
+
+
+   .. py:attribute:: message
+      :value: None
+
+
+
+   .. py:attribute:: at_ms
+      :value: None
+
+
+
+   .. py:attribute:: hold
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

@@ -13,6 +13,7 @@ class AudioListenerExportSettings(AbstractApiClass):
         chatllmProjectId (id): The Project transcripts are added to, when the destination is CHATLLM_PROJECT.
         isOrgEnabled (bool): Whether the organization allows transcript export at all.
         isWebChatEnabled (bool): Whether the organization allows continuing a session as a chat on the web.
+        isAgentHandoffEnabled (bool): Whether the organization allows continuing a session, or doing one of its action items, in an Agent chat.
         format (str): The file a connector destination gets: md, pdf, docx, json, or google_doc (Google Drive only). A Project always gets Markdown.
     """
 
@@ -25,6 +26,7 @@ class AudioListenerExportSettings(AbstractApiClass):
         chatllmProjectId=None,
         isOrgEnabled=None,
         isWebChatEnabled=None,
+        isAgentHandoffEnabled=None,
         format=None,
     ):
         super().__init__(client, None)
@@ -34,6 +36,7 @@ class AudioListenerExportSettings(AbstractApiClass):
         self.chatllm_project_id = chatllmProjectId
         self.is_org_enabled = isOrgEnabled
         self.is_web_chat_enabled = isWebChatEnabled
+        self.is_agent_handoff_enabled = isAgentHandoffEnabled
         self.format = format
         self.deprecated_keys = {}
 
@@ -45,6 +48,7 @@ class AudioListenerExportSettings(AbstractApiClass):
             f'chatllm_project_id': repr(self.chatllm_project_id),
             f'is_org_enabled': repr(self.is_org_enabled),
             f'is_web_chat_enabled': repr(self.is_web_chat_enabled),
+            f'is_agent_handoff_enabled': repr(self.is_agent_handoff_enabled),
             f'format': repr(self.format),
         }
         class_name = "AudioListenerExportSettings"
@@ -71,6 +75,7 @@ class AudioListenerExportSettings(AbstractApiClass):
             'chatllm_project_id': self.chatllm_project_id,
             'is_org_enabled': self.is_org_enabled,
             'is_web_chat_enabled': self.is_web_chat_enabled,
+            'is_agent_handoff_enabled': self.is_agent_handoff_enabled,
             'format': self.format,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: Bot(client, botId=None, ownerUserId=None, isOwner=None, canEdit=None, ownerEmail=None, name=None, description=None, instructions=None, personality=None, memory=None, avatar=None, status=None, lifecycle=None, role=None, deploymentConversationId=None, chatllmProjectId=None, externalApplicationId=None, lastMessagePreview=None, lastMessageAt=None, unreadCount=None, createdAt=None, schedule=None, template=None, tasks=None, numTasks=None, taskPreviews=None, numScheduledTasks=None, channels=None, channelNames=None, learnedPersonality=None, learnedInstructions=None, profileHistory=None, selfReview=None, playbooks=None, proactiveBudget=None, chattyGreetings=None, voiceReplies=None, quietHours=None, agentNetwork=None, pushNotificationsEnabled=None, taskEffort=None, timezone=None, workHours=None, channelHandle=None)
+.. py:class:: Bot(client, botId=None, ownerUserId=None, isOwner=None, canEdit=None, ownerEmail=None, shareScope=None, shareRole=None, sharedBy=None, memberCount=None, opened=None, name=None, description=None, instructions=None, personality=None, memory=None, avatar=None, status=None, lifecycle=None, role=None, deploymentConversationId=None, chatllmProjectId=None, externalApplicationId=None, lastMessagePreview=None, lastMessageAt=None, unreadCount=None, createdAt=None, schedule=None, template=None, tasks=None, numTasks=None, taskPreviews=None, numScheduledTasks=None, channels=None, channelNames=None, learnedPersonality=None, learnedInstructions=None, profileHistory=None, selfReview=None, playbooks=None, proactiveBudget=None, chattyGreetings=None, voiceReplies=None, quietHours=None, agentNetwork=None, pushNotificationsEnabled=None, taskEffort=None, timezone=None, workHours=None, channelHandle=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -34,6 +34,16 @@ Module Contents
    :type canEdit: bool
    :param ownerEmail: The owner's email; shared agents in _listBots only.
    :type ownerEmail: str
+   :param shareScope: Who the agent is shared with as an AI TeamMate: ONLY_ME, PEOPLE (specific people / groups) or ORG (everyone at the organization).
+   :type shareScope: str
+   :param shareRole: The caller's role on the agent: OWNER, EDIT (Can edit) or VIEW (Can chat).
+   :type shareRole: str
+   :param sharedBy: The owner's name (else email) when the caller is not the owner.
+   :type sharedBy: str
+   :param memberCount: How many people and groups the agent is shared with (the organization itself not counted).
+   :type memberCount: int
+   :param opened: Whether the caller has a chat with the agent: always for the owner; for a team member once _openBotChat made their private one (deployment_conversation_id is then that chat's, else None).
+   :type opened: bool
    :param name: The name of the bot.
    :type name: str
    :param description: The description of the bot.
@@ -135,6 +145,31 @@ Module Contents
 
 
    .. py:attribute:: owner_email
+      :value: None
+
+
+
+   .. py:attribute:: share_scope
+      :value: None
+
+
+
+   .. py:attribute:: share_role
+      :value: None
+
+
+
+   .. py:attribute:: shared_by
+      :value: None
+
+
+
+   .. py:attribute:: member_count
+      :value: None
+
+
+
+   .. py:attribute:: opened
       :value: None
 
 

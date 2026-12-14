@@ -13,6 +13,7 @@ class AppSecret(AbstractApiClass):
         createdByEmail (str): Who created it.
         updatedByEmail (str): Who last changed a value.
         webAppProjectIds (list): The web app projects it is attached to.
+        hasDevelopmentValue (bool): Whether a development value is set for preview and the agent; like the production value, it is never read back.
     """
 
     def __init__(
@@ -24,6 +25,7 @@ class AppSecret(AbstractApiClass):
         createdByEmail=None,
         updatedByEmail=None,
         webAppProjectIds=None,
+        hasDevelopmentValue=None,
     ):
         super().__init__(client, None)
         self.name = name
@@ -32,6 +34,7 @@ class AppSecret(AbstractApiClass):
         self.created_by_email = createdByEmail
         self.updated_by_email = updatedByEmail
         self.web_app_project_ids = webAppProjectIds
+        self.has_development_value = hasDevelopmentValue
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -42,6 +45,7 @@ class AppSecret(AbstractApiClass):
             f'created_by_email': repr(self.created_by_email),
             f'updated_by_email': repr(self.updated_by_email),
             f'web_app_project_ids': repr(self.web_app_project_ids),
+            f'has_development_value': repr(self.has_development_value),
         }
         class_name = "AppSecret"
         repr_str = ',\n  '.join(
@@ -67,5 +71,6 @@ class AppSecret(AbstractApiClass):
             'created_by_email': self.created_by_email,
             'updated_by_email': self.updated_by_email,
             'web_app_project_ids': self.web_app_project_ids,
+            'has_development_value': self.has_development_value,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

@@ -1,0 +1,55 @@
+abacusai.remote_control_conversation_page
+=========================================
+
+.. py:module:: abacusai.remote_control_conversation_page
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.remote_control_conversation_page.RemoteControlConversationPage
+
+
+Module Contents
+---------------
+
+.. py:class:: RemoteControlConversationPage(client, nextCursor=None, conversations={})
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   One page of the conversations a user's desktops turned on for Remote Control.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param nextCursor: Pass it as cursor for the next page; absent on the last page.
+   :type nextCursor: str
+   :param conversations: The conversations on this page, most recently active first.
+   :type conversations: RemoteControlConversation
+
+
+   .. py:attribute:: next_cursor
+      :value: None
+
+
+
+   .. py:attribute:: conversations
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

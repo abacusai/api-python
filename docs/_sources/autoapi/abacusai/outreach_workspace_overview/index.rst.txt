@@ -42,7 +42,7 @@ Module Contents
    :type dataGaps: list
    :param syncProgress: The steps of the newest sync: id, label, status (done, running, pending, failed).
    :type syncProgress: list
-   :param databaseReady: Whether the workspace database is set up.
+   :param databaseReady: Whether the workspace database is set up; null when none was asked for (a company made on the Sales Agent's free start: its first sync asks for one).
    :type databaseReady: bool
    :param setupStatus: Where a new company's setup stands (its database, its tools' sign-ins, its first sync being started): running, or failed when it stopped part way. Not set once it is done.
    :type setupStatus: str

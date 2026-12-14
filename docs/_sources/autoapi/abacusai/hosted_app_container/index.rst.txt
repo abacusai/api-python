@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: HostedAppContainer(client, deploymentConversationId=None, name=None, userId=None, email=None, ownerRemoved=None, createdAt=None, updatedAt=None, isDeployable=None, deployedStatus=None, accessLevel=None, hostnames=None, llmArtifactId=None, artifactType=None, deployedLlmArtifactId=None, hasDatabase=None, hasStorage=None, webAppProjectId=None, parentConversationId=None, appllmBranch=None, branches=None, projectMetadata=None, memoryGb=None, domainAliases=None, isThrottled=None, scDeployedUrls=None, hasSupportAgent=None, appAccessOnly=None, canEdit=None, versionCount=None, previewImageUrl=None)
+.. py:class:: HostedAppContainer(client, deploymentConversationId=None, name=None, userId=None, email=None, ownerRemoved=None, createdAt=None, updatedAt=None, isDeployable=None, deployedStatus=None, accessLevel=None, hostnames=None, llmArtifactId=None, artifactType=None, deployedLlmArtifactId=None, hasDatabase=None, hasStorage=None, webAppProjectId=None, parentConversationId=None, appllmBranch=None, branches=None, projectMetadata=None, memoryGb=None, domainAliases=None, isThrottled=None, scDeployedUrls=None, hasSupportAgent=None, appAccessOnly=None, canEdit=None, developers=None, canManageDevelopers=None, versionCount=None, previewImageUrl=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -76,10 +76,14 @@ Module Contents
    :type scDeployedUrls: list
    :param hasSupportAgent: Whether this app has a support agent linked
    :type hasSupportAgent: bool
-   :param appAccessOnly: The app is listed only because the caller can load a deployment of it, not through any of its conversations; its hostnames are then just the ones they can open, and the row carries only name, the three ids, artifact_type, the timestamps, hostnames (hostname, deployment_tag, access_level, can_view_analytics, published_at), deployed_status, access_level, is_throttled, project_metadata, app_access_only and can_edit
+   :param appAccessOnly: The app is listed only because the caller can load a deployment of it, not through any of its conversations; its hostnames are then just the ones they can open, and the row carries only name, the three ids, artifact_type, the timestamps, hostnames (hostname, deployment_tag, access_level, can_view_analytics, published_at), deployed_status, access_level, is_throttled, project_metadata, app_access_only, can_edit, and developers and can_manage_developers (empty, false)
    :type appAccessOnly: bool
    :param canEdit: Whether the caller passes the app's edit gate (rename, fork, memory, stop, deploy): owner, admin, editor, or a project/task/org-wide edit grant
    :type canEdit: bool
+   :param developers: The users ({user_id, name, email}) and user groups ({user_group_id, name}) holding EDIT on the app's first chat, its owner aside; empty unless the caller may manage that chat's sharing
+   :type developers: list[dict]
+   :param canManageDevelopers: Whether the caller may change the developers (_setHostedAppDevelopers), by the chat share dialog's rule: the owner of the app's first chat or an admin who can open it
+   :type canManageDevelopers: bool
    :param versionCount: Number of saved versions (distinct checkpoints) of the app
    :type versionCount: int
    :param previewImageUrl: Screenshot of the newest checkpoint that captured one, for tiling the app in listings
@@ -222,6 +226,16 @@ Module Contents
 
 
    .. py:attribute:: can_edit
+      :value: None
+
+
+
+   .. py:attribute:: developers
+      :value: None
+
+
+
+   .. py:attribute:: can_manage_developers
       :value: None
 
 

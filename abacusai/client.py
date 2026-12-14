@@ -738,7 +738,7 @@ class BaseApiClient:
         skip_version_check (bool): If true, will skip checking the server's current API version on initializing the client
     """
 
-    client_version = '1.4.125'
+    client_version = '1.4.126'
 
     def __init__(
         self,
@@ -4024,7 +4024,10 @@ class ReadOnlyClient(BaseApiClient):
         )
 
     def list_external_applications(self) -> List[ExternalApplication]:
-        """Lists External Applications in an organization.
+        """Lists External Applications in an organization. An API key limited to projects and deployments gets only the ones on
+
+        deployments inside its limit.
+
 
         Returns:
             list[ExternalApplication]: List of External Applications."""
@@ -6934,6 +6937,10 @@ class ApiClient(ReadOnlyClient):
 
     def send_email(self, email: str, subject: str, body: str, is_html: bool = False, attachments: None = None):
         """Send an email to the specified email address with provided subject and contents.
+
+        An organization with no payment method that pays for Abacus AI Voice by plan may email only the message addresses of its
+        phone numbers, up to a daily limit.
+
 
         Args:
             email (str): The email address to send the email to.
@@ -11225,10 +11232,10 @@ class ApiClient(ReadOnlyClient):
         """Returns a prediction for Predictive Modeling
 
         Args:
-            deployment_token (str): A deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website.
+            deployment_token (str): A deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique identifier for a deployment created under the project.
             query_data (dict): A dictionary where the key is the column name (e.g. a column with name 'user_id' in the dataset) mapped to the column mapping USER_ID that uniquely identifies the entity against which a prediction is performed, and the value is the unique value of the same entity."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predict',
             'POST',
@@ -11241,10 +11248,10 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of predictions for predictive modeling.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier for a deployment created under the project.
             query_data (list): A list of dictionaries, where the 'key' is the column name (e.g. a column with name 'user_id' in the dataset) mapped to the column mapping USER_ID that uniquely identifies the entity against which a prediction is performed, and the 'value' is the unique value of the same entity."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictMultiple',
             'POST',
@@ -12518,7 +12525,7 @@ class ApiClient(ReadOnlyClient):
         """Executes a deployed AI agent function using the arguments as keyword arguments to the agent execute function.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Pass None to call with an API key alone: the key's organization must own the deployment and its user must have access to the deployment's app.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             arguments (list): Positional arguments to the agent execute function.
             keyword_arguments (dict): A dictionary where each 'key' represents the paramter name and its corresponding 'value' represents the value of that parameter for the agent execute function."""
@@ -12579,7 +12586,7 @@ class ApiClient(ReadOnlyClient):
         """Executes a deployed AI agent function using the arguments as keyword arguments to the agent execute function.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Pass None to call with an API key alone: the key's organization must own the deployment and its user must have access to the deployment's app.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             arguments (list): Positional arguments to the agent execute function.
             keyword_arguments (dict): A dictionary where each 'key' represents the paramter name and its corresponding 'value' represents the value of that parameter for the agent execute function.
@@ -12701,7 +12708,7 @@ class ApiClient(ReadOnlyClient):
         """Executes a deployed AI agent function with binary data as inputs.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Pass None to call with an API key alone: the key's organization must own the deployment and its user must have access to the deployment's app.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             arguments (list): Positional arguments to the agent execute function.
             keyword_arguments (dict): A dictionary where each 'key' represents the parameter name and its corresponding 'value' represents the value of that parameter for the agent execute function.
@@ -12711,7 +12718,7 @@ class ApiClient(ReadOnlyClient):
 
         Returns:
             AgentDataExecutionResult: The result of the agent execution"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'executeAgentWithBinaryData',
             'POST',

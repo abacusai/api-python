@@ -8,7 +8,7 @@ class OutreachRecords(AbstractApiClass):
     Args:
         client (ApiClient): An authenticated API Client instance
         accounts (list): The companies people were found at: id, name, website, industry, size, status, onDoNotContact, lastActivityAt.
-        people (list): The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log.
+        people (list): The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log, sampleEmail (subject, body); a lead hidden on the Sales Agent's free start has masked and teaser instead of who they are.
         sequences (list): The sequences with their steps and sending settings.
         enrollments (list): Who is in which sequence, at which step, and why paused or stopped.
         activities (list): Steps (waiting, scheduled, sent, cancelled) and replies with their kind and outcome.

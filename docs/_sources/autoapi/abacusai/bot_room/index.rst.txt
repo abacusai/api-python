@@ -1,0 +1,74 @@
+abacusai.bot_room
+=================
+
+.. py:module:: abacusai.bot_room
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.bot_room.BotRoom
+
+
+Module Contents
+---------------
+
+.. py:class:: BotRoom(client, deploymentConversationId=None, name=None, hasEarlier=None, agents={}, events={})
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A group chat (room) with several of the caller's own personal agents
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param deploymentConversationId: The room's own conversation.
+   :type deploymentConversationId: str
+   :param name: The room's name.
+   :type name: str
+   :param hasEarlier: Whether the room has lines older than that page.
+   :type hasEarlier: bool
+   :param agents: The room's agents, in the order they joined.
+   :type agents: BotRoomAgent
+   :param events: A page of the room's lines, oldest first, when the room itself was asked for.
+   :type events: BotRoomEvent
+
+
+   .. py:attribute:: deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: has_earlier
+      :value: None
+
+
+
+   .. py:attribute:: agents
+
+
+   .. py:attribute:: events
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

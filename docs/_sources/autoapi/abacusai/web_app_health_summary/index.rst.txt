@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: WebAppHealthSummary(client, webAppProjectId=None, selfHealingEnabled=None, selfHealingIntervalHours=None, lastSecurityScanAt=None, securityScanOnDeploy=None, securityScanIntervalHours=None)
+.. py:class:: WebAppHealthSummary(client, webAppProjectId=None, selfHealingEnabled=None, selfHealingIntervalHours=None, lastSecurityScanAt=None, securityScanOnDeploy=None, securityScanIntervalHours=None, appReviewSelected=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -36,6 +36,8 @@ Module Contents
    :type securityScanOnDeploy: bool
    :param securityScanIntervalHours: Hours after a scan before a deploy scans the app again; 0 scans after every deploy. Omitted like security_scan_on_deploy.
    :type securityScanIntervalHours: int
+   :param appReviewSelected: Whether the app is switched on for app review. Omitted unless the caller is an admin of an organization app review is available to.
+   :type appReviewSelected: bool
 
 
    .. py:attribute:: web_app_project_id
@@ -64,6 +66,11 @@ Module Contents
 
 
    .. py:attribute:: security_scan_interval_hours
+      :value: None
+
+
+
+   .. py:attribute:: app_review_selected
       :value: None
 
 

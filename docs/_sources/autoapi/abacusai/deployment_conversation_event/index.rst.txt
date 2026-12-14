@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, followUpOffer=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, midTurn=None, queuedMessageIds=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
+.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, followUpOffer=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, taskMessageReceipt=None, midTurn=None, queuedMessageIds=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -32,9 +32,9 @@ Module Contents
    :type timestamp: str
    :param isDaemonResumeReply: Daemon task conversations only. Whether this user message is a reply to a run's request_user_input (rendered as a normal chat message instead of a task run block).
    :type isDaemonResumeReply: bool
-   :param isTriggered: Whether this user message was injected by the scheduler to resume a paused conversation (e.g. a wait-for-condition check), rather than typed by the user.
+   :param isTriggered: Whether this user message was sent by the server rather than typed by the user; with no trigger_source, the scheduler's prompt resuming a paused conversation (e.g. a wait-for-condition check).
    :type isTriggered: bool
-   :param triggerSource: For a server-started user message, what started it (collaborator comments picked up by the agent, or a personal agent's delegated brief with `type` bot_delegation and the brief as `task`).
+   :param triggerSource: For a server-started user message, what started it (collaborator comments picked up by the agent, a personal agent's delegated brief with `type` bot_delegation and the brief as `task`, or for a turn a feature such as autofix or self-healing started, `type` naming it).
    :type triggerSource: dict
    :param agentTaskId: Personal agent conversations only. On a bot message posting a delegated run's result, the run's task id (the run card it belongs to).
    :type agentTaskId: str
@@ -46,6 +46,8 @@ Module Contents
    :type attachmentOnlyMessage: bool
    :param backgroundWake: Cloud CLI conversations only. Set on a user message the client sent to resume the agent for finished background tasks: `tasks` with each task's id, label, exit code, runtime and kind, so a transcript renders the message as task notices rather than as the person speaking.
    :type backgroundWake: dict
+   :param taskMessageReceipt: Cloud CLI only. The task and message IDs for a turn addressed directly to a subagent.
+   :type taskMessageReceipt: dict
    :param midTurn: Set on a user message the agent took into a turn that was still running (a message queued while it worked, or a background wake). The bot messages around it are one turn: only the last one carries the turn's whole spend.
    :type midTurn: bool
    :param queuedMessageIds: With `mid_turn`: the client-side ids of the queued messages this message delivered, so a client that was away when the turn ended knows which of its queued messages went.
@@ -207,6 +209,11 @@ Module Contents
 
 
    .. py:attribute:: background_wake
+      :value: None
+
+
+
+   .. py:attribute:: task_message_receipt
       :value: None
 
 

@@ -1,0 +1,78 @@
+abacusai.audio_listener_notice_settings
+=======================================
+
+.. py:module:: abacusai.audio_listener_notice_settings
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.audio_listener_notice_settings.AudioListenerNoticeSettings
+
+
+Module Contents
+---------------
+
+.. py:class:: AudioListenerNoticeSettings(client, enabled=None, required=None, notes=None, channels=None, admin=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The notes a Listener session posts in its meeting's chat to tell the others when notes start being taken, pause and stop: the organization's setting, which its admins change.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param enabled: Whether the organization's sessions post any note. Off until an admin turns the notes on.
+   :type enabled: bool
+   :param required: Whether a session in a meeting whose chat can be told stays paused until its start note is posted there. The note is then posted without asking the user first.
+   :type required: bool
+   :param notes: Per note (start, which a resume posts again, pause and stop): whether it is posted (enabled) and its words (message).
+   :type notes: dict
+   :param channels: Per meeting app that can carry the notes (teams): the connector to connect (service), the scopes to ask it for (scopes) and whether the user's connection can post today (ready). Only when asked for.
+   :type channels: dict
+   :param admin: Only for an admin: the setting as stored, to change it. enabled (the notes at all), required (a session waits for its start note), notes (per note: its own switch enabled, its words message, '' for the default, and the default words default) and limit (the most characters a note may have).
+   :type admin: dict
+
+
+   .. py:attribute:: enabled
+      :value: None
+
+
+
+   .. py:attribute:: required
+      :value: None
+
+
+
+   .. py:attribute:: notes
+      :value: None
+
+
+
+   .. py:attribute:: channels
+      :value: None
+
+
+
+   .. py:attribute:: admin
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

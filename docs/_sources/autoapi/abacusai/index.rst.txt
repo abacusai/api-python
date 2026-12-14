@@ -44,10 +44,13 @@ Submodules
    /autoapi/abacusai/audio_listener_carry_over/index
    /autoapi/abacusai/audio_listener_desktop_link/index
    /autoapi/abacusai/audio_listener_export_settings/index
+   /autoapi/abacusai/audio_listener_glossary/index
    /autoapi/abacusai/audio_listener_meeting_brief/index
    /autoapi/abacusai/audio_listener_meeting_session_page/index
    /autoapi/abacusai/audio_listener_meeting_sessions/index
    /autoapi/abacusai/audio_listener_meeting_template/index
+   /autoapi/abacusai/audio_listener_notice/index
+   /autoapi/abacusai/audio_listener_notice_settings/index
    /autoapi/abacusai/audio_listener_screen/index
    /autoapi/abacusai/audio_listener_screens/index
    /autoapi/abacusai/audio_listener_search_term/index
@@ -74,8 +77,12 @@ Submodules
    /autoapi/abacusai/bot_agent_template/index
    /autoapi/abacusai/bot_agent_template_routine/index
    /autoapi/abacusai/bot_channel_options/index
+   /autoapi/abacusai/bot_chat/index
    /autoapi/abacusai/bot_creation_block/index
    /autoapi/abacusai/bot_info/index
+   /autoapi/abacusai/bot_room/index
+   /autoapi/abacusai/bot_room_agent/index
+   /autoapi/abacusai/bot_room_event/index
    /autoapi/abacusai/bot_routine_catalog/index
    /autoapi/abacusai/bot_template_catalog/index
    /autoapi/abacusai/categorical_range_violation/index
@@ -343,6 +350,8 @@ Submodules
    /autoapi/abacusai/refresh_schedule/index
    /autoapi/abacusai/regenerate_llm_external_application/index
    /autoapi/abacusai/regenerate_llm_option/index
+   /autoapi/abacusai/remote_control_conversation/index
+   /autoapi/abacusai/remote_control_conversation_page/index
    /autoapi/abacusai/resolved_feature_group_template/index
    /autoapi/abacusai/return_class/index
    /autoapi/abacusai/routing_action/index
@@ -707,10 +716,13 @@ Classes
    abacusai.AudioListenerCarryOver
    abacusai.AudioListenerDesktopLink
    abacusai.AudioListenerExportSettings
+   abacusai.AudioListenerGlossary
    abacusai.AudioListenerMeetingBrief
    abacusai.AudioListenerMeetingSessionPage
    abacusai.AudioListenerMeetingSessions
    abacusai.AudioListenerMeetingTemplate
+   abacusai.AudioListenerNotice
+   abacusai.AudioListenerNoticeSettings
    abacusai.AudioListenerScreen
    abacusai.AudioListenerScreens
    abacusai.AudioListenerSearchTerm
@@ -737,8 +749,12 @@ Classes
    abacusai.BotAgentTemplate
    abacusai.BotAgentTemplateRoutine
    abacusai.BotChannelOptions
+   abacusai.BotChat
    abacusai.BotCreationBlock
    abacusai.BotInfo
+   abacusai.BotRoom
+   abacusai.BotRoomAgent
+   abacusai.BotRoomEvent
    abacusai.BotRoutineCatalog
    abacusai.BotTemplateCatalog
    abacusai.CategoricalRangeViolation
@@ -1008,6 +1024,8 @@ Classes
    abacusai.RefreshSchedule
    abacusai.RegenerateLlmExternalApplication
    abacusai.RegenerateLlmOption
+   abacusai.RemoteControlConversation
+   abacusai.RemoteControlConversationPage
    abacusai.ResolvedFeatureGroupTemplate
    abacusai.RoutingAction
    abacusai.RsiTaskRunHistory
@@ -9773,6 +9791,11 @@ Package Contents
 
 
 
+   .. py:attribute:: FRESHSERVICEUSER
+      :value: 'FRESHSERVICEUSER'
+
+
+
    .. py:attribute:: MONGODB
       :value: 'MONGODB'
 
@@ -9785,6 +9808,16 @@ Package Contents
 
    .. py:attribute:: GCPCLOUD
       :value: 'GCPCLOUD'
+
+
+
+   .. py:attribute:: CLOUDFLARETOKEN
+      :value: 'CLOUDFLARETOKEN'
+
+
+
+   .. py:attribute:: AWSSECURITYKEY
+      :value: 'AWSSECURITYKEY'
 
 
 
@@ -10325,6 +10358,11 @@ Package Contents
 
 
 
+   .. py:attribute:: OPENAI_GPT6_3_ASTRA
+      :value: 'OPENAI_GPT6_3_ASTRA'
+
+
+
    .. py:attribute:: OPENAI_GPT6_SOL
       :value: 'OPENAI_GPT6_SOL'
 
@@ -10827,6 +10865,11 @@ Package Contents
 
    .. py:attribute:: INKLING
       :value: 'INKLING'
+
+
+
+   .. py:attribute:: INKLING_2_SMALL
+      :value: 'INKLING_2_SMALL'
 
 
 
@@ -15663,6 +15706,11 @@ Package Contents
 
    .. py:method:: to_dict()
 
+      Standardizes converting an ApiClass to dictionary.
+      Keys of response dictionary are converted to camel case.
+      This also validates the fields ( type, value, etc ) received in the dictionary.
+
+
 
 .. py:class:: ForecastingMonitorConfig
 
@@ -15723,6 +15771,11 @@ Package Contents
 
    .. py:method:: to_dict()
 
+      Standardizes converting an ApiClass to dictionary.
+      Keys of response dictionary are converted to camel case.
+      This also validates the fields ( type, value, etc ) received in the dictionary.
+
+
 
 .. py:class:: StdDevThreshold
 
@@ -15751,6 +15804,11 @@ Package Contents
 
    .. py:method:: to_dict()
 
+      Standardizes converting an ApiClass to dictionary.
+      Keys of response dictionary are converted to camel case.
+      This also validates the fields ( type, value, etc ) received in the dictionary.
+
+
 
 .. py:class:: ItemAttributesStdDevThreshold
 
@@ -15778,6 +15836,11 @@ Package Contents
 
 
    .. py:method:: to_dict()
+
+      Standardizes converting an ApiClass to dictionary.
+      Keys of response dictionary are converted to camel case.
+      This also validates the fields ( type, value, etc ) received in the dictionary.
+
 
 
 .. py:class:: RestrictFeatureMappings
@@ -15839,6 +15902,11 @@ Package Contents
 
    .. py:method:: to_dict()
 
+      Standardizes converting an ApiClass to dictionary.
+      Keys of response dictionary are converted to camel case.
+      This also validates the fields ( type, value, etc ) received in the dictionary.
+
+
 
 .. py:class:: MonitorFilteringConfig
 
@@ -15898,6 +15966,11 @@ Package Contents
 
 
    .. py:method:: to_dict()
+
+      Standardizes converting an ApiClass to dictionary.
+      Keys of response dictionary are converted to camel case.
+      This also validates the fields ( type, value, etc ) received in the dictionary.
+
 
 
 .. py:class:: AlertConditionConfig
@@ -17183,7 +17256,7 @@ Package Contents
 
 
 
-.. py:class:: AppSecret(client, name=None, createdAt=None, updatedAt=None, createdByEmail=None, updatedByEmail=None, webAppProjectIds=None)
+.. py:class:: AppSecret(client, name=None, createdAt=None, updatedAt=None, createdByEmail=None, updatedByEmail=None, webAppProjectIds=None, hasDevelopmentValue=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -17204,6 +17277,8 @@ Package Contents
    :type updatedByEmail: str
    :param webAppProjectIds: The web app projects it is attached to.
    :type webAppProjectIds: list
+   :param hasDevelopmentValue: Whether a development value is set for preview and the agent; like the production value, it is never read back.
+   :type hasDevelopmentValue: bool
 
 
    .. py:attribute:: name
@@ -17232,6 +17307,11 @@ Package Contents
 
 
    .. py:attribute:: web_app_project_ids
+      :value: None
+
+
+
+   .. py:attribute:: has_development_value
       :value: None
 
 
@@ -17768,7 +17848,7 @@ Package Contents
 
 
 
-.. py:class:: AudioListenerExportSettings(client, isEnabled=None, service=None, folderId=None, chatllmProjectId=None, isOrgEnabled=None, isWebChatEnabled=None, format=None)
+.. py:class:: AudioListenerExportSettings(client, isEnabled=None, service=None, folderId=None, chatllmProjectId=None, isOrgEnabled=None, isWebChatEnabled=None, isAgentHandoffEnabled=None, format=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -17789,6 +17869,8 @@ Package Contents
    :type isOrgEnabled: bool
    :param isWebChatEnabled: Whether the organization allows continuing a session as a chat on the web.
    :type isWebChatEnabled: bool
+   :param isAgentHandoffEnabled: Whether the organization allows continuing a session, or doing one of its action items, in an Agent chat.
+   :type isAgentHandoffEnabled: bool
    :param format: The file a connector destination gets: md, pdf, docx, json, or google_doc (Google Drive only). A Project always gets Markdown.
    :type format: str
 
@@ -17823,7 +17905,66 @@ Package Contents
 
 
 
+   .. py:attribute:: is_agent_handoff_enabled
+      :value: None
+
+
+
    .. py:attribute:: format
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: AudioListenerGlossary(client, terms=None, autoAdd=None, maxTerms=None, maxTermChars=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The organization's Listener glossary: its own names and terms, which its sessions' transcripts and summaries spell as listed.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param terms: The organization's terms, oldest first.
+   :type terms: list
+   :param autoAdd: Whether this user's sessions may add terms to the glossary when they end.
+   :type autoAdd: bool
+   :param maxTerms: The most terms the glossary holds.
+   :type maxTerms: int
+   :param maxTermChars: The most characters a term may have.
+   :type maxTermChars: int
+
+
+   .. py:attribute:: terms
+      :value: None
+
+
+
+   .. py:attribute:: auto_add
+      :value: None
+
+
+
+   .. py:attribute:: max_terms
+      :value: None
+
+
+
+   .. py:attribute:: max_term_chars
       :value: None
 
 
@@ -17984,6 +18125,142 @@ Package Contents
 
 
    .. py:attribute:: template_id
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: AudioListenerNotice(client, status=None, kind=None, reason=None, channel=None, message=None, atMs=None, hold=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   What became of a note a Listener session posts in its meeting's chat.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param status: sent or not_sent.
+   :type status: str
+   :param kind: Which note: start, pause or stop.
+   :type kind: str
+   :param reason: Why it was not sent: off, no_meeting, unsupported_app, not_now, meeting_changed, confirm (asks the user first), not_started (a pause or stop note before the start one was posted), superseded (a change older than the newest one asked about), not_connected, needs_permission, reconnect, app_off, meeting_not_found, not_in_chat or failed.
+   :type reason: str
+   :param channel: Where it went, or was tried (teams_chat); absent when no channel fits the meeting.
+   :type channel: str
+   :param message: The note itself, for the user to copy when it was not sent.
+   :type message: str
+   :param atMs: When it was sent or tried.
+   :type atMs: int
+   :param hold: The organization requires this start note and it was not posted: the client keeps the session paused until it is (a resume asks again).
+   :type hold: bool
+
+
+   .. py:attribute:: status
+      :value: None
+
+
+
+   .. py:attribute:: kind
+      :value: None
+
+
+
+   .. py:attribute:: reason
+      :value: None
+
+
+
+   .. py:attribute:: channel
+      :value: None
+
+
+
+   .. py:attribute:: message
+      :value: None
+
+
+
+   .. py:attribute:: at_ms
+      :value: None
+
+
+
+   .. py:attribute:: hold
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: AudioListenerNoticeSettings(client, enabled=None, required=None, notes=None, channels=None, admin=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The notes a Listener session posts in its meeting's chat to tell the others when notes start being taken, pause and stop: the organization's setting, which its admins change.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param enabled: Whether the organization's sessions post any note. Off until an admin turns the notes on.
+   :type enabled: bool
+   :param required: Whether a session in a meeting whose chat can be told stays paused until its start note is posted there. The note is then posted without asking the user first.
+   :type required: bool
+   :param notes: Per note (start, which a resume posts again, pause and stop): whether it is posted (enabled) and its words (message).
+   :type notes: dict
+   :param channels: Per meeting app that can carry the notes (teams): the connector to connect (service), the scopes to ask it for (scopes) and whether the user's connection can post today (ready). Only when asked for.
+   :type channels: dict
+   :param admin: Only for an admin: the setting as stored, to change it. enabled (the notes at all), required (a session waits for its start note), notes (per note: its own switch enabled, its words message, '' for the default, and the default words default) and limit (the most characters a note may have).
+   :type admin: dict
+
+
+   .. py:attribute:: enabled
+      :value: None
+
+
+
+   .. py:attribute:: required
+      :value: None
+
+
+
+   .. py:attribute:: notes
+      :value: None
+
+
+
+   .. py:attribute:: channels
+      :value: None
+
+
+
+   .. py:attribute:: admin
       :value: None
 
 
@@ -20234,7 +20511,7 @@ Package Contents
 
 
 
-.. py:class:: Bot(client, botId=None, ownerUserId=None, isOwner=None, canEdit=None, ownerEmail=None, name=None, description=None, instructions=None, personality=None, memory=None, avatar=None, status=None, lifecycle=None, role=None, deploymentConversationId=None, chatllmProjectId=None, externalApplicationId=None, lastMessagePreview=None, lastMessageAt=None, unreadCount=None, createdAt=None, schedule=None, template=None, tasks=None, numTasks=None, taskPreviews=None, numScheduledTasks=None, channels=None, channelNames=None, learnedPersonality=None, learnedInstructions=None, profileHistory=None, selfReview=None, playbooks=None, proactiveBudget=None, chattyGreetings=None, voiceReplies=None, quietHours=None, agentNetwork=None, pushNotificationsEnabled=None, taskEffort=None, timezone=None, workHours=None, channelHandle=None)
+.. py:class:: Bot(client, botId=None, ownerUserId=None, isOwner=None, canEdit=None, ownerEmail=None, shareScope=None, shareRole=None, sharedBy=None, memberCount=None, opened=None, name=None, description=None, instructions=None, personality=None, memory=None, avatar=None, status=None, lifecycle=None, role=None, deploymentConversationId=None, chatllmProjectId=None, externalApplicationId=None, lastMessagePreview=None, lastMessageAt=None, unreadCount=None, createdAt=None, schedule=None, template=None, tasks=None, numTasks=None, taskPreviews=None, numScheduledTasks=None, channels=None, channelNames=None, learnedPersonality=None, learnedInstructions=None, profileHistory=None, selfReview=None, playbooks=None, proactiveBudget=None, chattyGreetings=None, voiceReplies=None, quietHours=None, agentNetwork=None, pushNotificationsEnabled=None, taskEffort=None, timezone=None, workHours=None, channelHandle=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -20253,6 +20530,16 @@ Package Contents
    :type canEdit: bool
    :param ownerEmail: The owner's email; shared agents in _listBots only.
    :type ownerEmail: str
+   :param shareScope: Who the agent is shared with as an AI TeamMate: ONLY_ME, PEOPLE (specific people / groups) or ORG (everyone at the organization).
+   :type shareScope: str
+   :param shareRole: The caller's role on the agent: OWNER, EDIT (Can edit) or VIEW (Can chat).
+   :type shareRole: str
+   :param sharedBy: The owner's name (else email) when the caller is not the owner.
+   :type sharedBy: str
+   :param memberCount: How many people and groups the agent is shared with (the organization itself not counted).
+   :type memberCount: int
+   :param opened: Whether the caller has a chat with the agent: always for the owner; for a team member once _openBotChat made their private one (deployment_conversation_id is then that chat's, else None).
+   :type opened: bool
    :param name: The name of the bot.
    :type name: str
    :param description: The description of the bot.
@@ -20354,6 +20641,31 @@ Package Contents
 
 
    .. py:attribute:: owner_email
+      :value: None
+
+
+
+   .. py:attribute:: share_scope
+      :value: None
+
+
+
+   .. py:attribute:: share_role
+      :value: None
+
+
+
+   .. py:attribute:: shared_by
+      :value: None
+
+
+
+   .. py:attribute:: member_count
+      :value: None
+
+
+
+   .. py:attribute:: opened
       :value: None
 
 
@@ -20746,7 +21058,7 @@ Package Contents
 
 
 
-.. py:class:: BotChannelOptions(client, sharedChannels=None, telegramBotUsername=None, channels=None, slackWorkspace=None, disabledChannels=None)
+.. py:class:: BotChannelOptions(client, sharedChannels=None, telegramBotUsername=None, channels=None, slackWorkspace=None, disabledChannels=None, teamsWorkspace=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -20765,6 +21077,8 @@ Package Contents
    :type slackWorkspace: dict
    :param disabledChannels: Channels the organization's admin disabled: shown as disabled, never offered; a link already made on one can only be disconnected.
    :type disabledChannels: list
+   :param teamsWorkspace: The admin-installed Microsoft Teams tenant personal agents can be reached from (tenant_id, workspace_name, linked: whether this user tied their Teams account to Abacus.AI), when the org has one routed to personal agents.
+   :type teamsWorkspace: dict
 
 
    .. py:attribute:: shared_channels
@@ -20790,6 +21104,56 @@ Package Contents
    .. py:attribute:: disabled_channels
       :value: None
 
+
+
+   .. py:attribute:: teams_workspace
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: BotChat(client, deploymentConversationId=None, created=None, bot={})
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The caller's chat with a personal agent shared as an AI TeamMate (_openBotChat)
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param deploymentConversationId: The caller's conversation with the agent: the agent's own for its owner, the caller's private one for a team member.
+   :type deploymentConversationId: str
+   :param created: Whether this call created the conversation (a team member's first open).
+   :type created: bool
+   :param bot: The agent as the caller sees it (as _describeBot).
+   :type bot: Bot
+
+
+   .. py:attribute:: deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: created
+      :value: None
+
+
+
+   .. py:attribute:: bot
 
 
    .. py:attribute:: deprecated_keys
@@ -20889,6 +21253,227 @@ Package Contents
 
 
    .. py:attribute:: external_application
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: BotRoom(client, deploymentConversationId=None, name=None, hasEarlier=None, agents={}, events={})
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A group chat (room) with several of the caller's own personal agents
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param deploymentConversationId: The room's own conversation.
+   :type deploymentConversationId: str
+   :param name: The room's name.
+   :type name: str
+   :param hasEarlier: Whether the room has lines older than that page.
+   :type hasEarlier: bool
+   :param agents: The room's agents, in the order they joined.
+   :type agents: BotRoomAgent
+   :param events: A page of the room's lines, oldest first, when the room itself was asked for.
+   :type events: BotRoomEvent
+
+
+   .. py:attribute:: deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: has_earlier
+      :value: None
+
+
+
+   .. py:attribute:: agents
+
+
+   .. py:attribute:: events
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: BotRoomAgent(client, botId=None, name=None, lifecycle=None, deploymentConversationId=None, state=None, waitingForBotId=None, requestId=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   An agent in a room, with its conversation for that room
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param botId: The agent.
+   :type botId: str
+   :param name: The agent's name.
+   :type name: str
+   :param lifecycle: The agent's lifecycle (ACTIVE or ARCHIVED).
+   :type lifecycle: str
+   :param deploymentConversationId: The agent's room chat: its own conversation for this room.
+   :type deploymentConversationId: str
+   :param state: Where it stands on the latest message sent to it: WORKING, WAITING, PASSED, REPLIED, or empty before any.
+   :type state: str
+   :param waitingForBotId: The agent it waits for, when WAITING.
+   :type waitingForBotId: str
+   :param requestId: The request of its running turn, when WORKING and the turn has started: its stream is joined with it.
+   :type requestId: str
+
+
+   .. py:attribute:: bot_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: lifecycle
+      :value: None
+
+
+
+   .. py:attribute:: deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: state
+      :value: None
+
+
+
+   .. py:attribute:: waiting_for_bot_id
+      :value: None
+
+
+
+   .. py:attribute:: request_id
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: BotRoomEvent(client, messageIndex=None, kind=None, text=None, createdAt=None, botId=None, name=None, to=None, forBotId=None, lost=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   One line of a room: the person's message, or an agent's reply, wait or pass
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param messageIndex: Its position in the room.
+   :type messageIndex: int
+   :param kind: message, reply, wait, pass or stopped.
+   :type kind: str
+   :param text: The message or the reply; empty for a wait or a pass.
+   :type text: str
+   :param createdAt: When it was written.
+   :type createdAt: str
+   :param botId: The agent it is from; absent on the person's message.
+   :type botId: str
+   :param name: That agent's name.
+   :type name: str
+   :param to: The agents a message was sent to.
+   :type to: list
+   :param forBotId: The agent a wait is for.
+   :type forBotId: str
+   :param lost: On a pass, whether the agent's turn never started or was lost.
+   :type lost: bool
+
+
+   .. py:attribute:: message_index
+      :value: None
+
+
+
+   .. py:attribute:: kind
+      :value: None
+
+
+
+   .. py:attribute:: text
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: bot_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: to
+      :value: None
+
+
+
+   .. py:attribute:: for_bot_id
+      :value: None
+
+
+
+   .. py:attribute:: lost
+      :value: None
+
 
 
    .. py:attribute:: deprecated_keys
@@ -23719,6 +24304,10 @@ Package Contents
    .. py:method:: send_email(email, subject, body, is_html = False, attachments = None)
 
       Send an email to the specified email address with provided subject and contents.
+
+      An organization with no payment method that pays for Abacus AI Voice by plan may email only the message addresses of its
+      phone numbers, up to a daily limit.
+
 
       :param email: The email address to send the email to.
       :type email: str
@@ -26934,7 +27523,7 @@ Package Contents
 
       Returns a prediction for Predictive Modeling
 
-      :param deployment_token: A deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website.
+      :param deployment_token: A deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -26947,7 +27536,7 @@ Package Contents
 
       Returns a list of predictions for predictive modeling.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -27776,7 +28365,7 @@ Package Contents
 
       Executes a deployed AI agent function using the arguments as keyword arguments to the agent execute function.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Pass None to call with an API key alone: the key's organization must own the deployment and its user must have access to the deployment's app.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -27810,7 +28399,7 @@ Package Contents
 
       Executes a deployed AI agent function using the arguments as keyword arguments to the agent execute function.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Pass None to call with an API key alone: the key's organization must own the deployment and its user must have access to the deployment's app.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -32136,7 +32725,10 @@ Package Contents
 
    .. py:method:: list_external_applications()
 
-      Lists External Applications in an organization.
+      Lists External Applications in an organization. An API key limited to projects and deployments gets only the ones on
+
+      deployments inside its limit.
+
 
       :returns: List of External Applications.
       :rtype: list[ExternalApplication]
@@ -38127,7 +38719,7 @@ Package Contents
 
 
 
-.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, followUpOffer=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, midTurn=None, queuedMessageIds=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
+.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, followUpOffer=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, taskMessageReceipt=None, midTurn=None, queuedMessageIds=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -38144,9 +38736,9 @@ Package Contents
    :type timestamp: str
    :param isDaemonResumeReply: Daemon task conversations only. Whether this user message is a reply to a run's request_user_input (rendered as a normal chat message instead of a task run block).
    :type isDaemonResumeReply: bool
-   :param isTriggered: Whether this user message was injected by the scheduler to resume a paused conversation (e.g. a wait-for-condition check), rather than typed by the user.
+   :param isTriggered: Whether this user message was sent by the server rather than typed by the user; with no trigger_source, the scheduler's prompt resuming a paused conversation (e.g. a wait-for-condition check).
    :type isTriggered: bool
-   :param triggerSource: For a server-started user message, what started it (collaborator comments picked up by the agent, or a personal agent's delegated brief with `type` bot_delegation and the brief as `task`).
+   :param triggerSource: For a server-started user message, what started it (collaborator comments picked up by the agent, a personal agent's delegated brief with `type` bot_delegation and the brief as `task`, or for a turn a feature such as autofix or self-healing started, `type` naming it).
    :type triggerSource: dict
    :param agentTaskId: Personal agent conversations only. On a bot message posting a delegated run's result, the run's task id (the run card it belongs to).
    :type agentTaskId: str
@@ -38158,6 +38750,8 @@ Package Contents
    :type attachmentOnlyMessage: bool
    :param backgroundWake: Cloud CLI conversations only. Set on a user message the client sent to resume the agent for finished background tasks: `tasks` with each task's id, label, exit code, runtime and kind, so a transcript renders the message as task notices rather than as the person speaking.
    :type backgroundWake: dict
+   :param taskMessageReceipt: Cloud CLI only. The task and message IDs for a turn addressed directly to a subagent.
+   :type taskMessageReceipt: dict
    :param midTurn: Set on a user message the agent took into a turn that was still running (a message queued while it worked, or a background wake). The bot messages around it are one turn: only the last one carries the turn's whole spend.
    :type midTurn: bool
    :param queuedMessageIds: With `mid_turn`: the client-side ids of the queued messages this message delivered, so a client that was away when the turn ended knows which of its queued messages went.
@@ -38319,6 +38913,11 @@ Package Contents
 
 
    .. py:attribute:: background_wake
+      :value: None
+
+
+
+   .. py:attribute:: task_message_receipt
       :value: None
 
 
@@ -46019,7 +46618,7 @@ Package Contents
 
 
 
-.. py:class:: HostedAppContainer(client, deploymentConversationId=None, name=None, userId=None, email=None, ownerRemoved=None, createdAt=None, updatedAt=None, isDeployable=None, deployedStatus=None, accessLevel=None, hostnames=None, llmArtifactId=None, artifactType=None, deployedLlmArtifactId=None, hasDatabase=None, hasStorage=None, webAppProjectId=None, parentConversationId=None, appllmBranch=None, branches=None, projectMetadata=None, memoryGb=None, domainAliases=None, isThrottled=None, scDeployedUrls=None, hasSupportAgent=None, appAccessOnly=None, canEdit=None, versionCount=None, previewImageUrl=None)
+.. py:class:: HostedAppContainer(client, deploymentConversationId=None, name=None, userId=None, email=None, ownerRemoved=None, createdAt=None, updatedAt=None, isDeployable=None, deployedStatus=None, accessLevel=None, hostnames=None, llmArtifactId=None, artifactType=None, deployedLlmArtifactId=None, hasDatabase=None, hasStorage=None, webAppProjectId=None, parentConversationId=None, appllmBranch=None, branches=None, projectMetadata=None, memoryGb=None, domainAliases=None, isThrottled=None, scDeployedUrls=None, hasSupportAgent=None, appAccessOnly=None, canEdit=None, developers=None, canManageDevelopers=None, versionCount=None, previewImageUrl=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -46080,10 +46679,14 @@ Package Contents
    :type scDeployedUrls: list
    :param hasSupportAgent: Whether this app has a support agent linked
    :type hasSupportAgent: bool
-   :param appAccessOnly: The app is listed only because the caller can load a deployment of it, not through any of its conversations; its hostnames are then just the ones they can open, and the row carries only name, the three ids, artifact_type, the timestamps, hostnames (hostname, deployment_tag, access_level, can_view_analytics, published_at), deployed_status, access_level, is_throttled, project_metadata, app_access_only and can_edit
+   :param appAccessOnly: The app is listed only because the caller can load a deployment of it, not through any of its conversations; its hostnames are then just the ones they can open, and the row carries only name, the three ids, artifact_type, the timestamps, hostnames (hostname, deployment_tag, access_level, can_view_analytics, published_at), deployed_status, access_level, is_throttled, project_metadata, app_access_only, can_edit, and developers and can_manage_developers (empty, false)
    :type appAccessOnly: bool
    :param canEdit: Whether the caller passes the app's edit gate (rename, fork, memory, stop, deploy): owner, admin, editor, or a project/task/org-wide edit grant
    :type canEdit: bool
+   :param developers: The users ({user_id, name, email}) and user groups ({user_group_id, name}) holding EDIT on the app's first chat, its owner aside; empty unless the caller may manage that chat's sharing
+   :type developers: list[dict]
+   :param canManageDevelopers: Whether the caller may change the developers (_setHostedAppDevelopers), by the chat share dialog's rule: the owner of the app's first chat or an admin who can open it
+   :type canManageDevelopers: bool
    :param versionCount: Number of saved versions (distinct checkpoints) of the app
    :type versionCount: int
    :param previewImageUrl: Screenshot of the newest checkpoint that captured one, for tiling the app in listings
@@ -46226,6 +46829,16 @@ Package Contents
 
 
    .. py:attribute:: can_edit
+      :value: None
+
+
+
+   .. py:attribute:: developers
+      :value: None
+
+
+
+   .. py:attribute:: can_manage_developers
       :value: None
 
 
@@ -53227,7 +53840,7 @@ Package Contents
    :type client: ApiClient
    :param accounts: The companies people were found at: id, name, website, industry, size, status, onDoNotContact, lastActivityAt.
    :type accounts: list
-   :param people: The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log.
+   :param people: The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log, sampleEmail (subject, body); a lead hidden on the Sales Agent's free start has masked and teaser instead of who they are.
    :type people: list
    :param sequences: The sequences with their steps and sending settings.
    :type sequences: list
@@ -53393,7 +54006,7 @@ Package Contents
    :type dataGaps: list
    :param syncProgress: The steps of the newest sync: id, label, status (done, running, pending, failed).
    :type syncProgress: list
-   :param databaseReady: Whether the workspace database is set up.
+   :param databaseReady: Whether the workspace database is set up; null when none was asked for (a company made on the Sales Agent's free start: its first sync asks for one).
    :type databaseReady: bool
    :param setupStatus: Where a new company's setup stands (its database, its tools' sign-ins, its first sync being started): running, or failed when it stopped part way. Not set once it is done.
    :type setupStatus: str
@@ -55137,7 +55750,7 @@ Package Contents
 
       Returns a prediction for Predictive Modeling
 
-      :param deployment_token: A deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website.
+      :param deployment_token: A deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -55150,7 +55763,7 @@ Package Contents
 
       Returns a list of predictions for predictive modeling.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, and is safe to embed in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -56056,7 +56669,7 @@ Package Contents
 
       Executes a deployed AI agent function with binary data as inputs.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Pass None to call with an API key alone: the key's organization must own the deployment and its user must have access to the deployment's app.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -59578,6 +60191,526 @@ Package Contents
    .. py:attribute:: locked
       :value: None
 
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: RemoteControlConversation(client, deploymentConversationId=None, name=None, deploymentId=None, ownerUserId=None, ownerOrgId=None, createdAt=None, lastEventCreatedAt=None, hasHistory=None, externalSessionId=None, regenerateAttempt=None, externalApplicationId=None, unusedDocumentUploadIds=None, humanizeInstructions=None, conversationWarning=None, conversationType=None, metadata=None, hasAppCheckpoints=None, predictionOverrides=None, llmDisplayName=None, llmBotIcon=None, searchSuggestions=None, chatllmTaskId=None, chatllmProjectId=None, chatllmProjectAccessible=None, verticalType=None, conversationStatus=None, computerStatus=None, filesystemStatus=None, totalEvents=None, ancestorTotalEvents=None, firstVisibleEventIndex=None, contestNames=None, daemonTaskId=None, sourceDaemonTaskId=None, daemonTaskRunNumber=None, botDeleted=None, parentDeploymentConversationId=None, sourceDeploymentConversationId=None, sharedHomeDirectory=None, introMessage=None, previewInfo=None, latestContext=None, shareType=None, isShared=None, isArchived=None, pushNotificationsEnabled=None, platform=None, agentType=None, agentLifecycle=None, orchestratorDeploymentConversationId=None, projectCreditsUsed=None, webAppProjectId=None, personalAgentComputerId=None, scDeployedUrls=None, roleplayCharacter=None, loopType=None, hasOpenArtifactComments=None, pendingTriggerType=None, nextTriggerCheckTime=None, chatShared=None, threadRuns=None, threadMarks=None, remoteControl=None, history={}, hostedArtifacts={}, mobileBuildInfo={})
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A Code or CoWork conversation a desktop turned on for Remote Control: the history row's shape plus where it runs.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param deploymentConversationId: The unique identifier of the deployment conversation.
+   :type deploymentConversationId: str
+   :param name: The name of the deployment conversation.
+   :type name: str
+   :param deploymentId: The deployment id associated with the deployment conversation.
+   :type deploymentId: str
+   :param ownerUserId: The user id of the owner of the deployment conversation.
+   :type ownerUserId: str
+   :param ownerOrgId: The organization id of the owner of the deployment conversation.
+   :type ownerOrgId: str
+   :param createdAt: The timestamp at which the deployment conversation was created.
+   :type createdAt: str
+   :param lastEventCreatedAt: The timestamp at which the most recent corresponding deployment conversation event was created at.
+   :type lastEventCreatedAt: str
+   :param hasHistory: Whether the deployment conversation has any history.
+   :type hasHistory: bool
+   :param externalSessionId: The external session id associated with the deployment conversation.
+   :type externalSessionId: str
+   :param regenerateAttempt: The sequence number of regeneration. Not regenerated if 0.
+   :type regenerateAttempt: int
+   :param externalApplicationId: The external application id associated with the deployment conversation.
+   :type externalApplicationId: str
+   :param unusedDocumentUploadIds: The list of unused document upload ids associated with the deployment conversation.
+   :type unusedDocumentUploadIds: list[str]
+   :param humanizeInstructions: Instructions for humanizing the conversation.
+   :type humanizeInstructions: dict
+   :param conversationWarning: Extra text associated with the deployment conversation (to show it at the bottom of chatbot).
+   :type conversationWarning: str
+   :param conversationType: The type of the conversation, which depicts the application it caters to.
+   :type conversationType: str
+   :param metadata: Additional backend information about the conversation.
+   :type metadata: dict
+   :param hasAppCheckpoints: Whether the conversation may have saved app checkpoints (web app, web server, or mobile app versions, or it ran on the SuperComputer, whose project checkpoints are recorded per-path) — i.e. deleting it can destroy app versions. Set on list responses.
+   :type hasAppCheckpoints: bool
+   :param predictionOverrides: Per-conversation prediction overrides; carries the last-used virtual ChatLLM model's llm_name so the picker/URL can restore it on reopen.
+   :type predictionOverrides: dict
+   :param llmDisplayName: The display name of the LLM model used to generate the most recent response. Only used for system-created bots.
+   :type llmDisplayName: str
+   :param llmBotIcon: The icon location of the LLM model used to generate the most recent response. Only used for system-created bots.
+   :type llmBotIcon: str
+   :param searchSuggestions: The list of search suggestions for the conversation.
+   :type searchSuggestions: list
+   :param chatllmTaskId: The chatllm task id associated with the deployment conversation.
+   :type chatllmTaskId: str
+   :param chatllmProjectId: The chatllm project id associated with the deployment conversation.
+   :type chatllmProjectId: str
+   :param chatllmProjectAccessible: Whether the viewer may open the associated project; false for a conversation shared directly with a viewer who is not part of its project.
+   :type chatllmProjectAccessible: bool
+   :param verticalType: For Expert (vertical) conversations, the owning vertical's type (HEALTH / ROLE_PLAY / LEGAL); null for regular conversations. Lets the unified list mark Expert convos and pick their icon.
+   :type verticalType: str
+   :param conversationStatus: The status of the deployment conversation (used for deep agent conversations).
+   :type conversationStatus: str
+   :param computerStatus: The status of the computer associated with the deployment conversation (used for deep agent conversations).
+   :type computerStatus: str
+   :param filesystemStatus: The status of the filesystem associated with the deployment conversation (used for deep agent conversations).
+   :type filesystemStatus: str
+   :param totalEvents: The total number of events in the deployment conversation.
+   :type totalEvents: int
+   :param ancestorTotalEvents: Events in the conversations this one was forked from, summed up the parent chain; set on forked agent conversations.
+   :type ancestorTotalEvents: int
+   :param firstVisibleEventIndex: The conversation_sequence_number of the first visible event, for FE pagination boundary.
+   :type firstVisibleEventIndex: int
+   :param contestNames: Names of contests that this deployment is a part of.
+   :type contestNames: list[str]
+   :param daemonTaskId: The daemon task id associated with the deployment conversation.
+   :type daemonTaskId: str
+   :param sourceDaemonTaskId: The daemon task created from this conversation (latest with a hosted database when several were), set on task source conversations.
+   :type sourceDaemonTaskId: str
+   :param daemonTaskRunNumber: The 1-based run number of this conversation within its daemon task, set only for conversations holding a single run.
+   :type daemonTaskRunNumber: int
+   :param botDeleted: Whether the agent (bot) whose scheduled task ran in this conversation has since been deleted; set only on such run conversations.
+   :type botDeleted: bool
+   :param parentDeploymentConversationId: The parent deployment conversation id associated with the deployment conversation.
+   :type parentDeploymentConversationId: str
+   :param sourceDeploymentConversationId: The conversation this one was forked from; also set for parallel/workspace copies, which have no parent conversation.
+   :type sourceDeploymentConversationId: str
+   :param sharedHomeDirectory: Whether this conversation is part of a shared-home-directory group — true if it has a parent conversation or at least one child conversation.
+   :type sharedHomeDirectory: bool
+   :param introMessage: The intro message for the deployment conversation.
+   :type introMessage: str
+   :param previewInfo: App preview info.
+   :type previewInfo: dict
+   :param latestContext: dict containing a list of important segments for pagination in deepagent.
+   :type latestContext: dict
+   :param shareType: The sharing status of the deployment conversation (PUBLIC or PRIVATE).
+   :type shareType: str
+   :param isShared: Whether the owner has an active share on the conversation (org/public tier or any person/group grant). Set on list responses.
+   :type isShared: bool
+   :param isArchived: Whether the owner archived the conversation (hidden from the default lists).
+   :type isArchived: bool
+   :param pushNotificationsEnabled: Whether push notifications are enabled for the deployment conversation.
+   :type pushNotificationsEnabled: bool
+   :param platform: The platform the conversation was created from (WEB, IOS, ANDROID).
+   :type platform: str
+   :param agentType: The type of agent for the deployment conversation (e.g., MASTER_AGENT).
+   :type agentType: str
+   :param agentLifecycle: The lifecycle state of the agent (PENDING, STOPPED, COMPLETED).
+   :type agentLifecycle: str
+   :param orchestratorDeploymentConversationId: The deployment conversation id of the orchestrating master agent, if this conversation is a worker in an agent swarm.
+   :type orchestratorDeploymentConversationId: str
+   :param projectCreditsUsed: The total credits used by all the conversations in the project.
+   :type projectCreditsUsed: int
+   :param webAppProjectId: The web app project id associated with the deployment conversation, if any.
+   :type webAppProjectId: str
+   :param personalAgentComputerId: For SuperComputer conversations, the personal agent computer (VM) this conversation is pinned to, if any.
+   :type personalAgentComputerId: str
+   :param scDeployedUrls: For SuperComputer conversations, the deployed URLs across the conversation's shared-home family (derived at read time; entries carry url and recorded_at).
+   :type scDeployedUrls: list
+   :param roleplayCharacter: For Role Play conversations, the minimal character display (name and image) attached so a viewer who does not own the private character can still see who they're chatting with.
+   :type roleplayCharacter: dict
+   :param loopType: For Media Studio conversations, the dedicated agentic loop the conversation is pinned to (e.g. ad_creation); null when unpinned or not Media Studio.
+   :type loopType: str
+   :param hasOpenArtifactComments: Whether the conversation has a live unresolved artifact comment thread, i.e. one that can be handed to Abacus and come back as a server-started turn. Set only for SuperAgent conversations in orgs with artifact_comment_collaboration.
+   :type hasOpenArtifactComments: bool
+   :param pendingTriggerType: Set while the conversation is paused waiting for a scheduled resume (e.g. TIMED); null once resumed.
+   :type pendingTriggerType: str
+   :param nextTriggerCheckTime: When the scheduler will next resume the paused conversation; null when not paused.
+   :type nextTriggerCheckTime: str
+   :param chatShared: Whether this viewer may read the chat of a Listener session (false when its owner shares the session without the chat).
+   :type chatShared: bool
+   :param threadRuns: For a shared agent chat with threads, the thread turns in flight (thread_root_seq, request_id, user_name, started_at, is_own: the caller's own message's turn); absent otherwise.
+   :type threadRuns: list
+   :param threadMarks: For a shared agent chat with threads, the caller's own marks on the threads they asked a delegated task for work in (thread_root_seq, seen_seq, dismissed_seq); absent otherwise.
+   :type threadMarks: list
+   :param remoteControl: desktopDeviceId, desktopName, online, lastSeenAt, enabled, mode (code | cowork) and folderLabel (a folder name, never a path) of the desktop it is turned on for.
+   :type remoteControl: dict
+   :param history: The history of the deployment conversation.
+   :type history: DeploymentConversationEvent
+   :param hostedArtifacts: Artifacts that have been deployed by this conversation.
+   :type hostedArtifacts: HostedArtifact
+   :param mobileBuildInfo: List of mobile app builds with type, build URL, status, and IDs.
+   :type mobileBuildInfo: MobileBuildInfo
+
+
+   .. py:attribute:: deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: deployment_id
+      :value: None
+
+
+
+   .. py:attribute:: owner_user_id
+      :value: None
+
+
+
+   .. py:attribute:: owner_org_id
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: last_event_created_at
+      :value: None
+
+
+
+   .. py:attribute:: has_history
+      :value: None
+
+
+
+   .. py:attribute:: external_session_id
+      :value: None
+
+
+
+   .. py:attribute:: regenerate_attempt
+      :value: None
+
+
+
+   .. py:attribute:: external_application_id
+      :value: None
+
+
+
+   .. py:attribute:: unused_document_upload_ids
+      :value: None
+
+
+
+   .. py:attribute:: humanize_instructions
+      :value: None
+
+
+
+   .. py:attribute:: conversation_warning
+      :value: None
+
+
+
+   .. py:attribute:: conversation_type
+      :value: None
+
+
+
+   .. py:attribute:: metadata
+      :value: None
+
+
+
+   .. py:attribute:: has_app_checkpoints
+      :value: None
+
+
+
+   .. py:attribute:: prediction_overrides
+      :value: None
+
+
+
+   .. py:attribute:: llm_display_name
+      :value: None
+
+
+
+   .. py:attribute:: llm_bot_icon
+      :value: None
+
+
+
+   .. py:attribute:: search_suggestions
+      :value: None
+
+
+
+   .. py:attribute:: chatllm_task_id
+      :value: None
+
+
+
+   .. py:attribute:: chatllm_project_id
+      :value: None
+
+
+
+   .. py:attribute:: chatllm_project_accessible
+      :value: None
+
+
+
+   .. py:attribute:: vertical_type
+      :value: None
+
+
+
+   .. py:attribute:: conversation_status
+      :value: None
+
+
+
+   .. py:attribute:: computer_status
+      :value: None
+
+
+
+   .. py:attribute:: filesystem_status
+      :value: None
+
+
+
+   .. py:attribute:: total_events
+      :value: None
+
+
+
+   .. py:attribute:: ancestor_total_events
+      :value: None
+
+
+
+   .. py:attribute:: first_visible_event_index
+      :value: None
+
+
+
+   .. py:attribute:: contest_names
+      :value: None
+
+
+
+   .. py:attribute:: daemon_task_id
+      :value: None
+
+
+
+   .. py:attribute:: source_daemon_task_id
+      :value: None
+
+
+
+   .. py:attribute:: daemon_task_run_number
+      :value: None
+
+
+
+   .. py:attribute:: bot_deleted
+      :value: None
+
+
+
+   .. py:attribute:: parent_deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: source_deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: shared_home_directory
+      :value: None
+
+
+
+   .. py:attribute:: intro_message
+      :value: None
+
+
+
+   .. py:attribute:: preview_info
+      :value: None
+
+
+
+   .. py:attribute:: latest_context
+      :value: None
+
+
+
+   .. py:attribute:: share_type
+      :value: None
+
+
+
+   .. py:attribute:: is_shared
+      :value: None
+
+
+
+   .. py:attribute:: is_archived
+      :value: None
+
+
+
+   .. py:attribute:: push_notifications_enabled
+      :value: None
+
+
+
+   .. py:attribute:: platform
+      :value: None
+
+
+
+   .. py:attribute:: agent_type
+      :value: None
+
+
+
+   .. py:attribute:: agent_lifecycle
+      :value: None
+
+
+
+   .. py:attribute:: orchestrator_deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: project_credits_used
+      :value: None
+
+
+
+   .. py:attribute:: web_app_project_id
+      :value: None
+
+
+
+   .. py:attribute:: personal_agent_computer_id
+      :value: None
+
+
+
+   .. py:attribute:: sc_deployed_urls
+      :value: None
+
+
+
+   .. py:attribute:: roleplay_character
+      :value: None
+
+
+
+   .. py:attribute:: loop_type
+      :value: None
+
+
+
+   .. py:attribute:: has_open_artifact_comments
+      :value: None
+
+
+
+   .. py:attribute:: pending_trigger_type
+      :value: None
+
+
+
+   .. py:attribute:: next_trigger_check_time
+      :value: None
+
+
+
+   .. py:attribute:: chat_shared
+      :value: None
+
+
+
+   .. py:attribute:: thread_runs
+      :value: None
+
+
+
+   .. py:attribute:: thread_marks
+      :value: None
+
+
+
+   .. py:attribute:: remote_control
+      :value: None
+
+
+
+   .. py:attribute:: history
+
+
+   .. py:attribute:: hosted_artifacts
+
+
+   .. py:attribute:: mobile_build_info
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: RemoteControlConversationPage(client, nextCursor=None, conversations={})
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   One page of the conversations a user's desktops turned on for Remote Control.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param nextCursor: Pass it as cursor for the next page; absent on the last page.
+   :type nextCursor: str
+   :param conversations: The conversations on this page, most recently active first.
+   :type conversations: RemoteControlConversation
+
+
+   .. py:attribute:: next_cursor
+      :value: None
+
+
+
+   .. py:attribute:: conversations
 
 
    .. py:attribute:: deprecated_keys
@@ -63580,7 +64713,7 @@ Package Contents
 
 
 
-.. py:class:: WebAppHealthSummary(client, webAppProjectId=None, selfHealingEnabled=None, selfHealingIntervalHours=None, lastSecurityScanAt=None, securityScanOnDeploy=None, securityScanIntervalHours=None)
+.. py:class:: WebAppHealthSummary(client, webAppProjectId=None, selfHealingEnabled=None, selfHealingIntervalHours=None, lastSecurityScanAt=None, securityScanOnDeploy=None, securityScanIntervalHours=None, appReviewSelected=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -63601,6 +64734,8 @@ Package Contents
    :type securityScanOnDeploy: bool
    :param securityScanIntervalHours: Hours after a scan before a deploy scans the app again; 0 scans after every deploy. Omitted like security_scan_on_deploy.
    :type securityScanIntervalHours: int
+   :param appReviewSelected: Whether the app is switched on for app review. Omitted unless the caller is an admin of an organization app review is available to.
+   :type appReviewSelected: bool
 
 
    .. py:attribute:: web_app_project_id
@@ -63629,6 +64764,11 @@ Package Contents
 
 
    .. py:attribute:: security_scan_interval_hours
+      :value: None
+
+
+
+   .. py:attribute:: app_review_selected
       :value: None
 
 
@@ -64679,6 +65819,6 @@ Package Contents
 
 
 .. py:data:: __version__
-   :value: '1.4.125'
+   :value: '1.4.126'
 
 
