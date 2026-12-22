@@ -738,7 +738,7 @@ class BaseApiClient:
         skip_version_check (bool): If true, will skip checking the server's current API version on initializing the client
     """
 
-    client_version = '1.4.126'
+    client_version = '1.4.127'
 
     def __init__(
         self,
@@ -3654,7 +3654,8 @@ class ReadOnlyClient(BaseApiClient):
 
         environment (an agent, DeepAgent computer, usercode runtime, or hosted notebook owned by your organization, the
         code server testing an organization administrator's usercode tool, or the organization's system
-        API key); otherwise the value is masked. Secrets restricted
+        API key); otherwise the value is masked. The code server testing any other user's usercode tool
+        returns only the API credentials that user saved. Secrets restricted
         to specific user groups are only readable by members of those groups, organization admins,
         and system execution environments; agent and tool executions act as the requesting user.
 
@@ -3979,7 +3980,7 @@ class ReadOnlyClient(BaseApiClient):
         )
 
     def list_user_group_object_permissions(self) -> List[UserGroupObjectPermission]:
-        """List all user groups permissions associated with the objects in the organization.
+        """List all user groups permissions associated with the objects in the organization. Only organization admins can call this.
 
         If no associated user groups, the object is public among developers and admins.
 
@@ -4035,6 +4036,9 @@ class ReadOnlyClient(BaseApiClient):
 
     def list_verticals(self) -> Vertical:
         """List available verticals (e.g., Health) for the organization.
+
+        Read-only and scoped to the caller's organization: the desktop app lists them to show Expert chats in its history.
+
 
         Returns:
             Vertical: List of available verticals."""
@@ -11264,10 +11268,10 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of predictions for Predictive Modeling.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier for a deployment created under the project.
             query_data (dict): A dictionary where the 'key' is the source dataset name, and the 'value' is a list of records corresponding to the dataset rows."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictFromDatasets',
             'POST',
@@ -11287,12 +11291,12 @@ class ApiClient(ReadOnlyClient):
         """Returns the probability of a user being a lead based on their interaction with the service/product and their own attributes (e.g. income, assets, credit score, etc.). Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'user_id' mapped to mapping 'LEAD_ID' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): A dictionary containing user attributes and/or user's interaction data with the product/service (e.g. number of clicks, items in cart, etc.).
             explain_predictions (bool): Will explain predictions for leads
             explainer_type (str): Type of explainer to use for explanations"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictLead',
             'POST',
@@ -11312,12 +11316,12 @@ class ApiClient(ReadOnlyClient):
         """Returns the probability of a user to churn out in response to their interactions with the item/product/service. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'churn_result' mapped to mapping 'CHURNED_YN' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): This will be a dictionary where the 'key' will be the column name (e.g. a column with name 'user_id' in your dataset) mapped to the column mapping USER_ID that uniquely identifies the entity against which a prediction is performed and the 'value' will be the unique value of the same entity.
             explain_predictions (bool): Will explain predictions for churn
             explainer_type (str): Type of explainer to use for explanations"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictChurn',
             'POST',
@@ -11330,10 +11334,10 @@ class ApiClient(ReadOnlyClient):
         """Returns a probability for each class label associated with the types of fraud or a 'yes' or 'no' type label for the possibility of fraud. Note that the inputs to this method, wherever applicable, will be the column names in the dataset mapped to the column mappings in our system (e.g., column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): A dictionary containing account activity characteristics (e.g., login id, login duration, login type, IP address, etc.)."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictTakeover',
             'POST',
@@ -11346,10 +11350,10 @@ class ApiClient(ReadOnlyClient):
         """Returns the probability of a transaction performed under a specific account being fraudulent or not. Note that the inputs to this method, wherever applicable, should be the column names in your dataset mapped to the column mappings in our system (e.g. column 'account_number' mapped to the mapping 'ACCOUNT_ID' in our system).
 
         Args:
-            deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique identifier to a deployment created under the project.
             query_data (dict): A dictionary containing transaction attributes (e.g. credit card type, transaction location, transaction amount, etc.)."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictFraud',
             'POST',
@@ -11374,7 +11378,7 @@ class ApiClient(ReadOnlyClient):
         """Returns a classification prediction
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier for a deployment created under the project.
             query_data (dict): A dictionary where the 'Key' is the column name (e.g. a column with the name 'user_id' in your dataset) mapped to the column mapping USER_ID that uniquely identifies the entity against which a prediction is performed and the 'Value' is the unique value of the same entity.
             threshold (float): A float value that is applied on the popular class label.
@@ -11384,7 +11388,7 @@ class ApiClient(ReadOnlyClient):
             fixed_features (list): A set of input features to treat as constant for explanations - only honored when the explainer type is KERNEL_EXPLAINER
             nested (str): If specified generates prediction delta for each index of the specified nested feature.
             explainer_type (str): The type of explainer to use."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictClass',
             'POST',
@@ -11415,14 +11419,14 @@ class ApiClient(ReadOnlyClient):
         """Returns a prediction from a classification or regression model. Optionally, includes explanations.
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier of a deployment created under the project.
             query_data (dict): A dictionary where the 'key' is the column name (e.g. a column with name 'user_id' in your dataset) mapped to the column mapping USER_ID that uniquely identifies the entity against which a prediction is performed and the 'value' is the unique value of the same entity.
             explain_predictions (bool): If true, returns the SHAP explanations for all input features.
             fixed_features (list): Set of input features to treat as constant for explanations - only honored when the explainer type is KERNEL_EXPLAINER
             nested (str): If specified, generates prediction delta for each index of the specified nested feature.
             explainer_type (str): The type of explainer to use."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictTarget',
             'POST',
@@ -11443,11 +11447,11 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of anomalies from the training dataset.
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             threshold (float): The threshold score of what is an anomaly. Valid values are between 0.8 and 0.99.
             histogram (bool): If True, will return a histogram of the distribution of all points."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getAnomalies',
             'POST',
@@ -11469,14 +11473,14 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of anomalous timestamps from the training dataset.
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             start_timestamp (str): timestamp from which anomalies have to be detected in the training data
             end_timestamp (str): timestamp to which anomalies have to be detected in the training data
             query_data (dict): additional data on which anomaly detection has to be performed, it can either be a single record or list of records or a json string representing list of records
             get_all_item_data (bool): set this to true if anomaly detection has to be performed on all the data related to input ids
             series_ids (List): list of series ids on which the anomaly detection has to be performed"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getTimeseriesAnomalies',
             'POST',
@@ -11495,10 +11499,10 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of anomaly attributes based on login information for a specified account. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): The input data for the prediction."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'isAnomaly',
             'POST',
@@ -11511,10 +11515,10 @@ class ApiClient(ReadOnlyClient):
         """Returns an anomaly score for an event.
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): The input data for the prediction."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getEventAnomalyScore',
             'POST',
@@ -11538,7 +11542,7 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of forecasts for a given entity under the specified project deployment. Note that the inputs to the deployed model will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'holiday_yn' mapped to mapping 'FUTURE' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): This will be a dictionary where 'Key' will be the column name (e.g. a column with name 'store_id' in your dataset) mapped to the column mapping ITEM_ID that uniquely identifies the entity against which forecasting is performed and 'Value' will be the unique value of the same entity.
             future_data (list): This will be a list of values known ahead of time that are relevant for forecasting (e.g. State Holidays, National Holidays, etc.). Each element is a dictionary, where the key and the value both will be of type 'str'. For example future data entered for a Store may be [{"Holiday":"No", "Promo":"Yes", "Date": "2015-07-31 00:00:00"}].
@@ -11547,7 +11551,7 @@ class ApiClient(ReadOnlyClient):
             explain_predictions (bool): Will explain predictions for forecasting
             explainer_type (str): Type of explainer to use for explanations
             get_item_data (bool): Will return the data corresponding to items in query"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getForecast',
             'POST',
@@ -11577,14 +11581,14 @@ class ApiClient(ReadOnlyClient):
         """Returns the k nearest neighbors for the provided embedding vector.
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             vector (list): Input vector to perform the k nearest neighbors with.
             k (int): Overrideable number of items to return.
             distance (str): Specify the distance function to use. Options include “dot“, “cosine“, “euclidean“, and “manhattan“. Default = “dot“
             include_score (bool): If True, will return the score alongside the resulting embedding value.
             catalog_id (str): An optional parameter honored only for embeddings that provide a catalog id"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getKNearest',
             'POST',
@@ -11597,10 +11601,10 @@ class ApiClient(ReadOnlyClient):
         """Returns the k nearest neighbors for the queries provided.
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             queries (list): List of mappings of format {"catalogId": "cat0", "vectors": [...], "k": 20, "distance": "euclidean"}. See `getKNearest` for additional information about the supported parameters."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getMultipleKNearest',
             'POST',
@@ -11615,11 +11619,11 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of scored labels for a document.
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): Dictionary where key is "Content" and value is the text from which entities are to be extracted.
             return_extracted_entities (bool): (Optional) If True, will return the extracted entities in simpler format"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getLabels',
             'POST',
@@ -11641,14 +11645,14 @@ class ApiClient(ReadOnlyClient):
         """Extracts text from the provided PDF and returns a list of recognized labels and their scores.
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             pdf (io.TextIOBase): (Optional) The pdf to predict on. One of pdf or docId must be specified.
             doc_id (str): (Optional) The pdf to predict on. One of pdf or docId must be specified.
             return_extracted_features (bool): (Optional) If True, will return all extracted features (e.g. all tokens in a page) from the PDF. Default is False.
             verbose (bool): (Optional) If True, will return all the extracted tokens probabilities for all the trained labels. Default is False.
             save_extracted_features (bool): (Optional) If True, will save extracted features (i.e. page tokens) so that they can be fetched using the prediction docId. Default is False."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getEntitiesFromPDF',
             'POST',
@@ -11686,7 +11690,7 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of recommendations for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'time' mapped to mapping 'TIMESTAMP' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): This will be a dictionary where 'Key' will be the column name (e.g. a column with name 'user_name' in your dataset) mapped to the column mapping USER_ID that uniquely identifies the user against which recommendations are made and 'Value' will be the unique value of the same item. For example, if you have the column name 'user_name' mapped to the column mapping 'USER_ID', then the query must have the exact same column name (user_name) as key and the name of the user (John Doe) as value.
             num_items (int): The number of items to recommend on one page. By default, it is set to 50 items per page.
@@ -11698,7 +11702,7 @@ class ApiClient(ReadOnlyClient):
             explore_fraction (float): Explore fraction.
             diversity_attribute_name (str): item attribute column name which is used to ensure diversity of prediction results.
             diversity_max_results_per_value (int): maximum number of results per value of diversity_attribute_name."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getRecommendations',
             'POST',
@@ -11731,13 +11735,13 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of items with personalized promotions for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): This should be a dictionary with two key-value pairs. The first pair represents a 'Key' where the column name (e.g. a column with name 'user_id' in the dataset) mapped to the column mapping USER_ID uniquely identifies the user against whom a prediction is made and a 'Value' which is the identifier value for that user. The second pair will have a 'Key' which will be the name of the column name (e.g. movie_name) mapped to ITEM_ID (unique item identifier) and a 'Value' which will be a list of identifiers that uniquely identifies those items.
             preserve_ranks (list): List of dictionaries of format {"column": "col0", "values": ["value0, value1"]}, where the ranks of items in query_data is preserved for all the items in "col0" with values, "value0" and "value1". This option is useful when the desired items are being recommended in the desired order and the ranks for those items need to be kept unchanged during recommendation generation.
             preserve_unknown_items (bool): If true, any items that are unknown to the model, will not be reranked, and the original position in the query will be preserved.
             scaling_factors (list): It allows you to bias the model towards certain items. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1"], "factor": 1.1}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1"]" in reference to which the model recommendations need to be biased; and the key, "factor" takes the factor by which the item scores are adjusted. Let's take an example where the input to scaling_factors is [{"column": "VehicleType", "values": ["SUV", "Sedan"], "factor": 1.4}]. After we apply the model to get item probabilities, for every SUV and Sedan in the list, we will multiply the respective probability by 1.1 before sorting. This is particularly useful if there's a type of item that might be less popular but you want to promote it or there's an item that always comes up and you want to demote it."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getPersonalizedRanking',
             'POST',
@@ -11766,7 +11770,7 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of re-ranked items for a selected user when a list of items is required to be reranked according to the user's preferences. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): This will be a dictionary with two key-value pairs. The first pair represents a 'Key' where the column name (e.g. a column with name 'user_id' in your dataset) mapped to the column mapping USER_ID uniquely identifies the user against whom a prediction is made and a 'Value' which is the identifier value for that user. The second pair will have a 'Key' which will be the name of the column name (e.g. movie_name) mapped to ITEM_ID (unique item identifier) and a 'Value' which will be a list of identifiers that uniquely identifies those items.
             preserve_ranks (list): List of dictionaries of format {"column": "col0", "values": ["value0, value1"]}, where the ranks of items in query_data is preserved for all the items in "col0" with values, "value0" and "value1". This option is useful when the desired items are being recommended in the desired order and the ranks for those items need to be kept unchanged during recommendation generation.
@@ -11775,7 +11779,7 @@ class ApiClient(ReadOnlyClient):
             scaling_factors (list): It allows you to bias the model towards certain items. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1"], "factor": 1.1}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1"]" in reference to which the model recommendations need to be biased; and the key, "factor" takes the factor by which the item scores are adjusted. Let's take an example where the input to scaling_factors is [{"column": "VehicleType", "values": ["SUV", "Sedan"], "factor": 1.4}]. After we apply the model to get item probabilities, for every SUV and Sedan in the list, we will multiply the respective probability by 1.1 before sorting. This is particularly useful if there is a type of item that might be less popular but you want to promote it or there is an item that always comes up and you want to demote it.
             diversity_attribute_name (str): item attribute column name which is used to ensure diversity of prediction results.
             diversity_max_results_per_value (int): maximum number of results per value of diversity_attribute_name."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getRankedItems',
             'POST',
@@ -11806,7 +11810,7 @@ class ApiClient(ReadOnlyClient):
         """Returns a list of related items for a given item under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): This will be a dictionary where the 'key' will be the column name (e.g. a column with name 'user_name' in your dataset) mapped to the column mapping USER_ID that uniquely identifies the user against which related items are determined and the 'value' will be the unique value of the same item. For example, if you have the column name 'user_name' mapped to the column mapping 'USER_ID', then the query must have the exact same column name (user_name) as key and the name of the user (John Doe) as value.
             num_items (int): The number of items to recommend on one page. By default, it is set to 50 items per page.
@@ -11814,7 +11818,7 @@ class ApiClient(ReadOnlyClient):
             scaling_factors (list): It allows you to bias the model towards certain items. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1"], "factor": 1.1}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1"]" in reference to which the model recommendations need to be biased; and the key, "factor" takes the factor by which the item scores are adjusted.  Let's take an example where the input to scaling_factors is [{"column": "VehicleType", "values": ["SUV", "Sedan"], "factor": 1.4}]. After we apply the model to get item probabilities, for every SUV and Sedan in the list, we will multiply the respective probability by 1.1 before sorting. This is particularly useful if there's a type of item that might be less popular but you want to promote it or there's an item that always comes up and you want to demote it.
             restrict_items (list): It allows you to restrict the recommendations to certain items. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1", "value3", ...]}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1", "value3", ...]" to which to restrict the recommendations to. Let's take an example where the input to restrict_items is [{"column": "VehicleType", "values": ["SUV", "Sedan"]}]. This input will restrict the recommendations to SUVs and Sedans. This type of restriction is particularly useful if there's a list of items that you know is of use in some particular scenario and you want to restrict the recommendations only to that list.
             exclude_items (list): It allows you to exclude certain items from the list of recommendations. The input to this argument is a list of dictionaries where the format of each dictionary is as follows: {"column": "col0", "values": ["value0", "value1", ...]}. The key, "column" takes the name of the column, "col0"; the key, "values" takes the list of items, "["value0", "value1"]" to exclude from the recommendations. Let's take an example where the input to exclude_items is [{"column": "VehicleType", "values": ["SUV", "Sedan"]}]. The resulting recommendation list will exclude all SUVs and Sedans. This is particularly useful if there's a list of items that you know is of no use in some particular scenario and you don't want to show those items present in that list."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getRelatedItems',
             'POST',
@@ -12093,11 +12097,11 @@ class ApiClient(ReadOnlyClient):
         """Return the most relevant search results to the search query from the uploaded documents.
 
         Args:
-            deployment_token (str): A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be securely embedded in an application or website.
+            deployment_token (str): A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be securely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique identifier of a deployment created under the project.
             query_data (dict): A dictionary where the key is "Content" and the value is the text from which entities are to be extracted.
             num (int): Number of search results to return."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getSearchResults',
             'POST',
@@ -12110,10 +12114,10 @@ class ApiClient(ReadOnlyClient):
         """Predicts sentiment on a document
 
         Args:
-            deployment_token (str): A token used to authenticate access to deployments created in this project. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): A token used to authenticate access to deployments created in this project. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique string identifier for a deployment created under this project.
             document (str): The document to be analyzed for sentiment."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getSentiment',
             'POST',
@@ -12126,10 +12130,10 @@ class ApiClient(ReadOnlyClient):
         """Predicts the classification of the document
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             document (str): The document to be classified."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getEntailment',
             'POST',
@@ -12142,10 +12146,10 @@ class ApiClient(ReadOnlyClient):
         """Predicts the classification of the document
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             document (str): The document to be classified."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getClassification',
             'POST',
@@ -12158,10 +12162,10 @@ class ApiClient(ReadOnlyClient):
         """Returns a JSON of the predicted summary for the given document. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'text' mapped to mapping 'DOCUMENT' in our system).
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             query_data (dict): Raw data dictionary containing the required document data - must have a key 'document' corresponding to a DOCUMENT type text as value."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getSummary',
             'POST',
@@ -12174,10 +12178,10 @@ class ApiClient(ReadOnlyClient):
         """Predicts the language of the text
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments within this project, making it safe to embed this model in an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments within this project, making it safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique string identifier for a deployment created under the project.
             query_data (str): The input string to detect."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictLanguage',
             'POST',
@@ -12198,13 +12202,13 @@ class ApiClient(ReadOnlyClient):
         """Get all positive assignments that match a query.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier of a deployment created under the project.
             query_data (dict): Specifies the set of assignments being requested. The value for the key can be: 1. A simple scalar value, which is matched exactly 2. A list of values, which matches any element in the list 3. A dictionary with keys lower_in/lower_ex and upper_in/upper_ex, which matches values in an inclusive/exclusive range
             forced_assignments (dict): Set of assignments to force and resolve before returning query results.
             solve_time_limit_seconds (float): Maximum time in seconds to spend solving the query.
             include_all_assignments (bool): If True, will return all assignments, including assignments with value 0. Default is False."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getAssignments',
             'POST',
@@ -12230,13 +12234,13 @@ class ApiClient(ReadOnlyClient):
         """Get alternative positive assignments for given query. Optimal assignments are ignored and the alternative assignments are returned instead.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier of a deployment created under the project.
             query_data (dict): Specifies the set of assignments being requested. The value for the key can be: 1. A simple scalar value, which is matched exactly 2. A list of values, which matches any element in the list 3. A dictionary with keys lower_in/lower_ex and upper_in/upper_ex, which matches values in an inclusive/exclusive range
             add_constraints (list): List of constraints dict to apply to the query. The constraint dict should have the following keys: 1. query (dict): Specifies the set of assignment variables involved in the constraint. The format is same as query_data. 2. operator (str): Constraint operator '=' or '<=' or '>='. 3. constant (int): Constraint RHS constant value. 4. coefficient_column (str): Column in Assignment feature group to be used as coefficient for the assignment variables, optional and defaults to 1
             solve_time_limit_seconds (float): Maximum time in seconds to spend solving the query.
             best_alternate_only (bool): When True only the best alternate will be returned, when False multiple alternates are returned"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getAlternativeAssignments',
             'POST',
@@ -12256,10 +12260,10 @@ class ApiClient(ReadOnlyClient):
         """Get assignments for given query, with new inputs
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier of a deployment created under the project.
             query_data (dict): a dictionary with various key: value pairs corresponding to various updated FGs in the FG tree, which we want to update to compute new top level FGs for online solve. (query data will be dict of names: serialized dataframes)"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getOptimizationInputsFromSerialized',
             'POST',
@@ -12279,12 +12283,12 @@ class ApiClient(ReadOnlyClient):
         """Get assignments for given query, with new inputs
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier of a deployment created under the project.
             query_data (dict): a dictionary with assignment, constraint and constraint_equations_df (under these specific keys)
             solve_time_limit_seconds (float): Maximum time in seconds to spend solving the query.
             optimality_gap_limit (float): Optimality gap we want to come within, after which we accept the solution as valid. (0 means we only want an optimal solution). it is abs(best_solution_found - best_bound) / abs(best_solution_found)"""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getAssignmentsOnlineWithNewSerializedInputs',
             'POST',
@@ -12301,10 +12305,10 @@ class ApiClient(ReadOnlyClient):
         """Check for any constraints violated by the overrides.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier for a deployment created under the project.
             query_data (dict): Assignment overrides to the solution."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'checkConstraints',
             'POST',
@@ -12317,10 +12321,10 @@ class ApiClient(ReadOnlyClient):
         """Make predictions for a given blob, e.g. image, audio
 
         Args:
-            deployment_token (str): A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+            deployment_token (str): A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique identifier to a deployment created under the project.
             blob (io.TextIOBase): The multipart/form-data of the data."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'predictWithBinaryData',
             'POST',
@@ -12336,12 +12340,12 @@ class ApiClient(ReadOnlyClient):
         """Describe the similarity between an image and a list of categories.
 
         Args:
-            deployment_token (str): Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website.
+            deployment_token (str): Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): Unique identifier of a deployment created under the project.
             image (io.TextIOBase): Image to describe.
             categories (list): List of candidate categories to compare with the image.
             top_n (int): Return the N most similar categories."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'describeImage',
             'POST',
@@ -12368,13 +12372,13 @@ class ApiClient(ReadOnlyClient):
         """Generate text from a document
 
         Args:
-            deployment_token (str): Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website.
+            deployment_token (str): Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): Unique identifier of a deployment created under the project.
             document (io.TextIOBase): Input document which can be an image, pdf, or word document (Some formats might not be supported yet)
             adjust_doc_orientation (bool): (Optional) whether to detect the document page orientation and rotate it if needed.
             save_predicted_pdf (bool): (Optional) If True, will save the predicted pdf bytes so that they can be fetched using the prediction docId. Default is False.
             save_extracted_features (bool): (Optional) If True, will save extracted features (i.e. page tokens) so that they can be fetched using the prediction docId. Default is False."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getTextFromDocument',
             'POST',
@@ -12398,10 +12402,10 @@ class ApiClient(ReadOnlyClient):
         """Transcribe the audio
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to make predictions on deployments in this project, so it can be safely embedded in an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to make predictions on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier of a deployment created under the project.
             audio (io.TextIOBase): The audio to transcribe."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'transcribeAudio',
             'POST',
@@ -12417,11 +12421,11 @@ class ApiClient(ReadOnlyClient):
         """Classify an image.
 
         Args:
-            deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique string identifier to a deployment created under the project.
             image (io.TextIOBase): The binary data of the image to classify. One of image or doc_id must be specified.
             doc_id (str): The document ID of the image. One of image or doc_id must be specified."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'classifyImage',
             'POST',
@@ -12435,10 +12439,10 @@ class ApiClient(ReadOnlyClient):
         """Returns a classification prediction from a PDF
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier for a deployment created under the project.
             pdf (io.TextIOBase): (Optional) The pdf to predict on. One of pdf or docId must be specified."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'classifyPDF',
             'POST',
@@ -12452,10 +12456,10 @@ class ApiClient(ReadOnlyClient):
         """Predicts the cluster for given data.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             query_data (dict): A dictionary where each 'key' represents a column name and its corresponding 'value' represents the value of that column. For Timeseries Clustering, the 'key' should be ITEM_ID, and its value should represent a unique item ID that needs clustering."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getCluster',
             'POST',
@@ -12468,10 +12472,10 @@ class ApiClient(ReadOnlyClient):
         """Classify an image.
 
         Args:
-            deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique string identifier to a deployment created under the project.
             image (io.TextIOBase): The binary data of the image to detect objects from."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getObjectsFromImage',
             'POST',
@@ -12485,10 +12489,10 @@ class ApiClient(ReadOnlyClient):
         """Score on image.
 
         Args:
-            deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique string identifier to a deployment created under the project.
             image (io.TextIOBase): The binary data of the image to get the score."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'scoreImage',
             'POST',
@@ -12504,11 +12508,11 @@ class ApiClient(ReadOnlyClient):
         """Change the source image to adopt the visual style from the style image.
 
         Args:
-            deployment_token (str): A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+            deployment_token (str): A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): A unique identifier to a deployment created under the project.
             source_image (io.TextIOBase): The source image to apply the makeup.
             style_image (io.TextIOBase): The image that has the style as a reference."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'transferStyle',
             'POST',
@@ -12556,7 +12560,7 @@ class ApiClient(ReadOnlyClient):
             doc_infos (list): An optional list of documents use for constructing the matrix. A keyword 'doc_id' is expected to be present in each document for retrieving contents from docstore.
             deployment_conversation_id (str): A unique string identifier for the deployment conversation used for the conversation.
             external_session_id (str): A unique string identifier for the session used for the conversation. If both deployment_conversation_id and external_session_id are not provided, a new session will be created."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getMatrixAgentSchema',
             'POST',
@@ -12683,10 +12687,10 @@ class ApiClient(ReadOnlyClient):
         """Returns the finetuned LLM generated completion of the prompt.
 
         Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
             deployment_id (str): The unique identifier to a deployment created under the project.
             prompt (str): The prompt given to the finetuned LLM to generate the completion."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'getCompletion',
             'POST',
@@ -12759,7 +12763,7 @@ class ApiClient(ReadOnlyClient):
             arguments (list): Positional arguments to the agent execute function.
             keyword_arguments (dict): A dictionary where each 'key' represents the parameter name and its corresponding 'value' represents the value of that parameter for the agent execute function.
             save_conversations (bool): If true then a new conversation will be created for every run of the workflow associated with the agent."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'startAutonomousAgent',
             'POST',
@@ -12775,10 +12779,10 @@ class ApiClient(ReadOnlyClient):
         """Pauses a deployed Autonomous agent associated with the given deployment_conversation_id.
 
         Args:
-            deployment_token (str): The deployment token used to authenticate access to created deployments. Required for legacy autonomous agents, optional for daemon-based workflows.
+            deployment_token (str): The deployment token used to authenticate access to created deployments. Checked for legacy autonomous agents, and for any call made without an API key or signed-in session; a daemon-based workflow paused by its own organization does not check it.
             deployment_id (str): A unique string identifier for the deployment created under the project.
             deployment_conversation_id (str): A unique string identifier for the deployment conversation. Required for legacy autonomous agents, optional for daemon-based workflows."""
-        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token) if deployment_token else None
+        prediction_url = self._get_prediction_endpoint(deployment_id, deployment_token)
         return self._call_api(
             'pauseAutonomousAgent',
             'POST',
@@ -14451,7 +14455,7 @@ class ApiClient(ReadOnlyClient):
             deployment_id (str): The ID of the deployment to use.
             deployment_conversation_retention_hours (int): The number of hours to retain the conversations for.
             reset_retention_policy (bool): If true, the retention policy will be removed.
-            voice_config (dict): Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 9, resolved to the active provider's voice at call time).
+            voice_config (dict): Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 12, resolved to the active provider's voice at call time).
             channel_handle (str): The @handle that reaches this application from a personal agent's messaging channels (2 to 24 letters, digits or underscores; unique in the organization).
             reset_channel_handle (bool): If true, the @handle is removed.
 

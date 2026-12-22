@@ -32,6 +32,18 @@ class AgentSkill(AbstractApiClass):
         environments (list): The caller's "Use in" choice for this skill, ['cloud'] or ['local'], or null for auto (both).
         lastModifiedVia (str): Who last wrote the skill: web, device (published from a computer) or agent (the cloud agent's own skill tools); null before this was recorded.
         lastModifiedClient (str): The client label of that write, e.g. 'desktop 2.5.0 / Code', for a device publish.
+        ownerName (str): In the admin's listing of members' skills, the name of the member who owns the skill, or of the project's creator for a project skill.
+        ownerEmail (str): In the admin's listing of members' skills, that person's email.
+        ownerRemoved (bool): In the admin's listing of members' skills, whether that person has left the organization.
+        chatllmProjectName (str): In the admin's listing of members' skills, the name of the project a project skill belongs to.
+        canDelete (bool): In the admin's listing of members' skills, whether this admin may delete the skill.
+        canShare (bool): In the admin's listing of members' skills, whether this admin may change who the skill is shared with (for a project skill, the project's sharing).
+        ownerUserId (str): In the admin's listing of members' skills, the hashed id of that owner or project creator.
+        chatllmProjectDescription (str): In the admin's listing of members' skills, the description of the project a project skill belongs to.
+        canTransfer (bool): In the admin's listing of members' skills, whether this admin may transfer the skill to another member.
+        sourceLibraryKey (str): The Skills Library entry this skill was installed from, null for a skill the user made or imported themselves.
+        displayName (str): The Skills Library's name for a skill that came from it (e.g. "PowerPoint Decks" for anthropic-pptx); absent otherwise.
+        libraryKey (str): On a system skill the Skills Library lists, that entry's key; absent otherwise.
     """
 
     def __init__(
@@ -62,6 +74,18 @@ class AgentSkill(AbstractApiClass):
         environments=None,
         lastModifiedVia=None,
         lastModifiedClient=None,
+        ownerName=None,
+        ownerEmail=None,
+        ownerRemoved=None,
+        chatllmProjectName=None,
+        canDelete=None,
+        canShare=None,
+        ownerUserId=None,
+        chatllmProjectDescription=None,
+        canTransfer=None,
+        sourceLibraryKey=None,
+        displayName=None,
+        libraryKey=None,
     ):
         super().__init__(client, agentSkillId)
         self.agent_skill_id = agentSkillId
@@ -89,6 +113,18 @@ class AgentSkill(AbstractApiClass):
         self.environments = environments
         self.last_modified_via = lastModifiedVia
         self.last_modified_client = lastModifiedClient
+        self.owner_name = ownerName
+        self.owner_email = ownerEmail
+        self.owner_removed = ownerRemoved
+        self.chatllm_project_name = chatllmProjectName
+        self.can_delete = canDelete
+        self.can_share = canShare
+        self.owner_user_id = ownerUserId
+        self.chatllm_project_description = chatllmProjectDescription
+        self.can_transfer = canTransfer
+        self.source_library_key = sourceLibraryKey
+        self.display_name = displayName
+        self.library_key = libraryKey
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -118,6 +154,18 @@ class AgentSkill(AbstractApiClass):
             f'environments': repr(self.environments),
             f'last_modified_via': repr(self.last_modified_via),
             f'last_modified_client': repr(self.last_modified_client),
+            f'owner_name': repr(self.owner_name),
+            f'owner_email': repr(self.owner_email),
+            f'owner_removed': repr(self.owner_removed),
+            f'chatllm_project_name': repr(self.chatllm_project_name),
+            f'can_delete': repr(self.can_delete),
+            f'can_share': repr(self.can_share),
+            f'owner_user_id': repr(self.owner_user_id),
+            f'chatllm_project_description': repr(self.chatllm_project_description),
+            f'can_transfer': repr(self.can_transfer),
+            f'source_library_key': repr(self.source_library_key),
+            f'display_name': repr(self.display_name),
+            f'library_key': repr(self.library_key),
         }
         class_name = "AgentSkill"
         repr_str = ',\n  '.join(
@@ -162,5 +210,17 @@ class AgentSkill(AbstractApiClass):
             'environments': self.environments,
             'last_modified_via': self.last_modified_via,
             'last_modified_client': self.last_modified_client,
+            'owner_name': self.owner_name,
+            'owner_email': self.owner_email,
+            'owner_removed': self.owner_removed,
+            'chatllm_project_name': self.chatllm_project_name,
+            'can_delete': self.can_delete,
+            'can_share': self.can_share,
+            'owner_user_id': self.owner_user_id,
+            'chatllm_project_description': self.chatllm_project_description,
+            'can_transfer': self.can_transfer,
+            'source_library_key': self.source_library_key,
+            'display_name': self.display_name,
+            'library_key': self.library_key,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

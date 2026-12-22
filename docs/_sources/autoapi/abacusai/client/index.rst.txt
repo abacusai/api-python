@@ -103,7 +103,7 @@ Module Contents
 
 .. py:data:: _TCP_KEEPALIVE_SOCKET_OPTIONS
 
-.. py:class:: _KeepAliveHTTPAdapter(pool_connections = DEFAULT_POOLSIZE, pool_maxsize = DEFAULT_POOLSIZE, max_retries = DEFAULT_RETRIES, pool_block = DEFAULT_POOLBLOCK)
+.. py:class:: _KeepAliveHTTPAdapter(pool_connections=DEFAULT_POOLSIZE, pool_maxsize=DEFAULT_POOLSIZE, max_retries=DEFAULT_RETRIES, pool_block=DEFAULT_POOLBLOCK)
 
    Bases: :py:obj:`requests.adapters.HTTPAdapter`
 
@@ -636,7 +636,7 @@ Module Contents
 
 
    .. py:attribute:: client_version
-      :value: '1.4.126'
+      :value: '1.4.127'
 
 
 
@@ -2864,7 +2864,8 @@ Module Contents
 
       environment (an agent, DeepAgent computer, usercode runtime, or hosted notebook owned by your organization, the
       code server testing an organization administrator's usercode tool, or the organization's system
-      API key); otherwise the value is masked. Secrets restricted
+      API key); otherwise the value is masked. The code server testing any other user's usercode tool
+      returns only the API credentials that user saved. Secrets restricted
       to specific user groups are only readable by members of those groups, organization admins,
       and system execution environments; agent and tool executions act as the requesting user.
 
@@ -3105,7 +3106,7 @@ Module Contents
 
    .. py:method:: list_user_group_object_permissions()
 
-      List all user groups permissions associated with the objects in the organization.
+      List all user groups permissions associated with the objects in the organization. Only organization admins can call this.
 
       If no associated user groups, the object is public among developers and admins.
 
@@ -3166,6 +3167,9 @@ Module Contents
    .. py:method:: list_verticals()
 
       List available verticals (e.g., Health) for the organization.
+
+      Read-only and scoped to the caller's organization: the desktop app lists them to show Expert chats in its history.
+
 
       :returns: List of available verticals.
       :rtype: Vertical
@@ -8204,7 +8208,7 @@ Module Contents
 
       Returns a list of predictions for Predictive Modeling.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -8217,7 +8221,7 @@ Module Contents
 
       Returns the probability of a user being a lead based on their interaction with the service/product and their own attributes (e.g. income, assets, credit score, etc.). Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'user_id' mapped to mapping 'LEAD_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8234,7 +8238,7 @@ Module Contents
 
       Returns the probability of a user to churn out in response to their interactions with the item/product/service. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'churn_result' mapped to mapping 'CHURNED_YN' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8251,7 +8255,7 @@ Module Contents
 
       Returns a probability for each class label associated with the types of fraud or a 'yes' or 'no' type label for the possibility of fraud. Note that the inputs to this method, wherever applicable, will be the column names in the dataset mapped to the column mappings in our system (e.g., column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8264,7 +8268,7 @@ Module Contents
 
       Returns the probability of a transaction performed under a specific account being fraudulent or not. Note that the inputs to this method, wherever applicable, should be the column names in your dataset mapped to the column mappings in our system (e.g. column 'account_number' mapped to the mapping 'ACCOUNT_ID' in our system).
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8277,7 +8281,7 @@ Module Contents
 
       Returns a classification prediction
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -8304,7 +8308,7 @@ Module Contents
 
       Returns a prediction from a classification or regression model. Optionally, includes explanations.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -8325,7 +8329,7 @@ Module Contents
 
       Returns a list of anomalies from the training dataset.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8340,7 +8344,7 @@ Module Contents
 
       Returns a list of anomalous timestamps from the training dataset.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8361,7 +8365,7 @@ Module Contents
 
       Returns a list of anomaly attributes based on login information for a specified account. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8374,7 +8378,7 @@ Module Contents
 
       Returns an anomaly score for an event.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8387,7 +8391,7 @@ Module Contents
 
       Returns a list of forecasts for a given entity under the specified project deployment. Note that the inputs to the deployed model will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'holiday_yn' mapped to mapping 'FUTURE' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8412,7 +8416,7 @@ Module Contents
 
       Returns the k nearest neighbors for the provided embedding vector.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8433,7 +8437,7 @@ Module Contents
 
       Returns the k nearest neighbors for the queries provided.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8446,7 +8450,7 @@ Module Contents
 
       Returns a list of scored labels for a document.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8461,7 +8465,7 @@ Module Contents
 
       Extracts text from the provided PDF and returns a list of recognized labels and their scores.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8482,7 +8486,7 @@ Module Contents
 
       Returns a list of recommendations for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'time' mapped to mapping 'TIMESTAMP' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8513,7 +8517,7 @@ Module Contents
 
       Returns a list of items with personalized promotions for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8532,7 +8536,7 @@ Module Contents
 
       Returns a list of re-ranked items for a selected user when a list of items is required to be reranked according to the user's preferences. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8557,7 +8561,7 @@ Module Contents
 
       Returns a list of related items for a given item under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8715,7 +8719,7 @@ Module Contents
 
       Return the most relevant search results to the search query from the uploaded documents.
 
-      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be securely embedded in an application or website.
+      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be securely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -8730,7 +8734,7 @@ Module Contents
 
       Predicts sentiment on a document
 
-      :param deployment_token: A token used to authenticate access to deployments created in this project. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A token used to authenticate access to deployments created in this project. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for a deployment created under this project.
       :type deployment_id: str
@@ -8743,7 +8747,7 @@ Module Contents
 
       Predicts the classification of the document
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -8756,7 +8760,7 @@ Module Contents
 
       Predicts the classification of the document
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -8769,7 +8773,7 @@ Module Contents
 
       Returns a JSON of the predicted summary for the given document. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'text' mapped to mapping 'DOCUMENT' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8782,7 +8786,7 @@ Module Contents
 
       Predicts the language of the text
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments within this project, making it safe to embed this model in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments within this project, making it safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for a deployment created under the project.
       :type deployment_id: str
@@ -8795,7 +8799,7 @@ Module Contents
 
       Get all positive assignments that match a query.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -8814,7 +8818,7 @@ Module Contents
 
       Get alternative positive assignments for given query. Optimal assignments are ignored and the alternative assignments are returned instead.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -8833,7 +8837,7 @@ Module Contents
 
       Get assignments for given query, with new inputs
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -8846,7 +8850,7 @@ Module Contents
 
       Get assignments for given query, with new inputs
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -8863,7 +8867,7 @@ Module Contents
 
       Check for any constraints violated by the overrides.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -8876,7 +8880,7 @@ Module Contents
 
       Make predictions for a given blob, e.g. image, audio
 
-      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8889,7 +8893,7 @@ Module Contents
 
       Describe the similarity between an image and a list of categories.
 
-      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website.
+      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: Unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -8906,7 +8910,7 @@ Module Contents
 
       Generate text from a document
 
-      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website.
+      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: Unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -8925,7 +8929,7 @@ Module Contents
 
       Transcribe the audio
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to make predictions on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to make predictions on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -8938,7 +8942,7 @@ Module Contents
 
       Classify an image.
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8953,7 +8957,7 @@ Module Contents
 
       Returns a classification prediction from a PDF
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -8966,7 +8970,7 @@ Module Contents
 
       Predicts the cluster for given data.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -8979,7 +8983,7 @@ Module Contents
 
       Classify an image.
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier to a deployment created under the project.
       :type deployment_id: str
@@ -8992,7 +8996,7 @@ Module Contents
 
       Score on image.
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier to a deployment created under the project.
       :type deployment_id: str
@@ -9005,7 +9009,7 @@ Module Contents
 
       Change the source image to adopt the visual style from the style image.
 
-      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -9124,7 +9128,7 @@ Module Contents
 
       Returns the finetuned LLM generated completion of the prompt.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -9154,7 +9158,7 @@ Module Contents
 
       Pauses a deployed Autonomous agent associated with the given deployment_conversation_id.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. Required for legacy autonomous agents, optional for daemon-based workflows.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. Checked for legacy autonomous agents, and for any call made without an API key or signed-in session; a daemon-based workflow paused by its own organization does not check it.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -10458,7 +10462,7 @@ Module Contents
       :type deployment_conversation_retention_hours: int
       :param reset_retention_policy: If true, the retention policy will be removed.
       :type reset_retention_policy: bool
-      :param voice_config: Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 9, resolved to the active provider's voice at call time).
+      :param voice_config: Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 12, resolved to the active provider's voice at call time).
       :type voice_config: dict
       :param channel_handle: The @handle that reaches this application from a personal agent's messaging channels (2 to 24 letters, digits or underscores; unique in the organization).
       :type channel_handle: str

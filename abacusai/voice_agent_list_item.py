@@ -42,6 +42,7 @@ class VoiceAgentListItem(AbstractApiClass):
         deepagentDefaultFromGroup (bool): Whether default_deepagent_effort_mode comes from an admin-set user group default, which seeds new conversations ahead of the user's remembered effort pick. Only applicable for super agent applications.
         channelHandle (str): The @handle that reaches this application from a personal agent's messaging channel.
         voiceIcon (dict): How the Voice screens draw the agent ({tone}); null draws the default.
+        voiceWebSites (list): The websites the agent answers visitors on; null when it is on none.
     """
 
     def __init__(
@@ -82,6 +83,7 @@ class VoiceAgentListItem(AbstractApiClass):
         deepagentDefaultFromGroup=None,
         channelHandle=None,
         voiceIcon=None,
+        voiceWebSites=None,
     ):
         super().__init__(client, None)
         self.name = name
@@ -119,6 +121,7 @@ class VoiceAgentListItem(AbstractApiClass):
         self.deepagent_default_from_group = deepagentDefaultFromGroup
         self.channel_handle = channelHandle
         self.voice_icon = voiceIcon
+        self.voice_web_sites = voiceWebSites
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -158,6 +161,7 @@ class VoiceAgentListItem(AbstractApiClass):
             f'deepagent_default_from_group': repr(self.deepagent_default_from_group),
             f'channel_handle': repr(self.channel_handle),
             f'voice_icon': repr(self.voice_icon),
+            f'voice_web_sites': repr(self.voice_web_sites),
         }
         class_name = "VoiceAgentListItem"
         repr_str = ',\n  '.join(
@@ -212,5 +216,6 @@ class VoiceAgentListItem(AbstractApiClass):
             'deepagent_default_from_group': self.deepagent_default_from_group,
             'channel_handle': self.channel_handle,
             'voice_icon': self.voice_icon,
+            'voice_web_sites': self.voice_web_sites,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

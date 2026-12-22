@@ -106,9 +106,9 @@ See <a class="reference internal" href="deployments.html#manage-prediction-token
 <span class="kn">from</span><span class="w"> </span><span class="nn">abacusai</span><span class="w"> </span><span class="kn">import</span> <span class="n">PredictionClient</span>
 
 <span class="n">prediction</span> <span class="o">=</span> <span class="n">PredictionClient</span><span class="p">()</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span>
-    <span class="n">deployment_id</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"ABACUS_DEPLOYMENT_ID"</span><span class="p">],</span>
-    <span class="n">deployment_token</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"ABACUS_DEPLOYMENT_TOKEN"</span><span class="p">],</span>
-    <span class="n">query_data</span><span class="o">=</span><span class="p">{</span><span class="s2">"user_id"</span><span class="p">:</span> <span class="s2">"example-user"</span><span class="p">},</span>
+    <span class="n">deployment_id</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;ABACUS_DEPLOYMENT_ID&quot;</span><span class="p">],</span>
+    <span class="n">deployment_token</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;ABACUS_DEPLOYMENT_TOKEN&quot;</span><span class="p">],</span>
+    <span class="n">query_data</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;user_id&quot;</span><span class="p">:</span> <span class="s2">&quot;example-user&quot;</span><span class="p">},</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="p">)</span>
 </pre></div>

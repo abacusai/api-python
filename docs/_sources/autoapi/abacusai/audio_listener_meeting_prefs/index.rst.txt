@@ -1,0 +1,71 @@
+abacusai.audio_listener_meeting_prefs
+=====================================
+
+.. py:module:: abacusai.audio_listener_meeting_prefs
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.audio_listener_meeting_prefs.AudioListenerMeetingPrefs
+
+
+Module Contents
+---------------
+
+.. py:class:: AudioListenerMeetingPrefs(client, bot=None, botDefault=None, announce=None, orgAnnounce=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The user's meeting preferences for the Listener.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param bot: Whether the notetaker can be sent to meetings (available), why not (reason: not_enabled or paid_plan), the meeting apps it joins (platforms) and its Google account (bot_email).
+   :type bot: dict
+   :param botDefault: Who takes the notes of a meeting by default: local (this computer) or bot (the notetaker).
+   :type botDefault: str
+   :param announce: Whether the user's sessions tell the meeting's chat that notes are being taken. The organization's setting wins when it is on.
+   :type announce: bool
+   :param orgAnnounce: The organization's meeting-note setting: enabled, and required (a session waits for its start note).
+   :type orgAnnounce: dict
+
+
+   .. py:attribute:: bot
+      :value: None
+
+
+
+   .. py:attribute:: bot_default
+      :value: None
+
+
+
+   .. py:attribute:: announce
+      :value: None
+
+
+
+   .. py:attribute:: org_announce
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

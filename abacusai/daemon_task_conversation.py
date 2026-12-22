@@ -14,6 +14,7 @@ class DaemonTaskConversation(AbstractApiClass):
         externalApplicationId (str): The external application ID
         runCount (int): Number of task run instances attached to this conversation
         runNumber (int): 1-based run number from the instance sequence; None when the conversation holds multiple runs
+        subAgents (list): The parallel conversations this run fanned out, in start order (the nodes of ParallelConversationTree); they are not in the chat list
     """
 
     def __init__(
@@ -26,6 +27,7 @@ class DaemonTaskConversation(AbstractApiClass):
         externalApplicationId=None,
         runCount=None,
         runNumber=None,
+        subAgents=None,
     ):
         super().__init__(client, None)
         self.deployment_conversation_id = deploymentConversationId
@@ -35,6 +37,7 @@ class DaemonTaskConversation(AbstractApiClass):
         self.external_application_id = externalApplicationId
         self.run_count = runCount
         self.run_number = runNumber
+        self.sub_agents = subAgents
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -46,6 +49,7 @@ class DaemonTaskConversation(AbstractApiClass):
             f'external_application_id': repr(self.external_application_id),
             f'run_count': repr(self.run_count),
             f'run_number': repr(self.run_number),
+            f'sub_agents': repr(self.sub_agents),
         }
         class_name = "DaemonTaskConversation"
         repr_str = ',\n  '.join(
@@ -72,5 +76,6 @@ class DaemonTaskConversation(AbstractApiClass):
             'external_application_id': self.external_application_id,
             'run_count': self.run_count,
             'run_number': self.run_number,
+            'sub_agents': self.sub_agents,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

@@ -1,0 +1,62 @@
+abacusai.organization_member_skill_page
+=======================================
+
+.. py:module:: abacusai.organization_member_skill_page
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.organization_member_skill_page.OrganizationMemberSkillPage
+
+
+Module Contents
+---------------
+
+.. py:class:: OrganizationMemberSkillPage(client, totalCount=None, othersCount=None, items={})
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   One page of the admin's listing of the skills the organization's members created.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param totalCount: How many skills match in all, so a caller knows when `offset` has reached the end.
+   :type totalCount: int
+   :param othersCount: How many listed skills are not the caller's own, whatever the search.
+   :type othersCount: int
+   :param items: The skills on this page, most recently changed first.
+   :type items: AgentSkill
+
+
+   .. py:attribute:: total_count
+      :value: None
+
+
+
+   .. py:attribute:: others_count
+      :value: None
+
+
+
+   .. py:attribute:: items
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: AgentSkill(client, agentSkillId=None, skillName=None, description=None, skillDirectoryName=None, chatllmProjectId=None, systemCreated=None, enabled=None, default=None, display=None, globalSkill=None, owned=None, createdAt=None, updatedAt=None, accessLevel=None, sharedSkill=None, sharedByEmail=None, shareCount=None, shareGroupCount=None, sharedStoreDir=None, hashedAgentSkillId=None, userDisabled=None, usedByTasks=None, environments=None, lastModifiedVia=None, lastModifiedClient=None)
+.. py:class:: AgentSkill(client, agentSkillId=None, skillName=None, description=None, skillDirectoryName=None, chatllmProjectId=None, systemCreated=None, enabled=None, default=None, display=None, globalSkill=None, owned=None, createdAt=None, updatedAt=None, accessLevel=None, sharedSkill=None, sharedByEmail=None, shareCount=None, shareGroupCount=None, sharedStoreDir=None, hashedAgentSkillId=None, userDisabled=None, usedByTasks=None, environments=None, lastModifiedVia=None, lastModifiedClient=None, ownerName=None, ownerEmail=None, ownerRemoved=None, chatllmProjectName=None, canDelete=None, canShare=None, ownerUserId=None, chatllmProjectDescription=None, canTransfer=None, sourceLibraryKey=None, displayName=None, libraryKey=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -74,6 +74,30 @@ Module Contents
    :type lastModifiedVia: str
    :param lastModifiedClient: The client label of that write, e.g. 'desktop 2.5.0 / Code', for a device publish.
    :type lastModifiedClient: str
+   :param ownerName: In the admin's listing of members' skills, the name of the member who owns the skill, or of the project's creator for a project skill.
+   :type ownerName: str
+   :param ownerEmail: In the admin's listing of members' skills, that person's email.
+   :type ownerEmail: str
+   :param ownerRemoved: In the admin's listing of members' skills, whether that person has left the organization.
+   :type ownerRemoved: bool
+   :param chatllmProjectName: In the admin's listing of members' skills, the name of the project a project skill belongs to.
+   :type chatllmProjectName: str
+   :param canDelete: In the admin's listing of members' skills, whether this admin may delete the skill.
+   :type canDelete: bool
+   :param canShare: In the admin's listing of members' skills, whether this admin may change who the skill is shared with (for a project skill, the project's sharing).
+   :type canShare: bool
+   :param ownerUserId: In the admin's listing of members' skills, the hashed id of that owner or project creator.
+   :type ownerUserId: str
+   :param chatllmProjectDescription: In the admin's listing of members' skills, the description of the project a project skill belongs to.
+   :type chatllmProjectDescription: str
+   :param canTransfer: In the admin's listing of members' skills, whether this admin may transfer the skill to another member.
+   :type canTransfer: bool
+   :param sourceLibraryKey: The Skills Library entry this skill was installed from, null for a skill the user made or imported themselves.
+   :type sourceLibraryKey: str
+   :param displayName: The Skills Library's name for a skill that came from it (e.g. "PowerPoint Decks" for anthropic-pptx); absent otherwise.
+   :type displayName: str
+   :param libraryKey: On a system skill the Skills Library lists, that entry's key; absent otherwise.
+   :type libraryKey: str
 
 
    .. py:attribute:: agent_skill_id
@@ -197,6 +221,66 @@ Module Contents
 
 
    .. py:attribute:: last_modified_client
+      :value: None
+
+
+
+   .. py:attribute:: owner_name
+      :value: None
+
+
+
+   .. py:attribute:: owner_email
+      :value: None
+
+
+
+   .. py:attribute:: owner_removed
+      :value: None
+
+
+
+   .. py:attribute:: chatllm_project_name
+      :value: None
+
+
+
+   .. py:attribute:: can_delete
+      :value: None
+
+
+
+   .. py:attribute:: can_share
+      :value: None
+
+
+
+   .. py:attribute:: owner_user_id
+      :value: None
+
+
+
+   .. py:attribute:: chatllm_project_description
+      :value: None
+
+
+
+   .. py:attribute:: can_transfer
+      :value: None
+
+
+
+   .. py:attribute:: source_library_key
+      :value: None
+
+
+
+   .. py:attribute:: display_name
+      :value: None
+
+
+
+   .. py:attribute:: library_key
       :value: None
 
 

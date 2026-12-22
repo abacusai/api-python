@@ -11,14 +11,16 @@ class ImageGenSettings(AbstractApiClass):
         settings (dict): The settings for each model.
         warnings (dict): The warnings for each model.
         mediaCapabilities (dict): Maps each model to its accepted media types and input slots (derived from settings).
+        lockedModels (list): Model keys the caller's plan cannot use, shown locked with an upgrade (the Studio free tier).
         model (ImageGenModel): Dropdown for models available for image generation.
     """
 
-    def __init__(self, client, settings=None, warnings=None, mediaCapabilities=None, model={}):
+    def __init__(self, client, settings=None, warnings=None, mediaCapabilities=None, lockedModels=None, model={}):
         super().__init__(client, None)
         self.settings = settings
         self.warnings = warnings
         self.media_capabilities = mediaCapabilities
+        self.locked_models = lockedModels
         self.model = client._build_class(ImageGenModel, model)
         self.deprecated_keys = {}
 
@@ -27,6 +29,7 @@ class ImageGenSettings(AbstractApiClass):
             f'settings': repr(self.settings),
             f'warnings': repr(self.warnings),
             f'media_capabilities': repr(self.media_capabilities),
+            f'locked_models': repr(self.locked_models),
             f'model': repr(self.model),
         }
         class_name = "ImageGenSettings"
@@ -50,6 +53,7 @@ class ImageGenSettings(AbstractApiClass):
             'settings': self.settings,
             'warnings': self.warnings,
             'media_capabilities': self.media_capabilities,
+            'locked_models': self.locked_models,
             'model': self._get_attribute_as_dict(self.model),
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

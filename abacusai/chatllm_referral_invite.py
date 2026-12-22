@@ -10,7 +10,7 @@ class ChatllmReferralInvite(AbstractApiClass):
         userAlreadyExists (list): List of user emails not successfullt invited, because they are already registered users.
         successfulInvites (list): List of users successfully invited.
         failedToSend (list): Emails whose invite could not be sent from the user's Gmail account.
-        invitesSent (int): The user's total invites on record after this call (AbacusAI Bot invites only).
+        invitesSent (int): Invites toward the milestone: emails sent and friends who joined (AbacusAI Bot invites only).
         milestoneCreditsGranted (int): Credits granted by this call when it crossed the invite milestone, else 0 (AbacusAI Bot invites only).
     """
 

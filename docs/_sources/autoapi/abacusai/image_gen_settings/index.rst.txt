@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: ImageGenSettings(client, settings=None, warnings=None, mediaCapabilities=None, model={})
+.. py:class:: ImageGenSettings(client, settings=None, warnings=None, mediaCapabilities=None, lockedModels=None, model={})
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -30,6 +30,8 @@ Module Contents
    :type warnings: dict
    :param mediaCapabilities: Maps each model to its accepted media types and input slots (derived from settings).
    :type mediaCapabilities: dict
+   :param lockedModels: Model keys the caller's plan cannot use, shown locked with an upgrade (the Studio free tier).
+   :type lockedModels: list
    :param model: Dropdown for models available for image generation.
    :type model: ImageGenModel
 
@@ -45,6 +47,11 @@ Module Contents
 
 
    .. py:attribute:: media_capabilities
+      :value: None
+
+
+
+   .. py:attribute:: locked_models
       :value: None
 
 

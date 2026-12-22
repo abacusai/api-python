@@ -250,7 +250,7 @@ class ExternalApplication(AbstractApiClass):
             deployment_id (str): The ID of the deployment to use.
             deployment_conversation_retention_hours (int): The number of hours to retain the conversations for.
             reset_retention_policy (bool): If true, the retention policy will be removed.
-            voice_config (dict): Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 9, resolved to the active provider's voice at call time).
+            voice_config (dict): Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 12, resolved to the active provider's voice at call time).
             channel_handle (str): The @handle that reaches this application from a personal agent's messaging channels (2 to 24 letters, digits or underscores; unique in the organization).
             reset_channel_handle (bool): If true, the @handle is removed.
 

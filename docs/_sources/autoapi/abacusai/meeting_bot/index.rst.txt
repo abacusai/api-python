@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: MeetingBot(client, daemonTaskId=None, state=None, title=None, meetingUrl=None, platform=None, startAtMs=None, endAtMs=None, createdAtMs=None, sessionDeploymentConversationId=None, sessionName=None, webChatPath=None, hasTranscript=None, leftReason=None, error=None, account=None, botEmail=None, invited=None)
+.. py:class:: MeetingBot(client, daemonTaskId=None, state=None, title=None, meetingUrl=None, platform=None, eventRef=None, startAtMs=None, endAtMs=None, createdAtMs=None, sessionDeploymentConversationId=None, sessionName=None, webChatPath=None, hasTranscript=None, leftReason=None, error=None, account=None, botEmail=None, invited=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -34,6 +34,8 @@ Module Contents
    :type meetingUrl: str
    :param platform: The meeting app (meet).
    :type platform: str
+   :param eventRef: The calendar event the booking was made from (<provider>:<id>), when it was made from one.
+   :type eventRef: str
    :param startAtMs: When the meeting starts, epoch milliseconds.
    :type startAtMs: int
    :param endAtMs: When the meeting ends, epoch milliseconds, when known.
@@ -81,6 +83,11 @@ Module Contents
 
 
    .. py:attribute:: platform
+      :value: None
+
+
+
+   .. py:attribute:: event_ref
       :value: None
 
 

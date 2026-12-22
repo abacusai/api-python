@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: ApiEndpoint(client, apiEndpoint=None, predictEndpoint=None, proxyEndpoint=None, llmEndpoint=None, externalChatEndpoint=None, dashboardEndpoint=None, hostingDomain=None, publicHostingDomain=None, expLi=None, userPreferences=None, langRevert=None)
+.. py:class:: ApiEndpoint(client, apiEndpoint=None, predictEndpoint=None, proxyEndpoint=None, llmEndpoint=None, externalChatEndpoint=None, dashboardEndpoint=None, hostingDomain=None, publicHostingDomain=None, expLi=None, userPreferences=None, langRevert=None, docVersionHistory=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -46,6 +46,8 @@ Module Contents
    :type userPreferences: dict
    :param langRevert: lang_revert coin toss: the stored chatLLM.UI_LANGUAGE the UI must put back on English for this org, if any.
    :type langRevert: str
+   :param docVersionHistory: doc_version_history coin toss: whether this org is on the treatment arm (xlsx / pptx version history UI).
+   :type docVersionHistory: bool
 
 
    .. py:attribute:: api_endpoint
@@ -99,6 +101,11 @@ Module Contents
 
 
    .. py:attribute:: lang_revert
+      :value: None
+
+
+
+   .. py:attribute:: doc_version_history
       :value: None
 
 

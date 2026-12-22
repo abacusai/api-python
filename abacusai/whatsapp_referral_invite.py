@@ -3,12 +3,12 @@ from .return_class import AbstractApiClass
 
 class WhatsappReferralInvite(AbstractApiClass):
     """
-    WhatsApp invites the AbacusAI Bot desktop app recorded for the invite milestone
+    WhatsApp invites the AbacusAI Bot desktop app recorded
 
     Args:
         client (ApiClient): An authenticated API Client instance
         newInvites (int): Recipients not invited by this user before.
-        invitesSent (int): The user's total invites on record, every channel.
+        invitesSent (int): Invites counted toward the milestone: emails sent and friends who joined through the user's link.
         milestoneCreditsGranted (int): Credits granted by this call when it crossed the milestone, else 0.
     """
 

@@ -1,0 +1,127 @@
+abacusai.bot_waiting_send
+=========================
+
+.. py:module:: abacusai.bot_waiting_send
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.bot_waiting_send.BotWaitingSend
+
+
+Module Contents
+---------------
+
+.. py:class:: BotWaitingSend(client, botId=None, name=None, deploymentConversationId=None, sendId=None, createdAt=None, service=None, recipients=None, subject=None, text=None, textCut=None, files=None, kind=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A message or a use of a tool one of the caller's personal agents holds until they approve it (the action gate), as its chat's card shows it
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param botId: The agent.
+   :type botId: str
+   :param name: The agent's name.
+   :type name: str
+   :param deploymentConversationId: The caller's chat with that agent, where the card is.
+   :type deploymentConversationId: str
+   :param sendId: This one held card; a decision names it, so it acts on the card that was shown and never on a later one.
+   :type sendId: str
+   :param createdAt: When the agent asked (epoch seconds).
+   :type createdAt: int
+   :param service: The service it goes out through (Gmail, Slack, Outlook, Teams), or the tool a held use of a tool uses.
+   :type service: str
+   :param recipients: Who receives it, as the card names them; empty for a use of a tool.
+   :type recipients: list
+   :param subject: Its subject, when it has one; for a use of a tool, what the call does.
+   :type subject: str
+   :param text: What it says; for a use of a tool, the fields the call sets, one per line.
+   :type text: str
+   :param textCut: Whether `text` is cut short; the chat's card has all of it.
+   :type textCut: bool
+   :param files: The names of the files that go with it.
+   :type files: list
+   :param kind: send (a message to other people) or tool (a use of a tool a rule pauses).
+   :type kind: str
+
+
+   .. py:attribute:: bot_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: send_id
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: service
+      :value: None
+
+
+
+   .. py:attribute:: recipients
+      :value: None
+
+
+
+   .. py:attribute:: subject
+      :value: None
+
+
+
+   .. py:attribute:: text
+      :value: None
+
+
+
+   .. py:attribute:: text_cut
+      :value: None
+
+
+
+   .. py:attribute:: files
+      :value: None
+
+
+
+   .. py:attribute:: kind
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

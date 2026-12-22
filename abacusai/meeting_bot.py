@@ -12,6 +12,7 @@ class MeetingBot(AbstractApiClass):
         title (str): The meeting's title, when known.
         meetingUrl (str): The meeting link.
         platform (str): The meeting app (meet).
+        eventRef (str): The calendar event the booking was made from (<provider>:<id>), when it was made from one.
         startAtMs (int): When the meeting starts, epoch milliseconds.
         endAtMs (int): When the meeting ends, epoch milliseconds, when known.
         createdAtMs (int): When the notetaker was booked, epoch milliseconds.
@@ -34,6 +35,7 @@ class MeetingBot(AbstractApiClass):
         title=None,
         meetingUrl=None,
         platform=None,
+        eventRef=None,
         startAtMs=None,
         endAtMs=None,
         createdAtMs=None,
@@ -53,6 +55,7 @@ class MeetingBot(AbstractApiClass):
         self.title = title
         self.meeting_url = meetingUrl
         self.platform = platform
+        self.event_ref = eventRef
         self.start_at_ms = startAtMs
         self.end_at_ms = endAtMs
         self.created_at_ms = createdAtMs
@@ -74,6 +77,7 @@ class MeetingBot(AbstractApiClass):
             f'title': repr(self.title),
             f'meeting_url': repr(self.meeting_url),
             f'platform': repr(self.platform),
+            f'event_ref': repr(self.event_ref),
             f'start_at_ms': repr(self.start_at_ms),
             f'end_at_ms': repr(self.end_at_ms),
             f'created_at_ms': repr(self.created_at_ms),
@@ -110,6 +114,7 @@ class MeetingBot(AbstractApiClass):
             'title': self.title,
             'meeting_url': self.meeting_url,
             'platform': self.platform,
+            'event_ref': self.event_ref,
             'start_at_ms': self.start_at_ms,
             'end_at_ms': self.end_at_ms,
             'created_at_ms': self.created_at_ms,

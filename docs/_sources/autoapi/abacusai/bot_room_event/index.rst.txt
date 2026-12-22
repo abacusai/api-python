@@ -15,18 +15,18 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: BotRoomEvent(client, messageIndex=None, kind=None, text=None, createdAt=None, botId=None, name=None, to=None, forBotId=None, lost=None)
+.. py:class:: BotRoomEvent(client, messageIndex=None, kind=None, text=None, createdAt=None, botId=None, name=None, to=None, forBotId=None, lost=None, deleted=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
 
-   One line of a room: the person's message, or an agent's reply, wait or pass
+   One line of a room: the person's message, an agent's reply, wait or pass, or an agent joining or leaving
 
    :param client: An authenticated API Client instance
    :type client: ApiClient
    :param messageIndex: Its position in the room.
    :type messageIndex: int
-   :param kind: message, reply, wait, pass or stopped.
+   :param kind: message, reply, wait, pass, stopped, joined or left.
    :type kind: str
    :param text: The message or the reply; empty for a wait or a pass.
    :type text: str
@@ -42,6 +42,8 @@ Module Contents
    :type forBotId: str
    :param lost: On a pass, whether the agent's turn never started or was lost.
    :type lost: bool
+   :param deleted: On a leave, whether the agent left because it was deleted.
+   :type deleted: bool
 
 
    .. py:attribute:: message_index
@@ -85,6 +87,11 @@ Module Contents
 
 
    .. py:attribute:: lost
+      :value: None
+
+
+
+   .. py:attribute:: deleted
       :value: None
 
 

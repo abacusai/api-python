@@ -1,0 +1,218 @@
+abacusai.home_widget
+====================
+
+.. py:module:: abacusai.home_widget
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.home_widget.HomeWidget
+
+
+Module Contents
+---------------
+
+.. py:class:: HomeWidget(client, widgetId=None, title=None, families=None, layout=None, createdAt=None, updatedAt=None, live=None, liveMode=None, paused=None, data=None, dataVersion=None, dataUpdatedAt=None, dataCheckedAt=None, dataStatus=None, dataError=None, reconnectService=None, refreshMinutes=None, maxCreditsPerDay=None, creditsToday=None, nextAllowedRefreshAt=None, refreshing=None, appName=None, appHostname=None, appUrl=None, sourceConversationId=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A Home Screen widget the caller made in a ChatLLM chat (reainternal/chat_llm/home_widgets.py)
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param widgetId: The widget's id; also the layout's id.
+   :type widgetId: str
+   :param title: The widget's name.
+   :type title: str
+   :param families: The sizes it supports: small, medium, large.
+   :type families: list
+   :param layout: The layout document, format v1 (reainternal/chat_llm/home_widget_layout.py), returned as saved.
+   :type layout: dict
+   :param createdAt: When it was made, ISO 8601 UTC.
+   :type createdAt: str
+   :param updatedAt: When it last changed, ISO 8601 UTC.
+   :type updatedAt: str
+   :param live: Whether its data is refreshed (from the user's connected accounts, or from an app they published); false leaves the fields below null (paused false).
+   :type live: bool
+   :param liveMode: direct (connector reads, free to the user) or app_feed (read from the user's private web app as the user, free to the user).
+   :type liveMode: str
+   :param paused: Whether the user paused its refreshes (_setHomeWidgetPaused).
+   :type paused: bool
+   :param data: The latest values of the layout's data keys (keys verbatim), or null until the first fill.
+   :type data: dict
+   :param dataVersion: A token for the values in data (a hash of them), or null until the first fill. _runHomeWidgetAppAction takes it back as dataVersion and refuses a press made on older values.
+   :type dataVersion: str
+   :param dataUpdatedAt: When the values last changed, ISO 8601 UTC, or null.
+   :type dataUpdatedAt: str
+   :param dataCheckedAt: When the last refresh ran, ISO 8601 UTC, or null until the first one.
+   :type dataCheckedAt: str
+   :param dataStatus: ok, pending (no fill yet), error (the last refresh failed; data keeps the last good values), reconnect, or no_access (an app_feed widget whose app no longer lets the user in; refreshes stop until _refreshHomeWidget or an unpause).
+   :type dataStatus: str
+   :param dataError: A short sentence for the user when data_status is error, reconnect or no_access, else null.
+   :type dataError: str
+   :param reconnectService: The connector to reconnect (GOOGLECALENDAR, OUTLOOK, GMAILUSER, SLACK) when data_status is reconnect.
+   :type reconnectService: str
+   :param refreshMinutes: How often it refreshes: 30, 60, 120, 240 or 1440 (app_feed also 15).
+   :type refreshMinutes: int
+   :param maxCreditsPerDay: Always null for now (no widget's updates are charged).
+   :type maxCreditsPerDay: int
+   :param creditsToday: Always null for now.
+   :type creditsToday: float
+   :param nextAllowedRefreshAt: Until when _refreshHomeWidget will not queue another run, ISO 8601 UTC, or null.
+   :type nextAllowedRefreshAt: str
+   :param refreshing: Whether a refresh run is queued or running now; false when not live.
+   :type refreshing: bool
+   :param appName: For an app_feed widget, the display name of the app it reads (the web app project's name, or its hostname when the project has none); null otherwise.
+   :type appName: str
+   :param appHostname: For an app_feed widget, the hostname of the app it reads; null otherwise.
+   :type appHostname: str
+   :param appUrl: For an app_feed widget, the address a tap on the widget opens: the app's root, https://<hostname> (open it in the in-app web view); null otherwise.
+   :type appUrl: str
+   :param sourceConversationId: The chat the widget was made in, as the id the apps use for conversations (the same string as deploymentConversationId elsewhere); null when there is none. A tap on a widget that has no app_url opens this chat.
+   :type sourceConversationId: str
+
+
+   .. py:attribute:: widget_id
+      :value: None
+
+
+
+   .. py:attribute:: title
+      :value: None
+
+
+
+   .. py:attribute:: families
+      :value: None
+
+
+
+   .. py:attribute:: layout
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: updated_at
+      :value: None
+
+
+
+   .. py:attribute:: live
+      :value: None
+
+
+
+   .. py:attribute:: live_mode
+      :value: None
+
+
+
+   .. py:attribute:: paused
+      :value: None
+
+
+
+   .. py:attribute:: data
+      :value: None
+
+
+
+   .. py:attribute:: data_version
+      :value: None
+
+
+
+   .. py:attribute:: data_updated_at
+      :value: None
+
+
+
+   .. py:attribute:: data_checked_at
+      :value: None
+
+
+
+   .. py:attribute:: data_status
+      :value: None
+
+
+
+   .. py:attribute:: data_error
+      :value: None
+
+
+
+   .. py:attribute:: reconnect_service
+      :value: None
+
+
+
+   .. py:attribute:: refresh_minutes
+      :value: None
+
+
+
+   .. py:attribute:: max_credits_per_day
+      :value: None
+
+
+
+   .. py:attribute:: credits_today
+      :value: None
+
+
+
+   .. py:attribute:: next_allowed_refresh_at
+      :value: None
+
+
+
+   .. py:attribute:: refreshing
+      :value: None
+
+
+
+   .. py:attribute:: app_name
+      :value: None
+
+
+
+   .. py:attribute:: app_hostname
+      :value: None
+
+
+
+   .. py:attribute:: app_url
+      :value: None
+
+
+
+   .. py:attribute:: source_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

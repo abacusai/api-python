@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: SharedAudioListenerSession(client, name=None, ownerName=None, createdAt=None, lastLineAt=None, isLive=None, summary=None, transcripts=None, speakers=None, language=None, chat=None, summaryShared=None, transcriptShared=None, chatShared=None, shareParts=None, editedAt=None)
+.. py:class:: SharedAudioListenerSession(client, name=None, ownerName=None, isOwner=None, createdAt=None, lastLineAt=None, isLive=None, summary=None, transcripts=None, speakers=None, language=None, chat=None, summaryShared=None, transcriptShared=None, chatShared=None, shareParts=None, editedAt=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -28,6 +28,8 @@ Module Contents
    :type name: str
    :param ownerName: The name of the person who recorded it, as snapshotted when the link was made; only on the public link path.
    :type ownerName: str
+   :param isOwner: Whether the signed-in viewer recorded the session; only on the signed-in path (never on a public link).
+   :type isOwner: bool
    :param createdAt: When the session was created.
    :type createdAt: str
    :param lastLineAt: When the last line of speech was recorded.
@@ -62,6 +64,11 @@ Module Contents
 
 
    .. py:attribute:: owner_name
+      :value: None
+
+
+
+   .. py:attribute:: is_owner
       :value: None
 
 

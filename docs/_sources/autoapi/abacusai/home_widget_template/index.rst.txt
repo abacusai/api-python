@@ -1,0 +1,85 @@
+abacusai.home_widget_template
+=============================
+
+.. py:module:: abacusai.home_widget_template
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.home_widget_template.HomeWidgetTemplate
+
+
+Module Contents
+---------------
+
+.. py:class:: HomeWidgetTemplate(client, id=None, name=None, description=None, setupHint=None, layouts=None, prompt=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A Home Screen widget template of the apps' gallery (reainternal/chat_llm/home_widget_templates.py)
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param id: The template's id, a stable slug (credits_runs).
+   :type id: str
+   :param name: Its name, in the app's language when it sent one the server translates, else English.
+   :type name: str
+   :param description: One line on what it shows, same language.
+   :type description: str
+   :param setupHint: What the user sets up ("Connect GitHub"), same language.
+   :type setupHint: str
+   :param layouts: A sample layout per family, {small, medium}: format v1 (HomeWidget.layout) with realistic sample data, ready to draw as the preview. Keys verbatim.
+   :type layouts: dict
+   :param prompt: The message the app sends to Chat when the user taps "Use template"; the app sends the template's id (widgetTemplateId) with it, which makes Chat build this design.
+   :type prompt: str
+
+
+   .. py:attribute:: id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: description
+      :value: None
+
+
+
+   .. py:attribute:: setup_hint
+      :value: None
+
+
+
+   .. py:attribute:: layouts
+      :value: None
+
+
+
+   .. py:attribute:: prompt
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

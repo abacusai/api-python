@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: DaemonTaskConversation(client, deploymentConversationId=None, createdAt=None, updatedAt=None, deploymentConversationName=None, externalApplicationId=None, runCount=None, runNumber=None)
+.. py:class:: DaemonTaskConversation(client, deploymentConversationId=None, createdAt=None, updatedAt=None, deploymentConversationName=None, externalApplicationId=None, runCount=None, runNumber=None, subAgents=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -38,6 +38,8 @@ Module Contents
    :type runCount: int
    :param runNumber: 1-based run number from the instance sequence; None when the conversation holds multiple runs
    :type runNumber: int
+   :param subAgents: The parallel conversations this run fanned out, in start order (the nodes of ParallelConversationTree); they are not in the chat list
+   :type subAgents: list
 
 
    .. py:attribute:: deployment_conversation_id
@@ -71,6 +73,11 @@ Module Contents
 
 
    .. py:attribute:: run_number
+      :value: None
+
+
+
+   .. py:attribute:: sub_agents
       :value: None
 
 

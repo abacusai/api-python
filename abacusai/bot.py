@@ -48,7 +48,7 @@ class Bot(AbstractApiClass):
         playbooks (list): Reusable procedures the bot saved (name/body/t/uses/wins/losses, chronological); _describeBot only.
         proactiveBudget (int): User-set daily cap on proactive messages from high-frequency fires (hourly heartbeat + minute tasks); None when uncapped; _describeBot only.
         chattyGreetings (bool): Whether the agent says a short personal hello when the owner opens its chat in the web UI (default True); _describeBot only.
-        voiceReplies (str): When the agent answers in voice on WhatsApp, Telegram and Discord: auto (only to a voice note), always or off; _describeBot only.
+        voiceReplies (str): When the agent answers in voice on WhatsApp, Telegram, Discord and iMessage: auto (only to a voice note), always or off; _describeBot only.
         quietHours (dict): {'start': 'HH:MM', 'end': 'HH:MM'} window (agent timezone) in which high-frequency fires stay silent; None when the owner turned quiet hours off; _describeBot only.
         agentNetwork (dict): Agent-to-agent messaging state (discoverable/own_agents/contacts); _describeBot only.
         pushNotificationsEnabled (bool): Whether the agent may send mobile push notifications (the agent conversation's own switch); _describeBot only.

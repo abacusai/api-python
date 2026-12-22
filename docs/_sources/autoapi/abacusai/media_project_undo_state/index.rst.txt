@@ -1,0 +1,64 @@
+abacusai.media_project_undo_state
+=================================
+
+.. py:module:: abacusai.media_project_undo_state
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.media_project_undo_state.MediaProjectUndoState
+
+
+Module Contents
+---------------
+
+.. py:class:: MediaProjectUndoState(client, mediaProjectId=None, state=None, changes=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   Media Project Undo State — whether the chat's undo of one agent reply can still run.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param mediaProjectId: The ID of the media project
+   :type mediaProjectId: id
+   :param state: 'available' (the project still holds what the reply left), 'undone' (it is back where the reply started) or 'changed' (it has moved on since, so the undo would discard later work)
+   :type state: str
+   :param changes: What the reply changed, oldest first; empty when the state is 'changed'
+   :type changes: list
+
+
+   .. py:attribute:: media_project_id
+      :value: None
+
+
+
+   .. py:attribute:: state
+      :value: None
+
+
+
+   .. py:attribute:: changes
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

@@ -18,6 +18,7 @@ class ApiEndpoint(AbstractApiClass):
         expLi (str): The active logged-in experiment arm for the current org, if any.
         userPreferences (dict): The requesting user's preferences for the active organization (e.g. chatLLM.HOMEPAGE_TILES_COLLAPSED), surfaced here so preference-driven UI state is known at first paint.
         langRevert (str): lang_revert coin toss: the stored chatLLM.UI_LANGUAGE the UI must put back on English for this org, if any.
+        docVersionHistory (bool): doc_version_history coin toss: whether this org is on the treatment arm (xlsx / pptx version history UI).
     """
 
     def __init__(
@@ -34,6 +35,7 @@ class ApiEndpoint(AbstractApiClass):
         expLi=None,
         userPreferences=None,
         langRevert=None,
+        docVersionHistory=None,
     ):
         super().__init__(client, None)
         self.api_endpoint = apiEndpoint
@@ -47,6 +49,7 @@ class ApiEndpoint(AbstractApiClass):
         self.exp_li = expLi
         self.user_preferences = userPreferences
         self.lang_revert = langRevert
+        self.doc_version_history = docVersionHistory
         self.deprecated_keys = {}
 
     def __repr__(self):
@@ -62,6 +65,7 @@ class ApiEndpoint(AbstractApiClass):
             f'exp_li': repr(self.exp_li),
             f'user_preferences': repr(self.user_preferences),
             f'lang_revert': repr(self.lang_revert),
+            f'doc_version_history': repr(self.doc_version_history),
         }
         class_name = "ApiEndpoint"
         repr_str = ',\n  '.join(
@@ -92,5 +96,6 @@ class ApiEndpoint(AbstractApiClass):
             'exp_li': self.exp_li,
             'user_preferences': self.user_preferences,
             'lang_revert': self.lang_revert,
+            'doc_version_history': self.doc_version_history,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

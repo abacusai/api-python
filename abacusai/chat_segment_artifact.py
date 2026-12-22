@@ -14,6 +14,7 @@ class ChatSegmentArtifact(AbstractApiClass):
         content (str): Inline artifact content (present when storage_type='inline')
         renderingContent (str): Rendering code for ReactComponents, if applicable
         publicUrl (str): CDN URL for S3-backed content (present when storage_type='s3')
+        sandboxFilesPath (str): For a shared HTML page written to a conversation folder: where the files in that folder are served for its preview, under the sandbox origin's file route
         createdAt (str): The creation timestamp
         updatedAt (str): The last update timestamp
         isOwner (bool): Present (true) only when the requester owns the artifact
@@ -31,6 +32,7 @@ class ChatSegmentArtifact(AbstractApiClass):
         content=None,
         renderingContent=None,
         publicUrl=None,
+        sandboxFilesPath=None,
         createdAt=None,
         updatedAt=None,
         isOwner=None,
@@ -45,6 +47,7 @@ class ChatSegmentArtifact(AbstractApiClass):
         self.content = content
         self.rendering_content = renderingContent
         self.public_url = publicUrl
+        self.sandbox_files_path = sandboxFilesPath
         self.created_at = createdAt
         self.updated_at = updatedAt
         self.is_owner = isOwner
@@ -61,6 +64,7 @@ class ChatSegmentArtifact(AbstractApiClass):
             f'content': repr(self.content),
             f'rendering_content': repr(self.rendering_content),
             f'public_url': repr(self.public_url),
+            f'sandbox_files_path': repr(self.sandbox_files_path),
             f'created_at': repr(self.created_at),
             f'updated_at': repr(self.updated_at),
             f'is_owner': repr(self.is_owner),
@@ -92,6 +96,7 @@ class ChatSegmentArtifact(AbstractApiClass):
             'content': self.content,
             'rendering_content': self.rendering_content,
             'public_url': self.public_url,
+            'sandbox_files_path': self.sandbox_files_path,
             'created_at': self.created_at,
             'updated_at': self.updated_at,
             'is_owner': self.is_owner,

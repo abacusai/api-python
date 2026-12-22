@@ -18,6 +18,7 @@ class DeploymentConversationEvent(AbstractApiClass):
         isNoopReply (bool): Personal agent conversations only. Whether this bot message is a server-fired turn's "nothing to report" reply, which clients hide.
         attachmentOnlyMessage (bool): Whether this user message was sent as attachments with no typed text; `text` is then the server-built list of the attachment filenames, which the chat shows as attachment chips only.
         backgroundWake (dict): Cloud CLI conversations only. Set on a user message the client sent to resume the agent for finished background tasks: `tasks` with each task's id, label, exit code, runtime and kind, so a transcript renders the message as task notices rather than as the person speaking.
+        userShellCommands (dict): Cloud CLI conversations only. Set on a user message that carries commands the user ran in their own terminal (`!`): `turn` (true when the command ending started the turn and the text is `! <command>`) and `commands`, oldest first, each with `command`, `output`, `exit_code`, `duration_secs`, `interrupted`, `shell_restarted`, `truncated` and, when the client saved a long output, `output_file` (`path`, `lines`, `bytes`, `cut`), so a transcript renders them as command items rather than as the person speaking.
         taskMessageReceipt (dict): Cloud CLI only. The task and message IDs for a turn addressed directly to a subagent.
         midTurn (bool): Set on a user message the agent took into a turn that was still running (a message queued while it worked, or a background wake). The bot messages around it are one turn: only the last one carries the turn's whole spend.
         queuedMessageIds (list): With `mid_turn`: the client-side ids of the queued messages this message delivered, so a client that was away when the turn ended knows which of its queued messages went.
@@ -89,6 +90,7 @@ class DeploymentConversationEvent(AbstractApiClass):
         isNoopReply=None,
         attachmentOnlyMessage=None,
         backgroundWake=None,
+        userShellCommands=None,
         taskMessageReceipt=None,
         midTurn=None,
         queuedMessageIds=None,
@@ -157,6 +159,7 @@ class DeploymentConversationEvent(AbstractApiClass):
         self.is_noop_reply = isNoopReply
         self.attachment_only_message = attachmentOnlyMessage
         self.background_wake = backgroundWake
+        self.user_shell_commands = userShellCommands
         self.task_message_receipt = taskMessageReceipt
         self.mid_turn = midTurn
         self.queued_message_ids = queuedMessageIds
@@ -227,6 +230,7 @@ class DeploymentConversationEvent(AbstractApiClass):
             f'is_noop_reply': repr(self.is_noop_reply),
             f'attachment_only_message': repr(self.attachment_only_message),
             f'background_wake': repr(self.background_wake),
+            f'user_shell_commands': repr(self.user_shell_commands),
             f'task_message_receipt': repr(self.task_message_receipt),
             f'mid_turn': repr(self.mid_turn),
             f'queued_message_ids': repr(self.queued_message_ids),
@@ -312,6 +316,7 @@ class DeploymentConversationEvent(AbstractApiClass):
             'is_noop_reply': self.is_noop_reply,
             'attachment_only_message': self.attachment_only_message,
             'background_wake': self.background_wake,
+            'user_shell_commands': self.user_shell_commands,
             'task_message_receipt': self.task_message_receipt,
             'mid_turn': self.mid_turn,
             'queued_message_ids': self.queued_message_ids,

@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: ChatSegmentArtifact(client, artifactId=None, artifactMetadata=None, artifactType=None, storageType=None, content=None, renderingContent=None, publicUrl=None, createdAt=None, updatedAt=None, isOwner=None, deploymentConversationId=None, ownerEmail=None)
+.. py:class:: ChatSegmentArtifact(client, artifactId=None, artifactMetadata=None, artifactType=None, storageType=None, content=None, renderingContent=None, publicUrl=None, sandboxFilesPath=None, createdAt=None, updatedAt=None, isOwner=None, deploymentConversationId=None, ownerEmail=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -38,6 +38,8 @@ Module Contents
    :type renderingContent: str
    :param publicUrl: CDN URL for S3-backed content (present when storage_type='s3')
    :type publicUrl: str
+   :param sandboxFilesPath: For a shared HTML page written to a conversation folder: where the files in that folder are served for its preview, under the sandbox origin's file route
+   :type sandboxFilesPath: str
    :param createdAt: The creation timestamp
    :type createdAt: str
    :param updatedAt: The last update timestamp
@@ -81,6 +83,11 @@ Module Contents
 
 
    .. py:attribute:: public_url
+      :value: None
+
+
+
+   .. py:attribute:: sandbox_files_path
       :value: None
 
 

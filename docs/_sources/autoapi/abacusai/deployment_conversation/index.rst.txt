@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: DeploymentConversation(client, deploymentConversationId=None, name=None, deploymentId=None, ownerUserId=None, ownerOrgId=None, createdAt=None, lastEventCreatedAt=None, hasHistory=None, externalSessionId=None, regenerateAttempt=None, externalApplicationId=None, unusedDocumentUploadIds=None, humanizeInstructions=None, conversationWarning=None, conversationType=None, metadata=None, hasAppCheckpoints=None, predictionOverrides=None, llmDisplayName=None, llmBotIcon=None, searchSuggestions=None, chatllmTaskId=None, chatllmProjectId=None, chatllmProjectAccessible=None, verticalType=None, conversationStatus=None, computerStatus=None, filesystemStatus=None, totalEvents=None, ancestorTotalEvents=None, firstVisibleEventIndex=None, contestNames=None, daemonTaskId=None, sourceDaemonTaskId=None, daemonTaskRunNumber=None, botDeleted=None, parentDeploymentConversationId=None, sourceDeploymentConversationId=None, sharedHomeDirectory=None, introMessage=None, previewInfo=None, latestContext=None, shareType=None, isShared=None, isArchived=None, pushNotificationsEnabled=None, platform=None, agentType=None, agentLifecycle=None, orchestratorDeploymentConversationId=None, projectCreditsUsed=None, webAppProjectId=None, personalAgentComputerId=None, scDeployedUrls=None, roleplayCharacter=None, loopType=None, hasOpenArtifactComments=None, pendingTriggerType=None, nextTriggerCheckTime=None, chatShared=None, threadRuns=None, threadMarks=None, history={}, hostedArtifacts={}, mobileBuildInfo={})
+.. py:class:: DeploymentConversation(client, deploymentConversationId=None, name=None, deploymentId=None, ownerUserId=None, ownerOrgId=None, createdAt=None, lastEventCreatedAt=None, hasHistory=None, externalSessionId=None, regenerateAttempt=None, externalApplicationId=None, unusedDocumentUploadIds=None, humanizeInstructions=None, conversationWarning=None, conversationType=None, metadata=None, hasAppCheckpoints=None, predictionOverrides=None, llmDisplayName=None, llmBotIcon=None, searchSuggestions=None, chatllmTaskId=None, chatllmProjectId=None, chatllmProjectAccessible=None, verticalType=None, conversationStatus=None, computerStatus=None, filesystemStatus=None, totalEvents=None, ancestorTotalEvents=None, firstVisibleEventIndex=None, contestNames=None, daemonTaskId=None, sourceDaemonTaskId=None, daemonTaskRunNumber=None, botDeleted=None, parentDeploymentConversationId=None, sourceDeploymentConversationId=None, sourceDeploymentConversationName=None, isParallelFork=None, sharedHomeDirectory=None, introMessage=None, introMessagePending=None, previewInfo=None, latestContext=None, shareType=None, isShared=None, isArchived=None, pushNotificationsEnabled=None, platform=None, agentType=None, agentLifecycle=None, orchestratorDeploymentConversationId=None, projectCreditsUsed=None, webAppProjectId=None, personalAgentComputerId=None, scDeployedUrls=None, roleplayCharacter=None, loopType=None, hasOpenArtifactComments=None, pendingTriggerType=None, nextTriggerCheckTime=None, chatShared=None, threadRuns=None, threadMarks=None, history={}, hostedArtifacts={}, mobileBuildInfo={})
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -100,10 +100,16 @@ Module Contents
    :type parentDeploymentConversationId: str
    :param sourceDeploymentConversationId: The conversation this one was forked from; also set for parallel/workspace copies, which have no parent conversation.
    :type sourceDeploymentConversationId: str
+   :param sourceDeploymentConversationName: The name of the conversation this one was forked from.
+   :type sourceDeploymentConversationName: str
+   :param isParallelFork: Whether this conversation was forked to run alongside its source ("work in parallel").
+   :type isParallelFork: bool
    :param sharedHomeDirectory: Whether this conversation is part of a shared-home-directory group — true if it has a parent conversation or at least one child conversation.
    :type sharedHomeDirectory: bool
    :param introMessage: The intro message for the deployment conversation.
    :type introMessage: str
+   :param introMessagePending: Whether a forked conversation's intro message is still being written; re-read the conversation until it is false.
+   :type introMessagePending: bool
    :param previewInfo: App preview info.
    :type previewInfo: dict
    :param latestContext: dict containing a list of important segments for pagination in deepagent.
@@ -346,12 +352,27 @@ Module Contents
 
 
 
+   .. py:attribute:: source_deployment_conversation_name
+      :value: None
+
+
+
+   .. py:attribute:: is_parallel_fork
+      :value: None
+
+
+
    .. py:attribute:: shared_home_directory
       :value: None
 
 
 
    .. py:attribute:: intro_message
+      :value: None
+
+
+
+   .. py:attribute:: intro_message_pending
       :value: None
 
 

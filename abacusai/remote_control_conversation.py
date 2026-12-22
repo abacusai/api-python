@@ -48,8 +48,11 @@ class RemoteControlConversation(AbstractApiClass):
         botDeleted (bool): Whether the agent (bot) whose scheduled task ran in this conversation has since been deleted; set only on such run conversations.
         parentDeploymentConversationId (str): The parent deployment conversation id associated with the deployment conversation.
         sourceDeploymentConversationId (str): The conversation this one was forked from; also set for parallel/workspace copies, which have no parent conversation.
+        sourceDeploymentConversationName (str): The name of the conversation this one was forked from.
+        isParallelFork (bool): Whether this conversation was forked to run alongside its source ("work in parallel").
         sharedHomeDirectory (bool): Whether this conversation is part of a shared-home-directory group — true if it has a parent conversation or at least one child conversation.
         introMessage (str): The intro message for the deployment conversation.
+        introMessagePending (bool): Whether a forked conversation's intro message is still being written; re-read the conversation until it is false.
         previewInfo (dict): App preview info.
         latestContext (dict): dict containing a list of important segments for pagination in deepagent.
         shareType (str): The sharing status of the deployment conversation (PUBLIC or PRIVATE).
@@ -119,8 +122,11 @@ class RemoteControlConversation(AbstractApiClass):
         botDeleted=None,
         parentDeploymentConversationId=None,
         sourceDeploymentConversationId=None,
+        sourceDeploymentConversationName=None,
+        isParallelFork=None,
         sharedHomeDirectory=None,
         introMessage=None,
+        introMessagePending=None,
         previewInfo=None,
         latestContext=None,
         shareType=None,
@@ -187,8 +193,11 @@ class RemoteControlConversation(AbstractApiClass):
         self.bot_deleted = botDeleted
         self.parent_deployment_conversation_id = parentDeploymentConversationId
         self.source_deployment_conversation_id = sourceDeploymentConversationId
+        self.source_deployment_conversation_name = sourceDeploymentConversationName
+        self.is_parallel_fork = isParallelFork
         self.shared_home_directory = sharedHomeDirectory
         self.intro_message = introMessage
+        self.intro_message_pending = introMessagePending
         self.preview_info = previewInfo
         self.latest_context = latestContext
         self.share_type = shareType
@@ -257,8 +266,11 @@ class RemoteControlConversation(AbstractApiClass):
             f'bot_deleted': repr(self.bot_deleted),
             f'parent_deployment_conversation_id': repr(self.parent_deployment_conversation_id),
             f'source_deployment_conversation_id': repr(self.source_deployment_conversation_id),
+            f'source_deployment_conversation_name': repr(self.source_deployment_conversation_name),
+            f'is_parallel_fork': repr(self.is_parallel_fork),
             f'shared_home_directory': repr(self.shared_home_directory),
             f'intro_message': repr(self.intro_message),
+            f'intro_message_pending': repr(self.intro_message_pending),
             f'preview_info': repr(self.preview_info),
             f'latest_context': repr(self.latest_context),
             f'share_type': repr(self.share_type),
@@ -342,8 +354,11 @@ class RemoteControlConversation(AbstractApiClass):
             'bot_deleted': self.bot_deleted,
             'parent_deployment_conversation_id': self.parent_deployment_conversation_id,
             'source_deployment_conversation_id': self.source_deployment_conversation_id,
+            'source_deployment_conversation_name': self.source_deployment_conversation_name,
+            'is_parallel_fork': self.is_parallel_fork,
             'shared_home_directory': self.shared_home_directory,
             'intro_message': self.intro_message,
+            'intro_message_pending': self.intro_message_pending,
             'preview_info': self.preview_info,
             'latest_context': self.latest_context,
             'share_type': self.share_type,

@@ -3,12 +3,13 @@ from .return_class import AbstractApiClass
 
 class BotAgentTemplate(AbstractApiClass):
     """
-    A team agent's setup saved as a template, which the people it is shared with create a team agent of their own from
+    An agent's setup saved as a template, which the people it is shared with create an agent of their own from
 
     Args:
         client (ApiClient): An authenticated API Client instance
         templateId (str): The id of the template.
         name (str): The template's name.
+        kind (str): project (saved from a project agent, for new project agents) or personal (saved from a personal agent, for new personal agents).
         agentName (str): The default name of an agent created from it: the name of the agent it was saved from.
         description (str): The description of an agent created from it.
         personality (str): The persona of an agent created from it.
@@ -19,6 +20,7 @@ class BotAgentTemplate(AbstractApiClass):
         isMine (bool): Whether the caller saved the template.
         canEdit (bool): Whether the caller may share or delete it (its creator or an org admin).
         accessConfig (dict): Who it is shared with ({org, user_ids, user_group_ids}); only for those who may change it.
+        creatorName (str): Who saved it, on a personal template another member shared with the caller.
         createdAt (str): When it was saved.
     """
 
@@ -27,6 +29,7 @@ class BotAgentTemplate(AbstractApiClass):
         client,
         templateId=None,
         name=None,
+        kind=None,
         agentName=None,
         description=None,
         personality=None,
@@ -37,11 +40,13 @@ class BotAgentTemplate(AbstractApiClass):
         isMine=None,
         canEdit=None,
         accessConfig=None,
+        creatorName=None,
         createdAt=None,
     ):
         super().__init__(client, None)
         self.template_id = templateId
         self.name = name
+        self.kind = kind
         self.agent_name = agentName
         self.description = description
         self.personality = personality
@@ -52,6 +57,7 @@ class BotAgentTemplate(AbstractApiClass):
         self.is_mine = isMine
         self.can_edit = canEdit
         self.access_config = accessConfig
+        self.creator_name = creatorName
         self.created_at = createdAt
         self.deprecated_keys = {}
 
@@ -59,6 +65,7 @@ class BotAgentTemplate(AbstractApiClass):
         repr_dict = {
             f'template_id': repr(self.template_id),
             f'name': repr(self.name),
+            f'kind': repr(self.kind),
             f'agent_name': repr(self.agent_name),
             f'description': repr(self.description),
             f'personality': repr(self.personality),
@@ -69,6 +76,7 @@ class BotAgentTemplate(AbstractApiClass):
             f'is_mine': repr(self.is_mine),
             f'can_edit': repr(self.can_edit),
             f'access_config': repr(self.access_config),
+            f'creator_name': repr(self.creator_name),
             f'created_at': repr(self.created_at),
         }
         class_name = "BotAgentTemplate"
@@ -91,6 +99,7 @@ class BotAgentTemplate(AbstractApiClass):
         resp = {
             'template_id': self.template_id,
             'name': self.name,
+            'kind': self.kind,
             'agent_name': self.agent_name,
             'description': self.description,
             'personality': self.personality,
@@ -101,6 +110,7 @@ class BotAgentTemplate(AbstractApiClass):
             'is_mine': self.is_mine,
             'can_edit': self.can_edit,
             'access_config': self.access_config,
+            'creator_name': self.creator_name,
             'created_at': self.created_at,
         }
         return {key: value for key, value in resp.items() if value is not None and key not in self.deprecated_keys}

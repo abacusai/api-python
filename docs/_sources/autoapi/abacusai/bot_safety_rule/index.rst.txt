@@ -1,0 +1,106 @@
+abacusai.bot_safety_rule
+========================
+
+.. py:module:: abacusai.bot_safety_rule
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.bot_safety_rule.BotSafetyRule
+
+
+Module Contents
+---------------
+
+.. py:class:: BotSafetyRule(client, ruleId=None, scope=None, userGroupId=None, action=None, target=None, targetLabel=None, decision=None, mine=None, createdAt=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   One safety rule a personal agent's tool calls are checked against
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param ruleId: The rule.
+   :type ruleId: str
+   :param scope: ORG (everyone in the organization), GROUP (one user group) or USER (one person's own).
+   :type scope: str
+   :param userGroupId: The group of a GROUP rule.
+   :type userGroupId: str
+   :param action: EMAIL, MESSAGE or TOOL (every call of one tool).
+   :type action: str
+   :param target: ANYONE, OUTSIDE, an email address, or '@domain'; for TOOL, a tool of the catalog or 'MCP:<server name>'.
+   :type target: str
+   :param targetLabel: For TOOL, the tool by the name people know it by.
+   :type targetLabel: str
+   :param decision: PAUSE (the task stops and asks) or NEVER (the call is refused).
+   :type decision: str
+   :param mine: Whether it is the caller's own rule; any other is enforced by the organization.
+   :type mine: bool
+   :param createdAt: When it was added (epoch seconds).
+   :type createdAt: int
+
+
+   .. py:attribute:: rule_id
+      :value: None
+
+
+
+   .. py:attribute:: scope
+      :value: None
+
+
+
+   .. py:attribute:: user_group_id
+      :value: None
+
+
+
+   .. py:attribute:: action
+      :value: None
+
+
+
+   .. py:attribute:: target
+      :value: None
+
+
+
+   .. py:attribute:: target_label
+      :value: None
+
+
+
+   .. py:attribute:: decision
+      :value: None
+
+
+
+   .. py:attribute:: mine
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

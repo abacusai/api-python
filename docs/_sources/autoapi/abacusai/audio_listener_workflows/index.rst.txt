@@ -1,0 +1,64 @@
+abacusai.audio_listener_workflows
+=================================
+
+.. py:module:: abacusai.audio_listener_workflows
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.audio_listener_workflows.AudioListenerWorkflows
+
+
+Module Contents
+---------------
+
+.. py:class:: AudioListenerWorkflows(client, workflows=None, isOrgEnabled=None, actions=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   What the user wants done with a Listener session once it ends (cluster_proxy/audio_listener_workflows.py).
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param workflows: Each workflow: id, is_enabled, action (email_summary, google_doc, save_file or asana_tasks), filter (template_ids: the templates it applies to, none for all) and config (email: to_self, recipients, send_from, to_invitees, include_links, include; Doc: folder_id, folder_name, include; file: folder_url, folder_name, file_format, include; Asana: workspace_gid, workspace_name, project_gid, project_name, assign).
+   :type workflows: list
+   :param isOrgEnabled: Whether the organization allows workflows at all.
+   :type isOrgEnabled: bool
+   :param actions: The actions a workflow can have.
+   :type actions: list
+
+
+   .. py:attribute:: workflows
+      :value: None
+
+
+
+   .. py:attribute:: is_org_enabled
+      :value: None
+
+
+
+   .. py:attribute:: actions
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

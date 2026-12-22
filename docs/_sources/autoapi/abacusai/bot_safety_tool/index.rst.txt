@@ -1,0 +1,64 @@
+abacusai.bot_safety_tool
+========================
+
+.. py:module:: abacusai.bot_safety_tool
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.bot_safety_tool.BotSafetyTool
+
+
+Module Contents
+---------------
+
+.. py:class:: BotSafetyTool(client, target=None, label=None, kind=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A tool a personal agent's safety rule can name
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param target: What a rule on it stores as its target.
+   :type target: str
+   :param label: The name people know it by.
+   :type label: str
+   :param kind: APP (a service the agent connects to) or COMPUTER (the agent's browser, terminal and code, or the user's own computer through the desktop app).
+   :type kind: str
+
+
+   .. py:attribute:: target
+      :value: None
+
+
+
+   .. py:attribute:: label
+      :value: None
+
+
+
+   .. py:attribute:: kind
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

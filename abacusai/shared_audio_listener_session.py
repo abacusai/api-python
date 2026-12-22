@@ -9,6 +9,7 @@ class SharedAudioListenerSession(AbstractApiClass):
         client (ApiClient): An authenticated API Client instance
         name (str): The session's title.
         ownerName (str): The name of the person who recorded it, as snapshotted when the link was made; only on the public link path.
+        isOwner (bool): Whether the signed-in viewer recorded the session; only on the signed-in path (never on a public link).
         createdAt (str): When the session was created.
         lastLineAt (str): When the last line of speech was recorded.
         isLive (bool): Whether the session is still recording.
@@ -29,6 +30,7 @@ class SharedAudioListenerSession(AbstractApiClass):
         client,
         name=None,
         ownerName=None,
+        isOwner=None,
         createdAt=None,
         lastLineAt=None,
         isLive=None,
@@ -46,6 +48,7 @@ class SharedAudioListenerSession(AbstractApiClass):
         super().__init__(client, None)
         self.name = name
         self.owner_name = ownerName
+        self.is_owner = isOwner
         self.created_at = createdAt
         self.last_line_at = lastLineAt
         self.is_live = isLive
@@ -65,6 +68,7 @@ class SharedAudioListenerSession(AbstractApiClass):
         repr_dict = {
             f'name': repr(self.name),
             f'owner_name': repr(self.owner_name),
+            f'is_owner': repr(self.is_owner),
             f'created_at': repr(self.created_at),
             f'last_line_at': repr(self.last_line_at),
             f'is_live': repr(self.is_live),
@@ -99,6 +103,7 @@ class SharedAudioListenerSession(AbstractApiClass):
         resp = {
             'name': self.name,
             'owner_name': self.owner_name,
+            'is_owner': self.is_owner,
             'created_at': self.created_at,
             'last_line_at': self.last_line_at,
             'is_live': self.is_live,

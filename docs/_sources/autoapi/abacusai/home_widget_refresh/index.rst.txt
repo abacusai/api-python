@@ -1,0 +1,57 @@
+abacusai.home_widget_refresh
+============================
+
+.. py:module:: abacusai.home_widget_refresh
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   abacusai.home_widget_refresh.HomeWidgetRefresh
+
+
+Module Contents
+---------------
+
+.. py:class:: HomeWidgetRefresh(client, queued=None, nextAllowedAt=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The answer to a Home Screen widget's refresh request (_refreshHomeWidget)
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param queued: Whether a refresh run was queued.
+   :type queued: bool
+   :param nextAllowedAt: When the next request can queue one, ISO 8601 UTC, or null (not live, or paused by the user).
+   :type nextAllowedAt: str
+
+
+   .. py:attribute:: queued
+      :value: None
+
+
+
+   .. py:attribute:: next_allowed_at
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+

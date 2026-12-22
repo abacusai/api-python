@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: OutreachRecords(client, accounts=None, people=None, sequences=None, enrollments=None, activities=None, automations=None, automationTemplates=None, inbox=None, doNotContact=None, sending=None, truncated=None, result=None)
+.. py:class:: OutreachRecords(client, accounts=None, people=None, sequences=None, enrollments=None, activities=None, automations=None, automationTemplates=None, inbox=None, doNotContact=None, sending=None, truncated=None, inbound=None, result=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -26,13 +26,13 @@ Module Contents
    :type client: ApiClient
    :param accounts: The companies people were found at: id, name, website, industry, size, status, onDoNotContact, lastActivityAt.
    :type accounts: list
-   :param people: The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log, sampleEmail (subject, body); a lead hidden on the Sales Agent's free start has masked and teaser instead of who they are.
+   :param people: The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log, sampleEmail (subject, body), timeZones (the zones their mail goes out in) and timeZoneSource (phone, location, company_address, email_domain, your_time_zone); a lead hidden on the Sales Agent's free start has masked and teaser instead of who they are.
    :type people: list
    :param sequences: The sequences with their steps and sending settings.
    :type sequences: list
    :param enrollments: Who is in which sequence, at which step, and why paused or stopped.
    :type enrollments: list
-   :param activities: Steps (waiting, scheduled, sent, cancelled) and replies with their kind and outcome.
+   :param activities: Steps (waiting, scheduled, sent, cancelled) and replies with their kind and outcome; sendsAt: when an open step goes out by itself, at the soonest.
    :type activities: list
    :param automations: The automations with their schedule, scoring and newest runs.
    :type automations: list
@@ -42,10 +42,12 @@ Module Contents
    :type inbox: list
    :param doNotContact: The Do not contact list.
    :type doNotContact: list
-   :param sending: The sending settings, whether sending is paused, and how many steps went out today.
+   :param sending: The sending settings, whether sending is paused, how many steps went out in the last 24 hours, and leadTimeZones (known, total): how many leads in running sequences have a time zone of their own.
    :type sending: dict
    :param truncated: Whether the company has more people or activities than one read returns.
    :type truncated: bool
+   :param inbound: What answers the company's inbound channels beside its automations: calls, its sales line (externalApplicationId, settingUp, failed).
+   :type inbound: dict
    :param result: What the call that returned these records did (counts, who was skipped), empty for a plain read.
    :type result: dict
 
@@ -101,6 +103,11 @@ Module Contents
 
 
    .. py:attribute:: truncated
+      :value: None
+
+
+
+   .. py:attribute:: inbound
       :value: None
 
 

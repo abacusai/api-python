@@ -46,6 +46,7 @@ Submodules
    /autoapi/abacusai/audio_listener_export_settings/index
    /autoapi/abacusai/audio_listener_glossary/index
    /autoapi/abacusai/audio_listener_meeting_brief/index
+   /autoapi/abacusai/audio_listener_meeting_prefs/index
    /autoapi/abacusai/audio_listener_meeting_session_page/index
    /autoapi/abacusai/audio_listener_meeting_sessions/index
    /autoapi/abacusai/audio_listener_meeting_template/index
@@ -65,6 +66,9 @@ Submodules
    /autoapi/abacusai/audio_listener_templates/index
    /autoapi/abacusai/audio_listener_transcript_search_result/index
    /autoapi/abacusai/audio_listener_transcript_search_results/index
+   /autoapi/abacusai/audio_listener_workflow_asana_projects/index
+   /autoapi/abacusai/audio_listener_workflow_folder/index
+   /autoapi/abacusai/audio_listener_workflows/index
    /autoapi/abacusai/audio_url_result/index
    /autoapi/abacusai/audit_log/index
    /autoapi/abacusai/avatar/index
@@ -84,7 +88,10 @@ Submodules
    /autoapi/abacusai/bot_room_agent/index
    /autoapi/abacusai/bot_room_event/index
    /autoapi/abacusai/bot_routine_catalog/index
+   /autoapi/abacusai/bot_safety_rule/index
+   /autoapi/abacusai/bot_safety_tool/index
    /autoapi/abacusai/bot_template_catalog/index
+   /autoapi/abacusai/bot_waiting_send/index
    /autoapi/abacusai/categorical_range_violation/index
    /autoapi/abacusai/chat_message/index
    /autoapi/abacusai/chat_segment_artifact/index
@@ -222,6 +229,9 @@ Submodules
    /autoapi/abacusai/health_source_catalog_entry/index
    /autoapi/abacusai/holdout_analysis/index
    /autoapi/abacusai/holdout_analysis_version/index
+   /autoapi/abacusai/home_widget/index
+   /autoapi/abacusai/home_widget_refresh/index
+   /autoapi/abacusai/home_widget_template/index
    /autoapi/abacusai/hosted_app_container/index
    /autoapi/abacusai/hosted_artifact/index
    /autoapi/abacusai/hosted_database/index
@@ -258,6 +268,7 @@ Submodules
    /autoapi/abacusai/media_project_render_state/index
    /autoapi/abacusai/media_project_revision/index
    /autoapi/abacusai/media_project_revision_document/index
+   /autoapi/abacusai/media_project_undo_state/index
    /autoapi/abacusai/meeting_bot/index
    /autoapi/abacusai/meeting_bot_upcoming_meetings/index
    /autoapi/abacusai/memory_bucket/index
@@ -297,6 +308,7 @@ Submodules
    /autoapi/abacusai/organization_external_application_settings/index
    /autoapi/abacusai/organization_group/index
    /autoapi/abacusai/organization_ingress_policy/index
+   /autoapi/abacusai/organization_member_skill_page/index
    /autoapi/abacusai/organization_network_policy/index
    /autoapi/abacusai/organization_search_result/index
    /autoapi/abacusai/organization_secret/index
@@ -718,6 +730,7 @@ Classes
    abacusai.AudioListenerExportSettings
    abacusai.AudioListenerGlossary
    abacusai.AudioListenerMeetingBrief
+   abacusai.AudioListenerMeetingPrefs
    abacusai.AudioListenerMeetingSessionPage
    abacusai.AudioListenerMeetingSessions
    abacusai.AudioListenerMeetingTemplate
@@ -737,6 +750,9 @@ Classes
    abacusai.AudioListenerTemplates
    abacusai.AudioListenerTranscriptSearchResult
    abacusai.AudioListenerTranscriptSearchResults
+   abacusai.AudioListenerWorkflowAsanaProjects
+   abacusai.AudioListenerWorkflowFolder
+   abacusai.AudioListenerWorkflows
    abacusai.AudioUrlResult
    abacusai.AuditLog
    abacusai.Avatar
@@ -756,7 +772,10 @@ Classes
    abacusai.BotRoomAgent
    abacusai.BotRoomEvent
    abacusai.BotRoutineCatalog
+   abacusai.BotSafetyRule
+   abacusai.BotSafetyTool
    abacusai.BotTemplateCatalog
+   abacusai.BotWaitingSend
    abacusai.CategoricalRangeViolation
    abacusai.ChatMessage
    abacusai.ChatSegmentArtifact
@@ -897,6 +916,9 @@ Classes
    abacusai.HealthSourceCatalogEntry
    abacusai.HoldoutAnalysis
    abacusai.HoldoutAnalysisVersion
+   abacusai.HomeWidget
+   abacusai.HomeWidgetRefresh
+   abacusai.HomeWidgetTemplate
    abacusai.HostedAppContainer
    abacusai.HostedArtifact
    abacusai.HostedDatabase
@@ -933,6 +955,7 @@ Classes
    abacusai.MediaProjectRenderState
    abacusai.MediaProjectRevision
    abacusai.MediaProjectRevisionDocument
+   abacusai.MediaProjectUndoState
    abacusai.MeetingBot
    abacusai.MeetingBotUpcomingMeetings
    abacusai.MemoryBucket
@@ -972,6 +995,7 @@ Classes
    abacusai.OrganizationExternalApplicationSettings
    abacusai.OrganizationGroup
    abacusai.OrganizationIngressPolicy
+   abacusai.OrganizationMemberSkillPage
    abacusai.OrganizationNetworkPolicy
    abacusai.OrganizationSearchResult
    abacusai.OrganizationSecret
@@ -1995,7 +2019,7 @@ Package Contents
 
 
 
-.. py:class:: AgentSkill(client, agentSkillId=None, skillName=None, description=None, skillDirectoryName=None, chatllmProjectId=None, systemCreated=None, enabled=None, default=None, display=None, globalSkill=None, owned=None, createdAt=None, updatedAt=None, accessLevel=None, sharedSkill=None, sharedByEmail=None, shareCount=None, shareGroupCount=None, sharedStoreDir=None, hashedAgentSkillId=None, userDisabled=None, usedByTasks=None, environments=None, lastModifiedVia=None, lastModifiedClient=None)
+.. py:class:: AgentSkill(client, agentSkillId=None, skillName=None, description=None, skillDirectoryName=None, chatllmProjectId=None, systemCreated=None, enabled=None, default=None, display=None, globalSkill=None, owned=None, createdAt=None, updatedAt=None, accessLevel=None, sharedSkill=None, sharedByEmail=None, shareCount=None, shareGroupCount=None, sharedStoreDir=None, hashedAgentSkillId=None, userDisabled=None, usedByTasks=None, environments=None, lastModifiedVia=None, lastModifiedClient=None, ownerName=None, ownerEmail=None, ownerRemoved=None, chatllmProjectName=None, canDelete=None, canShare=None, ownerUserId=None, chatllmProjectDescription=None, canTransfer=None, sourceLibraryKey=None, displayName=None, libraryKey=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -2054,6 +2078,30 @@ Package Contents
    :type lastModifiedVia: str
    :param lastModifiedClient: The client label of that write, e.g. 'desktop 2.5.0 / Code', for a device publish.
    :type lastModifiedClient: str
+   :param ownerName: In the admin's listing of members' skills, the name of the member who owns the skill, or of the project's creator for a project skill.
+   :type ownerName: str
+   :param ownerEmail: In the admin's listing of members' skills, that person's email.
+   :type ownerEmail: str
+   :param ownerRemoved: In the admin's listing of members' skills, whether that person has left the organization.
+   :type ownerRemoved: bool
+   :param chatllmProjectName: In the admin's listing of members' skills, the name of the project a project skill belongs to.
+   :type chatllmProjectName: str
+   :param canDelete: In the admin's listing of members' skills, whether this admin may delete the skill.
+   :type canDelete: bool
+   :param canShare: In the admin's listing of members' skills, whether this admin may change who the skill is shared with (for a project skill, the project's sharing).
+   :type canShare: bool
+   :param ownerUserId: In the admin's listing of members' skills, the hashed id of that owner or project creator.
+   :type ownerUserId: str
+   :param chatllmProjectDescription: In the admin's listing of members' skills, the description of the project a project skill belongs to.
+   :type chatllmProjectDescription: str
+   :param canTransfer: In the admin's listing of members' skills, whether this admin may transfer the skill to another member.
+   :type canTransfer: bool
+   :param sourceLibraryKey: The Skills Library entry this skill was installed from, null for a skill the user made or imported themselves.
+   :type sourceLibraryKey: str
+   :param displayName: The Skills Library's name for a skill that came from it (e.g. "PowerPoint Decks" for anthropic-pptx); absent otherwise.
+   :type displayName: str
+   :param libraryKey: On a system skill the Skills Library lists, that entry's key; absent otherwise.
+   :type libraryKey: str
 
 
    .. py:attribute:: agent_skill_id
@@ -2177,6 +2225,66 @@ Package Contents
 
 
    .. py:attribute:: last_modified_client
+      :value: None
+
+
+
+   .. py:attribute:: owner_name
+      :value: None
+
+
+
+   .. py:attribute:: owner_email
+      :value: None
+
+
+
+   .. py:attribute:: owner_removed
+      :value: None
+
+
+
+   .. py:attribute:: chatllm_project_name
+      :value: None
+
+
+
+   .. py:attribute:: can_delete
+      :value: None
+
+
+
+   .. py:attribute:: can_share
+      :value: None
+
+
+
+   .. py:attribute:: owner_user_id
+      :value: None
+
+
+
+   .. py:attribute:: chatllm_project_description
+      :value: None
+
+
+
+   .. py:attribute:: can_transfer
+      :value: None
+
+
+
+   .. py:attribute:: source_library_key
+      :value: None
+
+
+
+   .. py:attribute:: display_name
+      :value: None
+
+
+
+   .. py:attribute:: library_key
       :value: None
 
 
@@ -9821,6 +9929,41 @@ Package Contents
 
 
 
+   .. py:attribute:: TWILIO
+      :value: 'TWILIO'
+
+
+
+   .. py:attribute:: TELNYX
+      :value: 'TELNYX'
+
+
+
+   .. py:attribute:: PLIVO
+      :value: 'PLIVO'
+
+
+
+   .. py:attribute:: VOBIZ
+      :value: 'VOBIZ'
+
+
+
+   .. py:attribute:: EXOTEL
+      :value: 'EXOTEL'
+
+
+
+   .. py:attribute:: SMARTFLO
+      :value: 'SMARTFLO'
+
+
+
+   .. py:attribute:: SIP
+      :value: 'SIP'
+
+
+
    .. py:attribute:: TELEGRAMBOT
       :value: 'TELEGRAMBOT'
 
@@ -10478,6 +10621,16 @@ Package Contents
 
 
 
+   .. py:attribute:: CLAUDE_V5_6_OPUS
+      :value: 'CLAUDE_V5_6_OPUS'
+
+
+
+   .. py:attribute:: CLAUDE_V5_6_SONNET
+      :value: 'CLAUDE_V5_6_SONNET'
+
+
+
    .. py:attribute:: CLAUDE_V5_5_HAIKU
       :value: 'CLAUDE_V5_5_HAIKU'
 
@@ -10770,6 +10923,11 @@ Package Contents
 
    .. py:attribute:: MINIMAX_M3_1_FLASH
       :value: 'MINIMAX_M3_1_FLASH'
+
+
+
+   .. py:attribute:: MINIMAX_M4
+      :value: 'MINIMAX_M4'
 
 
 
@@ -15706,11 +15864,6 @@ Package Contents
 
    .. py:method:: to_dict()
 
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
-
 
 .. py:class:: ForecastingMonitorConfig
 
@@ -15771,11 +15924,6 @@ Package Contents
 
    .. py:method:: to_dict()
 
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
-
 
 .. py:class:: StdDevThreshold
 
@@ -15804,11 +15952,6 @@ Package Contents
 
    .. py:method:: to_dict()
 
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
-
 
 .. py:class:: ItemAttributesStdDevThreshold
 
@@ -15836,11 +15979,6 @@ Package Contents
 
 
    .. py:method:: to_dict()
-
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
 
 
 .. py:class:: RestrictFeatureMappings
@@ -15902,11 +16040,6 @@ Package Contents
 
    .. py:method:: to_dict()
 
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
-
 
 .. py:class:: MonitorFilteringConfig
 
@@ -15966,11 +16099,6 @@ Package Contents
 
 
    .. py:method:: to_dict()
-
-      Standardizes converting an ApiClass to dictionary.
-      Keys of response dictionary are converted to camel case.
-      This also validates the fields ( type, value, etc ) received in the dictionary.
-
 
 
 .. py:class:: AlertConditionConfig
@@ -17018,7 +17146,7 @@ Package Contents
       :type:  str
 
 
-.. py:class:: ApiEndpoint(client, apiEndpoint=None, predictEndpoint=None, proxyEndpoint=None, llmEndpoint=None, externalChatEndpoint=None, dashboardEndpoint=None, hostingDomain=None, publicHostingDomain=None, expLi=None, userPreferences=None, langRevert=None)
+.. py:class:: ApiEndpoint(client, apiEndpoint=None, predictEndpoint=None, proxyEndpoint=None, llmEndpoint=None, externalChatEndpoint=None, dashboardEndpoint=None, hostingDomain=None, publicHostingDomain=None, expLi=None, userPreferences=None, langRevert=None, docVersionHistory=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -17049,6 +17177,8 @@ Package Contents
    :type userPreferences: dict
    :param langRevert: lang_revert coin toss: the stored chatLLM.UI_LANGUAGE the UI must put back on English for this org, if any.
    :type langRevert: str
+   :param docVersionHistory: doc_version_history coin toss: whether this org is on the treatment arm (xlsx / pptx version history UI).
+   :type docVersionHistory: bool
 
 
    .. py:attribute:: api_endpoint
@@ -17102,6 +17232,11 @@ Package Contents
 
 
    .. py:attribute:: lang_revert
+      :value: None
+
+
+
+   .. py:attribute:: doc_version_history
       :value: None
 
 
@@ -17848,7 +17983,7 @@ Package Contents
 
 
 
-.. py:class:: AudioListenerExportSettings(client, isEnabled=None, service=None, folderId=None, chatllmProjectId=None, isOrgEnabled=None, isWebChatEnabled=None, isAgentHandoffEnabled=None, format=None)
+.. py:class:: AudioListenerExportSettings(client, isEnabled=None, service=None, folderId=None, chatllmProjectId=None, isOrgEnabled=None, isWebChatEnabled=None, isAgentHandoffEnabled=None, isAskSessionsEnabled=None, format=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -17871,6 +18006,8 @@ Package Contents
    :type isWebChatEnabled: bool
    :param isAgentHandoffEnabled: Whether the organization allows continuing a session, or doing one of its action items, in an Agent chat.
    :type isAgentHandoffEnabled: bool
+   :param isAskSessionsEnabled: Whether the user can ask about their sessions in a new chat (Ask your meetings).
+   :type isAskSessionsEnabled: bool
    :param format: The file a connector destination gets: md, pdf, docx, json, or google_doc (Google Drive only). A Project always gets Markdown.
    :type format: str
 
@@ -17906,6 +18043,11 @@ Package Contents
 
 
    .. py:attribute:: is_agent_handoff_enabled
+      :value: None
+
+
+
+   .. py:attribute:: is_ask_sessions_enabled
       :value: None
 
 
@@ -18019,6 +18161,60 @@ Package Contents
 
 
    .. py:attribute:: this_occurrence
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: AudioListenerMeetingPrefs(client, bot=None, botDefault=None, announce=None, orgAnnounce=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The user's meeting preferences for the Listener.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param bot: Whether the notetaker can be sent to meetings (available), why not (reason: not_enabled or paid_plan), the meeting apps it joins (platforms) and its Google account (bot_email).
+   :type bot: dict
+   :param botDefault: Who takes the notes of a meeting by default: local (this computer) or bot (the notetaker).
+   :type botDefault: str
+   :param announce: Whether the user's sessions tell the meeting's chat that notes are being taken. The organization's setting wins when it is on.
+   :type announce: bool
+   :param orgAnnounce: The organization's meeting-note setting: enabled, and required (a session waits for its start note).
+   :type orgAnnounce: dict
+
+
+   .. py:attribute:: bot
+      :value: None
+
+
+
+   .. py:attribute:: bot_default
+      :value: None
+
+
+
+   .. py:attribute:: announce
+      :value: None
+
+
+
+   .. py:attribute:: org_announce
       :value: None
 
 
@@ -19259,6 +19455,133 @@ Package Contents
 
 
    .. py:attribute:: results
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: AudioListenerWorkflowAsanaProjects(client, connected=None, projects=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The Asana projects a workflow can put its tasks in.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param connected: Whether the user has connected Asana in ChatLLM's connectors.
+   :type connected: bool
+   :param projects: Each project: gid, name, workspace_gid and workspace_name.
+   :type projects: list
+
+
+   .. py:attribute:: connected
+      :value: None
+
+
+
+   .. py:attribute:: projects
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: AudioListenerWorkflowFolder(client, folderName=None, webUrl=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The SharePoint or OneDrive folder a workflow's pasted link opens.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param folderName: The folder's name.
+   :type folderName: str
+   :param webUrl: The folder's address in the browser.
+   :type webUrl: str
+
+
+   .. py:attribute:: folder_name
+      :value: None
+
+
+
+   .. py:attribute:: web_url
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: AudioListenerWorkflows(client, workflows=None, isOrgEnabled=None, actions=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   What the user wants done with a Listener session once it ends (cluster_proxy/audio_listener_workflows.py).
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param workflows: Each workflow: id, is_enabled, action (email_summary, google_doc, save_file or asana_tasks), filter (template_ids: the templates it applies to, none for all) and config (email: to_self, recipients, send_from, to_invitees, include_links, include; Doc: folder_id, folder_name, include; file: folder_url, folder_name, file_format, include; Asana: workspace_gid, workspace_name, project_gid, project_name, assign).
+   :type workflows: list
+   :param isOrgEnabled: Whether the organization allows workflows at all.
+   :type isOrgEnabled: bool
+   :param actions: The actions a workflow can have.
+   :type actions: list
+
+
+   .. py:attribute:: workflows
+      :value: None
+
+
+
+   .. py:attribute:: is_org_enabled
+      :value: None
+
+
+
+   .. py:attribute:: actions
+      :value: None
+
 
 
    .. py:attribute:: deprecated_keys
@@ -20602,7 +20925,7 @@ Package Contents
    :type proactiveBudget: int
    :param chattyGreetings: Whether the agent says a short personal hello when the owner opens its chat in the web UI (default True); _describeBot only.
    :type chattyGreetings: bool
-   :param voiceReplies: When the agent answers in voice on WhatsApp, Telegram and Discord: auto (only to a voice note), always or off; _describeBot only.
+   :param voiceReplies: When the agent answers in voice on WhatsApp, Telegram, Discord and iMessage: auto (only to a voice note), always or off; _describeBot only.
    :type voiceReplies: str
    :param quietHours: {'start': 'HH:MM', 'end': 'HH:MM'} window (agent timezone) in which high-frequency fires stay silent; None when the owner turned quiet hours off; _describeBot only.
    :type quietHours: dict
@@ -20880,12 +21203,12 @@ Package Contents
 
 
 
-.. py:class:: BotAgentTemplate(client, templateId=None, name=None, agentName=None, description=None, personality=None, instructions=None, avatar=None, schedule=None, routines=None, isMine=None, canEdit=None, accessConfig=None, createdAt=None)
+.. py:class:: BotAgentTemplate(client, templateId=None, name=None, kind=None, agentName=None, description=None, personality=None, instructions=None, avatar=None, schedule=None, routines=None, isMine=None, canEdit=None, accessConfig=None, creatorName=None, createdAt=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
 
-   A team agent's setup saved as a template, which the people it is shared with create a team agent of their own from
+   An agent's setup saved as a template, which the people it is shared with create an agent of their own from
 
    :param client: An authenticated API Client instance
    :type client: ApiClient
@@ -20893,6 +21216,8 @@ Package Contents
    :type templateId: str
    :param name: The template's name.
    :type name: str
+   :param kind: project (saved from a project agent, for new project agents) or personal (saved from a personal agent, for new personal agents).
+   :type kind: str
    :param agentName: The default name of an agent created from it: the name of the agent it was saved from.
    :type agentName: str
    :param description: The description of an agent created from it.
@@ -20913,6 +21238,8 @@ Package Contents
    :type canEdit: bool
    :param accessConfig: Who it is shared with ({org, user_ids, user_group_ids}); only for those who may change it.
    :type accessConfig: dict
+   :param creatorName: Who saved it, on a personal template another member shared with the caller.
+   :type creatorName: str
    :param createdAt: When it was saved.
    :type createdAt: str
 
@@ -20923,6 +21250,11 @@ Package Contents
 
 
    .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: kind
       :value: None
 
 
@@ -20973,6 +21305,11 @@ Package Contents
 
 
    .. py:attribute:: access_config
+      :value: None
+
+
+
+   .. py:attribute:: creator_name
       :value: None
 
 
@@ -21402,18 +21739,18 @@ Package Contents
 
 
 
-.. py:class:: BotRoomEvent(client, messageIndex=None, kind=None, text=None, createdAt=None, botId=None, name=None, to=None, forBotId=None, lost=None)
+.. py:class:: BotRoomEvent(client, messageIndex=None, kind=None, text=None, createdAt=None, botId=None, name=None, to=None, forBotId=None, lost=None, deleted=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
 
-   One line of a room: the person's message, or an agent's reply, wait or pass
+   One line of a room: the person's message, an agent's reply, wait or pass, or an agent joining or leaving
 
    :param client: An authenticated API Client instance
    :type client: ApiClient
    :param messageIndex: Its position in the room.
    :type messageIndex: int
-   :param kind: message, reply, wait, pass or stopped.
+   :param kind: message, reply, wait, pass, stopped, joined or left.
    :type kind: str
    :param text: The message or the reply; empty for a wait or a pass.
    :type text: str
@@ -21429,6 +21766,8 @@ Package Contents
    :type forBotId: str
    :param lost: On a pass, whether the agent's turn never started or was lost.
    :type lost: bool
+   :param deleted: On a leave, whether the agent left because it was deleted.
+   :type deleted: bool
 
 
    .. py:attribute:: message_index
@@ -21472,6 +21811,11 @@ Package Contents
 
 
    .. py:attribute:: lost
+      :value: None
+
+
+
+   .. py:attribute:: deleted
       :value: None
 
 
@@ -21531,7 +21875,143 @@ Package Contents
 
 
 
-.. py:class:: BotTemplateCatalog(client, templates=None, categories=None, taskIdeas=None, taskIdeaThemes=None, serviceConnectors=None)
+.. py:class:: BotSafetyRule(client, ruleId=None, scope=None, userGroupId=None, action=None, target=None, targetLabel=None, decision=None, mine=None, createdAt=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   One safety rule a personal agent's tool calls are checked against
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param ruleId: The rule.
+   :type ruleId: str
+   :param scope: ORG (everyone in the organization), GROUP (one user group) or USER (one person's own).
+   :type scope: str
+   :param userGroupId: The group of a GROUP rule.
+   :type userGroupId: str
+   :param action: EMAIL, MESSAGE or TOOL (every call of one tool).
+   :type action: str
+   :param target: ANYONE, OUTSIDE, an email address, or '@domain'; for TOOL, a tool of the catalog or 'MCP:<server name>'.
+   :type target: str
+   :param targetLabel: For TOOL, the tool by the name people know it by.
+   :type targetLabel: str
+   :param decision: PAUSE (the task stops and asks) or NEVER (the call is refused).
+   :type decision: str
+   :param mine: Whether it is the caller's own rule; any other is enforced by the organization.
+   :type mine: bool
+   :param createdAt: When it was added (epoch seconds).
+   :type createdAt: int
+
+
+   .. py:attribute:: rule_id
+      :value: None
+
+
+
+   .. py:attribute:: scope
+      :value: None
+
+
+
+   .. py:attribute:: user_group_id
+      :value: None
+
+
+
+   .. py:attribute:: action
+      :value: None
+
+
+
+   .. py:attribute:: target
+      :value: None
+
+
+
+   .. py:attribute:: target_label
+      :value: None
+
+
+
+   .. py:attribute:: decision
+      :value: None
+
+
+
+   .. py:attribute:: mine
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: BotSafetyTool(client, target=None, label=None, kind=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A tool a personal agent's safety rule can name
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param target: What a rule on it stores as its target.
+   :type target: str
+   :param label: The name people know it by.
+   :type label: str
+   :param kind: APP (a service the agent connects to) or COMPUTER (the agent's browser, terminal and code, or the user's own computer through the desktop app).
+   :type kind: str
+
+
+   .. py:attribute:: target
+      :value: None
+
+
+
+   .. py:attribute:: label
+      :value: None
+
+
+
+   .. py:attribute:: kind
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: BotTemplateCatalog(client, templates=None, categories=None, taskIdeas=None, taskIdeaThemes=None, serviceConnectors=None, checkInTime=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -21550,6 +22030,8 @@ Package Contents
    :type taskIdeaThemes: list
    :param serviceConnectors: Per service type (MAIL / CALENDAR), the connectors the org allows ([{service, scopes}]), so a typed task can be matched to them.
    :type serviceConnectors: dict
+   :param checkInTime: The time (HH:MM) the create form starts the daily check-in at.
+   :type checkInTime: str
 
 
    .. py:attribute:: templates
@@ -21573,6 +22055,121 @@ Package Contents
 
 
    .. py:attribute:: service_connectors
+      :value: None
+
+
+
+   .. py:attribute:: check_in_time
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: BotWaitingSend(client, botId=None, name=None, deploymentConversationId=None, sendId=None, createdAt=None, service=None, recipients=None, subject=None, text=None, textCut=None, files=None, kind=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A message or a use of a tool one of the caller's personal agents holds until they approve it (the action gate), as its chat's card shows it
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param botId: The agent.
+   :type botId: str
+   :param name: The agent's name.
+   :type name: str
+   :param deploymentConversationId: The caller's chat with that agent, where the card is.
+   :type deploymentConversationId: str
+   :param sendId: This one held card; a decision names it, so it acts on the card that was shown and never on a later one.
+   :type sendId: str
+   :param createdAt: When the agent asked (epoch seconds).
+   :type createdAt: int
+   :param service: The service it goes out through (Gmail, Slack, Outlook, Teams), or the tool a held use of a tool uses.
+   :type service: str
+   :param recipients: Who receives it, as the card names them; empty for a use of a tool.
+   :type recipients: list
+   :param subject: Its subject, when it has one; for a use of a tool, what the call does.
+   :type subject: str
+   :param text: What it says; for a use of a tool, the fields the call sets, one per line.
+   :type text: str
+   :param textCut: Whether `text` is cut short; the chat's card has all of it.
+   :type textCut: bool
+   :param files: The names of the files that go with it.
+   :type files: list
+   :param kind: send (a message to other people) or tool (a use of a tool a rule pauses).
+   :type kind: str
+
+
+   .. py:attribute:: bot_id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: deployment_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: send_id
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: service
+      :value: None
+
+
+
+   .. py:attribute:: recipients
+      :value: None
+
+
+
+   .. py:attribute:: subject
+      :value: None
+
+
+
+   .. py:attribute:: text
+      :value: None
+
+
+
+   .. py:attribute:: text_cut
+      :value: None
+
+
+
+   .. py:attribute:: files
+      :value: None
+
+
+
+   .. py:attribute:: kind
       :value: None
 
 
@@ -21735,7 +22332,7 @@ Package Contents
 
 
 
-.. py:class:: ChatSegmentArtifact(client, artifactId=None, artifactMetadata=None, artifactType=None, storageType=None, content=None, renderingContent=None, publicUrl=None, createdAt=None, updatedAt=None, isOwner=None, deploymentConversationId=None, ownerEmail=None)
+.. py:class:: ChatSegmentArtifact(client, artifactId=None, artifactMetadata=None, artifactType=None, storageType=None, content=None, renderingContent=None, publicUrl=None, sandboxFilesPath=None, createdAt=None, updatedAt=None, isOwner=None, deploymentConversationId=None, ownerEmail=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -21758,6 +22355,8 @@ Package Contents
    :type renderingContent: str
    :param publicUrl: CDN URL for S3-backed content (present when storage_type='s3')
    :type publicUrl: str
+   :param sandboxFilesPath: For a shared HTML page written to a conversation folder: where the files in that folder are served for its preview, under the sandbox origin's file route
+   :type sandboxFilesPath: str
    :param createdAt: The creation timestamp
    :type createdAt: str
    :param updatedAt: The last update timestamp
@@ -21801,6 +22400,11 @@ Package Contents
 
 
    .. py:attribute:: public_url
+      :value: None
+
+
+
+   .. py:attribute:: sandbox_files_path
       :value: None
 
 
@@ -22263,7 +22867,7 @@ Package Contents
    :type successfulInvites: list
    :param failedToSend: Emails whose invite could not be sent from the user's Gmail account.
    :type failedToSend: list
-   :param invitesSent: The user's total invites on record after this call (AbacusAI Bot invites only).
+   :param invitesSent: Invites toward the milestone: emails sent and friends who joined (AbacusAI Bot invites only).
    :type invitesSent: int
    :param milestoneCreditsGranted: Credits granted by this call when it crossed the invite milestone, else 0 (AbacusAI Bot invites only).
    :type milestoneCreditsGranted: int
@@ -27549,7 +28153,7 @@ Package Contents
 
       Returns a list of predictions for Predictive Modeling.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -27562,7 +28166,7 @@ Package Contents
 
       Returns the probability of a user being a lead based on their interaction with the service/product and their own attributes (e.g. income, assets, credit score, etc.). Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'user_id' mapped to mapping 'LEAD_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27579,7 +28183,7 @@ Package Contents
 
       Returns the probability of a user to churn out in response to their interactions with the item/product/service. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'churn_result' mapped to mapping 'CHURNED_YN' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27596,7 +28200,7 @@ Package Contents
 
       Returns a probability for each class label associated with the types of fraud or a 'yes' or 'no' type label for the possibility of fraud. Note that the inputs to this method, wherever applicable, will be the column names in the dataset mapped to the column mappings in our system (e.g., column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27609,7 +28213,7 @@ Package Contents
 
       Returns the probability of a transaction performed under a specific account being fraudulent or not. Note that the inputs to this method, wherever applicable, should be the column names in your dataset mapped to the column mappings in our system (e.g. column 'account_number' mapped to the mapping 'ACCOUNT_ID' in our system).
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27622,7 +28226,7 @@ Package Contents
 
       Returns a classification prediction
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -27649,7 +28253,7 @@ Package Contents
 
       Returns a prediction from a classification or regression model. Optionally, includes explanations.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -27670,7 +28274,7 @@ Package Contents
 
       Returns a list of anomalies from the training dataset.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27685,7 +28289,7 @@ Package Contents
 
       Returns a list of anomalous timestamps from the training dataset.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27706,7 +28310,7 @@ Package Contents
 
       Returns a list of anomaly attributes based on login information for a specified account. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27719,7 +28323,7 @@ Package Contents
 
       Returns an anomaly score for an event.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27732,7 +28336,7 @@ Package Contents
 
       Returns a list of forecasts for a given entity under the specified project deployment. Note that the inputs to the deployed model will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'holiday_yn' mapped to mapping 'FUTURE' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27757,7 +28361,7 @@ Package Contents
 
       Returns the k nearest neighbors for the provided embedding vector.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27778,7 +28382,7 @@ Package Contents
 
       Returns the k nearest neighbors for the queries provided.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27791,7 +28395,7 @@ Package Contents
 
       Returns a list of scored labels for a document.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27806,7 +28410,7 @@ Package Contents
 
       Extracts text from the provided PDF and returns a list of recognized labels and their scores.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27827,7 +28431,7 @@ Package Contents
 
       Returns a list of recommendations for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'time' mapped to mapping 'TIMESTAMP' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27858,7 +28462,7 @@ Package Contents
 
       Returns a list of items with personalized promotions for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27877,7 +28481,7 @@ Package Contents
 
       Returns a list of re-ranked items for a selected user when a list of items is required to be reranked according to the user's preferences. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -27902,7 +28506,7 @@ Package Contents
 
       Returns a list of related items for a given item under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -28060,7 +28664,7 @@ Package Contents
 
       Return the most relevant search results to the search query from the uploaded documents.
 
-      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be securely embedded in an application or website.
+      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be securely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -28075,7 +28679,7 @@ Package Contents
 
       Predicts sentiment on a document
 
-      :param deployment_token: A token used to authenticate access to deployments created in this project. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A token used to authenticate access to deployments created in this project. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for a deployment created under this project.
       :type deployment_id: str
@@ -28088,7 +28692,7 @@ Package Contents
 
       Predicts the classification of the document
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -28101,7 +28705,7 @@ Package Contents
 
       Predicts the classification of the document
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -28114,7 +28718,7 @@ Package Contents
 
       Returns a JSON of the predicted summary for the given document. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'text' mapped to mapping 'DOCUMENT' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -28127,7 +28731,7 @@ Package Contents
 
       Predicts the language of the text
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments within this project, making it safe to embed this model in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments within this project, making it safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for a deployment created under the project.
       :type deployment_id: str
@@ -28140,7 +28744,7 @@ Package Contents
 
       Get all positive assignments that match a query.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -28159,7 +28763,7 @@ Package Contents
 
       Get alternative positive assignments for given query. Optimal assignments are ignored and the alternative assignments are returned instead.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -28178,7 +28782,7 @@ Package Contents
 
       Get assignments for given query, with new inputs
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -28191,7 +28795,7 @@ Package Contents
 
       Get assignments for given query, with new inputs
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -28208,7 +28812,7 @@ Package Contents
 
       Check for any constraints violated by the overrides.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -28221,7 +28825,7 @@ Package Contents
 
       Make predictions for a given blob, e.g. image, audio
 
-      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -28234,7 +28838,7 @@ Package Contents
 
       Describe the similarity between an image and a list of categories.
 
-      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website.
+      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: Unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -28251,7 +28855,7 @@ Package Contents
 
       Generate text from a document
 
-      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website.
+      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: Unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -28270,7 +28874,7 @@ Package Contents
 
       Transcribe the audio
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to make predictions on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to make predictions on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -28283,7 +28887,7 @@ Package Contents
 
       Classify an image.
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier to a deployment created under the project.
       :type deployment_id: str
@@ -28298,7 +28902,7 @@ Package Contents
 
       Returns a classification prediction from a PDF
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -28311,7 +28915,7 @@ Package Contents
 
       Predicts the cluster for given data.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -28324,7 +28928,7 @@ Package Contents
 
       Classify an image.
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier to a deployment created under the project.
       :type deployment_id: str
@@ -28337,7 +28941,7 @@ Package Contents
 
       Score on image.
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier to a deployment created under the project.
       :type deployment_id: str
@@ -28350,7 +28954,7 @@ Package Contents
 
       Change the source image to adopt the visual style from the style image.
 
-      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -28469,7 +29073,7 @@ Package Contents
 
       Returns the finetuned LLM generated completion of the prompt.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -28499,7 +29103,7 @@ Package Contents
 
       Pauses a deployed Autonomous agent associated with the given deployment_conversation_id.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. Required for legacy autonomous agents, optional for daemon-based workflows.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. Checked for legacy autonomous agents, and for any call made without an API key or signed-in session; a daemon-based workflow paused by its own organization does not check it.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -29803,7 +30407,7 @@ Package Contents
       :type deployment_conversation_retention_hours: int
       :param reset_retention_policy: If true, the retention policy will be removed.
       :type reset_retention_policy: bool
-      :param voice_config: Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 9, resolved to the active provider's voice at call time).
+      :param voice_config: Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 12, resolved to the active provider's voice at call time).
       :type voice_config: dict
       :param channel_handle: The @handle that reaches this application from a personal agent's messaging channels (2 to 24 letters, digits or underscores; unique in the organization).
       :type channel_handle: str
@@ -32436,7 +33040,8 @@ Package Contents
 
       environment (an agent, DeepAgent computer, usercode runtime, or hosted notebook owned by your organization, the
       code server testing an organization administrator's usercode tool, or the organization's system
-      API key); otherwise the value is masked. Secrets restricted
+      API key); otherwise the value is masked. The code server testing any other user's usercode tool
+      returns only the API credentials that user saved. Secrets restricted
       to specific user groups are only readable by members of those groups, organization admins,
       and system execution environments; agent and tool executions act as the requesting user.
 
@@ -32677,7 +33282,7 @@ Package Contents
 
    .. py:method:: list_user_group_object_permissions()
 
-      List all user groups permissions associated with the objects in the organization.
+      List all user groups permissions associated with the objects in the organization. Only organization admins can call this.
 
       If no associated user groups, the object is public among developers and admins.
 
@@ -32738,6 +33343,9 @@ Package Contents
    .. py:method:: list_verticals()
 
       List available verticals (e.g., Health) for the organization.
+
+      Read-only and scoped to the caller's organization: the desktop app lists them to show Expert chats in its history.
+
 
       :returns: List of available verticals.
       :rtype: Vertical
@@ -35571,7 +36179,7 @@ Package Contents
 
 
 
-.. py:class:: DaemonTaskConversation(client, deploymentConversationId=None, createdAt=None, updatedAt=None, deploymentConversationName=None, externalApplicationId=None, runCount=None, runNumber=None)
+.. py:class:: DaemonTaskConversation(client, deploymentConversationId=None, createdAt=None, updatedAt=None, deploymentConversationName=None, externalApplicationId=None, runCount=None, runNumber=None, subAgents=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -35594,6 +36202,8 @@ Package Contents
    :type runCount: int
    :param runNumber: 1-based run number from the instance sequence; None when the conversation holds multiple runs
    :type runNumber: int
+   :param subAgents: The parallel conversations this run fanned out, in start order (the nodes of ParallelConversationTree); they are not in the chat list
+   :type subAgents: list
 
 
    .. py:attribute:: deployment_conversation_id
@@ -35627,6 +36237,11 @@ Package Contents
 
 
    .. py:attribute:: run_number
+      :value: None
+
+
+
+   .. py:attribute:: sub_agents
       :value: None
 
 
@@ -38093,7 +38708,7 @@ Package Contents
 
 
 
-.. py:class:: DeploymentConversation(client, deploymentConversationId=None, name=None, deploymentId=None, ownerUserId=None, ownerOrgId=None, createdAt=None, lastEventCreatedAt=None, hasHistory=None, externalSessionId=None, regenerateAttempt=None, externalApplicationId=None, unusedDocumentUploadIds=None, humanizeInstructions=None, conversationWarning=None, conversationType=None, metadata=None, hasAppCheckpoints=None, predictionOverrides=None, llmDisplayName=None, llmBotIcon=None, searchSuggestions=None, chatllmTaskId=None, chatllmProjectId=None, chatllmProjectAccessible=None, verticalType=None, conversationStatus=None, computerStatus=None, filesystemStatus=None, totalEvents=None, ancestorTotalEvents=None, firstVisibleEventIndex=None, contestNames=None, daemonTaskId=None, sourceDaemonTaskId=None, daemonTaskRunNumber=None, botDeleted=None, parentDeploymentConversationId=None, sourceDeploymentConversationId=None, sharedHomeDirectory=None, introMessage=None, previewInfo=None, latestContext=None, shareType=None, isShared=None, isArchived=None, pushNotificationsEnabled=None, platform=None, agentType=None, agentLifecycle=None, orchestratorDeploymentConversationId=None, projectCreditsUsed=None, webAppProjectId=None, personalAgentComputerId=None, scDeployedUrls=None, roleplayCharacter=None, loopType=None, hasOpenArtifactComments=None, pendingTriggerType=None, nextTriggerCheckTime=None, chatShared=None, threadRuns=None, threadMarks=None, history={}, hostedArtifacts={}, mobileBuildInfo={})
+.. py:class:: DeploymentConversation(client, deploymentConversationId=None, name=None, deploymentId=None, ownerUserId=None, ownerOrgId=None, createdAt=None, lastEventCreatedAt=None, hasHistory=None, externalSessionId=None, regenerateAttempt=None, externalApplicationId=None, unusedDocumentUploadIds=None, humanizeInstructions=None, conversationWarning=None, conversationType=None, metadata=None, hasAppCheckpoints=None, predictionOverrides=None, llmDisplayName=None, llmBotIcon=None, searchSuggestions=None, chatllmTaskId=None, chatllmProjectId=None, chatllmProjectAccessible=None, verticalType=None, conversationStatus=None, computerStatus=None, filesystemStatus=None, totalEvents=None, ancestorTotalEvents=None, firstVisibleEventIndex=None, contestNames=None, daemonTaskId=None, sourceDaemonTaskId=None, daemonTaskRunNumber=None, botDeleted=None, parentDeploymentConversationId=None, sourceDeploymentConversationId=None, sourceDeploymentConversationName=None, isParallelFork=None, sharedHomeDirectory=None, introMessage=None, introMessagePending=None, previewInfo=None, latestContext=None, shareType=None, isShared=None, isArchived=None, pushNotificationsEnabled=None, platform=None, agentType=None, agentLifecycle=None, orchestratorDeploymentConversationId=None, projectCreditsUsed=None, webAppProjectId=None, personalAgentComputerId=None, scDeployedUrls=None, roleplayCharacter=None, loopType=None, hasOpenArtifactComments=None, pendingTriggerType=None, nextTriggerCheckTime=None, chatShared=None, threadRuns=None, threadMarks=None, history={}, hostedArtifacts={}, mobileBuildInfo={})
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -38178,10 +38793,16 @@ Package Contents
    :type parentDeploymentConversationId: str
    :param sourceDeploymentConversationId: The conversation this one was forked from; also set for parallel/workspace copies, which have no parent conversation.
    :type sourceDeploymentConversationId: str
+   :param sourceDeploymentConversationName: The name of the conversation this one was forked from.
+   :type sourceDeploymentConversationName: str
+   :param isParallelFork: Whether this conversation was forked to run alongside its source ("work in parallel").
+   :type isParallelFork: bool
    :param sharedHomeDirectory: Whether this conversation is part of a shared-home-directory group — true if it has a parent conversation or at least one child conversation.
    :type sharedHomeDirectory: bool
    :param introMessage: The intro message for the deployment conversation.
    :type introMessage: str
+   :param introMessagePending: Whether a forked conversation's intro message is still being written; re-read the conversation until it is false.
+   :type introMessagePending: bool
    :param previewInfo: App preview info.
    :type previewInfo: dict
    :param latestContext: dict containing a list of important segments for pagination in deepagent.
@@ -38424,12 +39045,27 @@ Package Contents
 
 
 
+   .. py:attribute:: source_deployment_conversation_name
+      :value: None
+
+
+
+   .. py:attribute:: is_parallel_fork
+      :value: None
+
+
+
    .. py:attribute:: shared_home_directory
       :value: None
 
 
 
    .. py:attribute:: intro_message
+      :value: None
+
+
+
+   .. py:attribute:: intro_message_pending
       :value: None
 
 
@@ -38719,7 +39355,7 @@ Package Contents
 
 
 
-.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, followUpOffer=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, taskMessageReceipt=None, midTurn=None, queuedMessageIds=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
+.. py:class:: DeploymentConversationEvent(client, role=None, text=None, timestamp=None, isDaemonResumeReply=None, isTriggered=None, triggerSource=None, agentTaskId=None, followUpOffer=None, isNoopReply=None, attachmentOnlyMessage=None, backgroundWake=None, userShellCommands=None, taskMessageReceipt=None, midTurn=None, queuedMessageIds=None, messageIndex=None, regenerateAttempt=None, modelVersion=None, searchResults=None, isUseful=None, feedback=None, feedbackType=None, docInfos=None, keywordArguments=None, inputParams=None, attachments=None, responseVersion=None, agentWorkflowNodeId=None, nextAgentWorkflowNodeId=None, chatType=None, agentResponse=None, error=None, segments=None, streamedData=None, streamedSectionData=None, highlights=None, llmDisplayName=None, deepagentMode=None, llmBotIcon=None, formResponse=None, routedLlm=None, creditFallback=None, introChips=None, computePointsUsed=None, computerFiles=None, toolUseRequest=None, toolUseResult=None, verificationSummary=None, attachedUserFileNames=None, parallelToolResponses=None, oldFileContent=None, allVersions=None, selectedVersionIndex=None, totalVersions=None, isLastMessage=None, allowTaskAutomation=None, mediaStudioContext=None, sceneImages=None, savedMemoryBuckets=None, recalledMemoryBuckets=None, memoryFeedback=None, turnRuntimeSecs=None, turnTotalRuntimeSecs=None, turnStopped=None, mentions=None, teamMessage=None, threadRootSeq=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -38750,6 +39386,8 @@ Package Contents
    :type attachmentOnlyMessage: bool
    :param backgroundWake: Cloud CLI conversations only. Set on a user message the client sent to resume the agent for finished background tasks: `tasks` with each task's id, label, exit code, runtime and kind, so a transcript renders the message as task notices rather than as the person speaking.
    :type backgroundWake: dict
+   :param userShellCommands: Cloud CLI conversations only. Set on a user message that carries commands the user ran in their own terminal (`!`): `turn` (true when the command ending started the turn and the text is `! <command>`) and `commands`, oldest first, each with `command`, `output`, `exit_code`, `duration_secs`, `interrupted`, `shell_restarted`, `truncated` and, when the client saved a long output, `output_file` (`path`, `lines`, `bytes`, `cut`), so a transcript renders them as command items rather than as the person speaking.
+   :type userShellCommands: dict
    :param taskMessageReceipt: Cloud CLI only. The task and message IDs for a turn addressed directly to a subagent.
    :type taskMessageReceipt: dict
    :param midTurn: Set on a user message the agent took into a turn that was still running (a message queued while it worked, or a background wake). The bot messages around it are one turn: only the last one carries the turn's whole spend.
@@ -38913,6 +39551,11 @@ Package Contents
 
 
    .. py:attribute:: background_wake
+      :value: None
+
+
+
+   .. py:attribute:: user_shell_commands
       :value: None
 
 
@@ -41673,7 +42316,7 @@ Package Contents
       :type deployment_conversation_retention_hours: int
       :param reset_retention_policy: If true, the retention policy will be removed.
       :type reset_retention_policy: bool
-      :param voice_config: Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 9, resolved to the active provider's voice at call time).
+      :param voice_config: Voice settings, merged into the stored settings; a key set to null is removed. Key: voice_style (an internal style id, 1 to 12, resolved to the active provider's voice at call time).
       :type voice_config: dict
       :param channel_handle: The @handle that reaches this application from a personal agent's messaging channels (2 to 24 letters, digits or underscores; unique in the organization).
       :type channel_handle: str
@@ -46618,6 +47261,315 @@ Package Contents
 
 
 
+.. py:class:: HomeWidget(client, widgetId=None, title=None, families=None, layout=None, createdAt=None, updatedAt=None, live=None, liveMode=None, paused=None, data=None, dataVersion=None, dataUpdatedAt=None, dataCheckedAt=None, dataStatus=None, dataError=None, reconnectService=None, refreshMinutes=None, maxCreditsPerDay=None, creditsToday=None, nextAllowedRefreshAt=None, refreshing=None, appName=None, appHostname=None, appUrl=None, sourceConversationId=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A Home Screen widget the caller made in a ChatLLM chat (reainternal/chat_llm/home_widgets.py)
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param widgetId: The widget's id; also the layout's id.
+   :type widgetId: str
+   :param title: The widget's name.
+   :type title: str
+   :param families: The sizes it supports: small, medium, large.
+   :type families: list
+   :param layout: The layout document, format v1 (reainternal/chat_llm/home_widget_layout.py), returned as saved.
+   :type layout: dict
+   :param createdAt: When it was made, ISO 8601 UTC.
+   :type createdAt: str
+   :param updatedAt: When it last changed, ISO 8601 UTC.
+   :type updatedAt: str
+   :param live: Whether its data is refreshed (from the user's connected accounts, or from an app they published); false leaves the fields below null (paused false).
+   :type live: bool
+   :param liveMode: direct (connector reads, free to the user) or app_feed (read from the user's private web app as the user, free to the user).
+   :type liveMode: str
+   :param paused: Whether the user paused its refreshes (_setHomeWidgetPaused).
+   :type paused: bool
+   :param data: The latest values of the layout's data keys (keys verbatim), or null until the first fill.
+   :type data: dict
+   :param dataVersion: A token for the values in data (a hash of them), or null until the first fill. _runHomeWidgetAppAction takes it back as dataVersion and refuses a press made on older values.
+   :type dataVersion: str
+   :param dataUpdatedAt: When the values last changed, ISO 8601 UTC, or null.
+   :type dataUpdatedAt: str
+   :param dataCheckedAt: When the last refresh ran, ISO 8601 UTC, or null until the first one.
+   :type dataCheckedAt: str
+   :param dataStatus: ok, pending (no fill yet), error (the last refresh failed; data keeps the last good values), reconnect, or no_access (an app_feed widget whose app no longer lets the user in; refreshes stop until _refreshHomeWidget or an unpause).
+   :type dataStatus: str
+   :param dataError: A short sentence for the user when data_status is error, reconnect or no_access, else null.
+   :type dataError: str
+   :param reconnectService: The connector to reconnect (GOOGLECALENDAR, OUTLOOK, GMAILUSER, SLACK) when data_status is reconnect.
+   :type reconnectService: str
+   :param refreshMinutes: How often it refreshes: 30, 60, 120, 240 or 1440 (app_feed also 15).
+   :type refreshMinutes: int
+   :param maxCreditsPerDay: Always null for now (no widget's updates are charged).
+   :type maxCreditsPerDay: int
+   :param creditsToday: Always null for now.
+   :type creditsToday: float
+   :param nextAllowedRefreshAt: Until when _refreshHomeWidget will not queue another run, ISO 8601 UTC, or null.
+   :type nextAllowedRefreshAt: str
+   :param refreshing: Whether a refresh run is queued or running now; false when not live.
+   :type refreshing: bool
+   :param appName: For an app_feed widget, the display name of the app it reads (the web app project's name, or its hostname when the project has none); null otherwise.
+   :type appName: str
+   :param appHostname: For an app_feed widget, the hostname of the app it reads; null otherwise.
+   :type appHostname: str
+   :param appUrl: For an app_feed widget, the address a tap on the widget opens: the app's root, https://<hostname> (open it in the in-app web view); null otherwise.
+   :type appUrl: str
+   :param sourceConversationId: The chat the widget was made in, as the id the apps use for conversations (the same string as deploymentConversationId elsewhere); null when there is none. A tap on a widget that has no app_url opens this chat.
+   :type sourceConversationId: str
+
+
+   .. py:attribute:: widget_id
+      :value: None
+
+
+
+   .. py:attribute:: title
+      :value: None
+
+
+
+   .. py:attribute:: families
+      :value: None
+
+
+
+   .. py:attribute:: layout
+      :value: None
+
+
+
+   .. py:attribute:: created_at
+      :value: None
+
+
+
+   .. py:attribute:: updated_at
+      :value: None
+
+
+
+   .. py:attribute:: live
+      :value: None
+
+
+
+   .. py:attribute:: live_mode
+      :value: None
+
+
+
+   .. py:attribute:: paused
+      :value: None
+
+
+
+   .. py:attribute:: data
+      :value: None
+
+
+
+   .. py:attribute:: data_version
+      :value: None
+
+
+
+   .. py:attribute:: data_updated_at
+      :value: None
+
+
+
+   .. py:attribute:: data_checked_at
+      :value: None
+
+
+
+   .. py:attribute:: data_status
+      :value: None
+
+
+
+   .. py:attribute:: data_error
+      :value: None
+
+
+
+   .. py:attribute:: reconnect_service
+      :value: None
+
+
+
+   .. py:attribute:: refresh_minutes
+      :value: None
+
+
+
+   .. py:attribute:: max_credits_per_day
+      :value: None
+
+
+
+   .. py:attribute:: credits_today
+      :value: None
+
+
+
+   .. py:attribute:: next_allowed_refresh_at
+      :value: None
+
+
+
+   .. py:attribute:: refreshing
+      :value: None
+
+
+
+   .. py:attribute:: app_name
+      :value: None
+
+
+
+   .. py:attribute:: app_hostname
+      :value: None
+
+
+
+   .. py:attribute:: app_url
+      :value: None
+
+
+
+   .. py:attribute:: source_conversation_id
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: HomeWidgetRefresh(client, queued=None, nextAllowedAt=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   The answer to a Home Screen widget's refresh request (_refreshHomeWidget)
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param queued: Whether a refresh run was queued.
+   :type queued: bool
+   :param nextAllowedAt: When the next request can queue one, ISO 8601 UTC, or null (not live, or paused by the user).
+   :type nextAllowedAt: str
+
+
+   .. py:attribute:: queued
+      :value: None
+
+
+
+   .. py:attribute:: next_allowed_at
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: HomeWidgetTemplate(client, id=None, name=None, description=None, setupHint=None, layouts=None, prompt=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   A Home Screen widget template of the apps' gallery (reainternal/chat_llm/home_widget_templates.py)
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param id: The template's id, a stable slug (credits_runs).
+   :type id: str
+   :param name: Its name, in the app's language when it sent one the server translates, else English.
+   :type name: str
+   :param description: One line on what it shows, same language.
+   :type description: str
+   :param setupHint: What the user sets up ("Connect GitHub"), same language.
+   :type setupHint: str
+   :param layouts: A sample layout per family, {small, medium}: format v1 (HomeWidget.layout) with realistic sample data, ready to draw as the preview. Keys verbatim.
+   :type layouts: dict
+   :param prompt: The message the app sends to Chat when the user taps "Use template"; the app sends the template's id (widgetTemplateId) with it, which makes Chat build this design.
+   :type prompt: str
+
+
+   .. py:attribute:: id
+      :value: None
+
+
+
+   .. py:attribute:: name
+      :value: None
+
+
+
+   .. py:attribute:: description
+      :value: None
+
+
+
+   .. py:attribute:: setup_hint
+      :value: None
+
+
+
+   .. py:attribute:: layouts
+      :value: None
+
+
+
+   .. py:attribute:: prompt
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
 .. py:class:: HostedAppContainer(client, deploymentConversationId=None, name=None, userId=None, email=None, ownerRemoved=None, createdAt=None, updatedAt=None, isDeployable=None, deployedStatus=None, accessLevel=None, hostnames=None, llmArtifactId=None, artifactType=None, deployedLlmArtifactId=None, hasDatabase=None, hasStorage=None, webAppProjectId=None, parentConversationId=None, appllmBranch=None, branches=None, projectMetadata=None, memoryGb=None, domainAliases=None, isThrottled=None, scDeployedUrls=None, hasSupportAgent=None, appAccessOnly=None, canEdit=None, developers=None, canManageDevelopers=None, versionCount=None, previewImageUrl=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
@@ -46877,7 +47829,7 @@ Package Contents
 
    :param client: An authenticated API Client instance
    :type client: ApiClient
-   :param hostnames: The urls at which the application is being hosted, each with its deployment tag, access level and whether the caller may read its traffic analytics.
+   :param hostnames: The urls at which the application is being hosted, each with its deployment tag, access level, whether the caller may read its traffic analytics, whether the caller may change who can open it and, when they may, its owner.
    :type hostnames: list
    :param artifactType: The type of artifact being hosted.
    :type artifactType: str
@@ -47558,7 +48510,7 @@ Package Contents
 
 
 
-.. py:class:: ImageGenSettings(client, settings=None, warnings=None, mediaCapabilities=None, model={})
+.. py:class:: ImageGenSettings(client, settings=None, warnings=None, mediaCapabilities=None, lockedModels=None, model={})
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -47573,6 +48525,8 @@ Package Contents
    :type warnings: dict
    :param mediaCapabilities: Maps each model to its accepted media types and input slots (derived from settings).
    :type mediaCapabilities: dict
+   :param lockedModels: Model keys the caller's plan cannot use, shown locked with an upgrade (the Studio free tier).
+   :type lockedModels: list
    :param model: Dropdown for models available for image generation.
    :type model: ImageGenModel
 
@@ -47588,6 +48542,11 @@ Package Contents
 
 
    .. py:attribute:: media_capabilities
+      :value: None
+
+
+
+   .. py:attribute:: locked_models
       :value: None
 
 
@@ -49211,7 +50170,54 @@ Package Contents
 
 
 
-.. py:class:: MeetingBot(client, daemonTaskId=None, state=None, title=None, meetingUrl=None, platform=None, startAtMs=None, endAtMs=None, createdAtMs=None, sessionDeploymentConversationId=None, sessionName=None, webChatPath=None, hasTranscript=None, leftReason=None, error=None, account=None, botEmail=None, invited=None)
+.. py:class:: MediaProjectUndoState(client, mediaProjectId=None, state=None, changes=None)
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   Media Project Undo State — whether the chat's undo of one agent reply can still run.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param mediaProjectId: The ID of the media project
+   :type mediaProjectId: id
+   :param state: 'available' (the project still holds what the reply left), 'undone' (it is back where the reply started) or 'changed' (it has moved on since, so the undo would discard later work)
+   :type state: str
+   :param changes: What the reply changed, oldest first; empty when the state is 'changed'
+   :type changes: list
+
+
+   .. py:attribute:: media_project_id
+      :value: None
+
+
+
+   .. py:attribute:: state
+      :value: None
+
+
+
+   .. py:attribute:: changes
+      :value: None
+
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
+.. py:class:: MeetingBot(client, daemonTaskId=None, state=None, title=None, meetingUrl=None, platform=None, eventRef=None, startAtMs=None, endAtMs=None, createdAtMs=None, sessionDeploymentConversationId=None, sessionName=None, webChatPath=None, hasTranscript=None, leftReason=None, error=None, account=None, botEmail=None, invited=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -49230,6 +50236,8 @@ Package Contents
    :type meetingUrl: str
    :param platform: The meeting app (meet).
    :type platform: str
+   :param eventRef: The calendar event the booking was made from (<provider>:<id>), when it was made from one.
+   :type eventRef: str
    :param startAtMs: When the meeting starts, epoch milliseconds.
    :type startAtMs: int
    :param endAtMs: When the meeting ends, epoch milliseconds, when known.
@@ -49277,6 +50285,11 @@ Package Contents
 
 
    .. py:attribute:: platform
+      :value: None
+
+
+
+   .. py:attribute:: event_ref
       :value: None
 
 
@@ -53650,6 +54663,51 @@ Package Contents
 
 
 
+.. py:class:: OrganizationMemberSkillPage(client, totalCount=None, othersCount=None, items={})
+
+   Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
+
+
+   One page of the admin's listing of the skills the organization's members created.
+
+   :param client: An authenticated API Client instance
+   :type client: ApiClient
+   :param totalCount: How many skills match in all, so a caller knows when `offset` has reached the end.
+   :type totalCount: int
+   :param othersCount: How many listed skills are not the caller's own, whatever the search.
+   :type othersCount: int
+   :param items: The skills on this page, most recently changed first.
+   :type items: AgentSkill
+
+
+   .. py:attribute:: total_count
+      :value: None
+
+
+
+   .. py:attribute:: others_count
+      :value: None
+
+
+
+   .. py:attribute:: items
+
+
+   .. py:attribute:: deprecated_keys
+
+
+   .. py:method:: __repr__()
+
+
+   .. py:method:: to_dict()
+
+      Get a dict representation of the parameters in this class
+
+      :returns: The dict value representation of the class parameters
+      :rtype: dict
+
+
+
 .. py:class:: OrganizationNetworkPolicy(client, enabled=None, lifecycle=None, egressFqdns=None, updatedAt=None, available=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
@@ -53829,7 +54887,7 @@ Package Contents
 
 
 
-.. py:class:: OutreachRecords(client, accounts=None, people=None, sequences=None, enrollments=None, activities=None, automations=None, automationTemplates=None, inbox=None, doNotContact=None, sending=None, truncated=None, result=None)
+.. py:class:: OutreachRecords(client, accounts=None, people=None, sequences=None, enrollments=None, activities=None, automations=None, automationTemplates=None, inbox=None, doNotContact=None, sending=None, truncated=None, inbound=None, result=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -53840,13 +54898,13 @@ Package Contents
    :type client: ApiClient
    :param accounts: The companies people were found at: id, name, website, industry, size, status, onDoNotContact, lastActivityAt.
    :type accounts: list
-   :param people: The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log, sampleEmail (subject, body); a lead hidden on the Sales Agent's free start has masked and teaser instead of who they are.
+   :param people: The people found: id, accountId, name, title, score, whyFit, contact, contactLabel, status, log, sampleEmail (subject, body), timeZones (the zones their mail goes out in) and timeZoneSource (phone, location, company_address, email_domain, your_time_zone); a lead hidden on the Sales Agent's free start has masked and teaser instead of who they are.
    :type people: list
    :param sequences: The sequences with their steps and sending settings.
    :type sequences: list
    :param enrollments: Who is in which sequence, at which step, and why paused or stopped.
    :type enrollments: list
-   :param activities: Steps (waiting, scheduled, sent, cancelled) and replies with their kind and outcome.
+   :param activities: Steps (waiting, scheduled, sent, cancelled) and replies with their kind and outcome; sendsAt: when an open step goes out by itself, at the soonest.
    :type activities: list
    :param automations: The automations with their schedule, scoring and newest runs.
    :type automations: list
@@ -53856,10 +54914,12 @@ Package Contents
    :type inbox: list
    :param doNotContact: The Do not contact list.
    :type doNotContact: list
-   :param sending: The sending settings, whether sending is paused, and how many steps went out today.
+   :param sending: The sending settings, whether sending is paused, how many steps went out in the last 24 hours, and leadTimeZones (known, total): how many leads in running sequences have a time zone of their own.
    :type sending: dict
    :param truncated: Whether the company has more people or activities than one read returns.
    :type truncated: bool
+   :param inbound: What answers the company's inbound channels beside its automations: calls, its sales line (externalApplicationId, settingUp, failed).
+   :type inbound: dict
    :param result: What the call that returned these records did (counts, who was skipped), empty for a plain read.
    :type result: dict
 
@@ -53915,6 +54975,11 @@ Package Contents
 
 
    .. py:attribute:: truncated
+      :value: None
+
+
+
+   .. py:attribute:: inbound
       :value: None
 
 
@@ -55776,7 +56841,7 @@ Package Contents
 
       Returns a list of predictions for Predictive Modeling.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -55789,7 +56854,7 @@ Package Contents
 
       Returns the probability of a user being a lead based on their interaction with the service/product and their own attributes (e.g. income, assets, credit score, etc.). Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'user_id' mapped to mapping 'LEAD_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -55806,7 +56871,7 @@ Package Contents
 
       Returns the probability of a user to churn out in response to their interactions with the item/product/service. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'churn_result' mapped to mapping 'CHURNED_YN' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -55823,7 +56888,7 @@ Package Contents
 
       Returns a probability for each class label associated with the types of fraud or a 'yes' or 'no' type label for the possibility of fraud. Note that the inputs to this method, wherever applicable, will be the column names in the dataset mapped to the column mappings in our system (e.g., column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -55836,7 +56901,7 @@ Package Contents
 
       Returns the probability of a transaction performed under a specific account being fraudulent or not. Note that the inputs to this method, wherever applicable, should be the column names in your dataset mapped to the column mappings in our system (e.g. column 'account_number' mapped to the mapping 'ACCOUNT_ID' in our system).
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -55849,7 +56914,7 @@ Package Contents
 
       Returns a classification prediction
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -55876,7 +56941,7 @@ Package Contents
 
       Returns a prediction from a classification or regression model. Optionally, includes explanations.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -55897,7 +56962,7 @@ Package Contents
 
       Returns a list of anomalies from the training dataset.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -55912,7 +56977,7 @@ Package Contents
 
       Returns a list of anomalous timestamps from the training dataset.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -55933,7 +56998,7 @@ Package Contents
 
       Returns a list of anomaly attributes based on login information for a specified account. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'account_name' mapped to mapping 'ACCOUNT_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -55946,7 +57011,7 @@ Package Contents
 
       Returns an anomaly score for an event.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -55959,7 +57024,7 @@ Package Contents
 
       Returns a list of forecasts for a given entity under the specified project deployment. Note that the inputs to the deployed model will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'holiday_yn' mapped to mapping 'FUTURE' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -55984,7 +57049,7 @@ Package Contents
 
       Returns the k nearest neighbors for the provided embedding vector.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56005,7 +57070,7 @@ Package Contents
 
       Returns the k nearest neighbors for the queries provided.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56018,7 +57083,7 @@ Package Contents
 
       Returns a list of scored labels for a document.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56033,7 +57098,7 @@ Package Contents
 
       Extracts text from the provided PDF and returns a list of recognized labels and their scores.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56054,7 +57119,7 @@ Package Contents
 
       Returns a list of recommendations for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'time' mapped to mapping 'TIMESTAMP' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56085,7 +57150,7 @@ Package Contents
 
       Returns a list of items with personalized promotions for a given user under the specified project deployment. Note that the inputs to this method, wherever applicable, should be the column names in the dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56104,7 +57169,7 @@ Package Contents
 
       Returns a list of re-ranked items for a selected user when a list of items is required to be reranked according to the user's preferences. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56129,7 +57194,7 @@ Package Contents
 
       Returns a list of related items for a given item under the specified project deployment. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'item_code' mapped to mapping 'ITEM_ID' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56287,7 +57352,7 @@ Package Contents
 
       Return the most relevant search results to the search query from the uploaded documents.
 
-      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be securely embedded in an application or website.
+      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be securely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -56302,7 +57367,7 @@ Package Contents
 
       Predicts sentiment on a document
 
-      :param deployment_token: A token used to authenticate access to deployments created in this project. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A token used to authenticate access to deployments created in this project. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for a deployment created under this project.
       :type deployment_id: str
@@ -56315,7 +57380,7 @@ Package Contents
 
       Predicts the classification of the document
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -56328,7 +57393,7 @@ Package Contents
 
       Predicts the classification of the document
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -56341,7 +57406,7 @@ Package Contents
 
       Returns a JSON of the predicted summary for the given document. Note that the inputs to this method, wherever applicable, will be the column names in your dataset mapped to the column mappings in our system (e.g. column 'text' mapped to mapping 'DOCUMENT' in our system).
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56354,7 +57419,7 @@ Package Contents
 
       Predicts the language of the text
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments within this project, making it safe to embed this model in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments within this project, making it safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for a deployment created under the project.
       :type deployment_id: str
@@ -56367,7 +57432,7 @@ Package Contents
 
       Get all positive assignments that match a query.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -56386,7 +57451,7 @@ Package Contents
 
       Get alternative positive assignments for given query. Optimal assignments are ignored and the alternative assignments are returned instead.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -56405,7 +57470,7 @@ Package Contents
 
       Get assignments for given query, with new inputs
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -56418,7 +57483,7 @@ Package Contents
 
       Get assignments for given query, with new inputs
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -56435,7 +57500,7 @@ Package Contents
 
       Check for any constraints violated by the overrides.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -56448,7 +57513,7 @@ Package Contents
 
       Make predictions for a given blob, e.g. image, audio
 
-      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56461,7 +57526,7 @@ Package Contents
 
       Describe the similarity between an image and a list of categories.
 
-      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website.
+      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: Unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -56478,7 +57543,7 @@ Package Contents
 
       Generate text from a document
 
-      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website.
+      :param deployment_token: Authentication token to access created deployments. This token is only authorized to predict on deployments in the current project, and can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: Unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -56497,7 +57562,7 @@ Package Contents
 
       Transcribe the audio
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to make predictions on deployments in this project, so it can be safely embedded in an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to make predictions on deployments in this project, so it can be safely embedded in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier of a deployment created under the project.
       :type deployment_id: str
@@ -56510,7 +57575,7 @@ Package Contents
 
       Classify an image.
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56525,7 +57590,7 @@ Package Contents
 
       Returns a classification prediction from a PDF
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model within an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier for a deployment created under the project.
       :type deployment_id: str
@@ -56538,7 +57603,7 @@ Package Contents
 
       Predicts the cluster for given data.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -56551,7 +57616,7 @@ Package Contents
 
       Classify an image.
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56564,7 +57629,7 @@ Package Contents
 
       Score on image.
 
-      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: A deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique string identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56577,7 +57642,7 @@ Package Contents
 
       Change the source image to adopt the visual style from the style image.
 
-      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website.
+      :param deployment_token: A token used to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model in an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: A unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56656,7 +57721,7 @@ Package Contents
 
       Returns the finetuned LLM generated completion of the prompt.
 
-      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+      :param deployment_token: The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website. Can be None when you call with an API key of the organization that owns the deployment; the call must then go to your organization's prediction endpoint (predictEndpoint from getApiEndpoint), as the Python SDK does.
       :type deployment_token: str
       :param deployment_id: The unique identifier to a deployment created under the project.
       :type deployment_id: str
@@ -56710,7 +57775,7 @@ Package Contents
 
       Pauses a deployed Autonomous agent associated with the given deployment_conversation_id.
 
-      :param deployment_token: The deployment token used to authenticate access to created deployments. Required for legacy autonomous agents, optional for daemon-based workflows.
+      :param deployment_token: The deployment token used to authenticate access to created deployments. Checked for legacy autonomous agents, and for any call made without an API key or signed-in session; a daemon-based workflow paused by its own organization does not check it.
       :type deployment_token: str
       :param deployment_id: A unique string identifier for the deployment created under the project.
       :type deployment_id: str
@@ -60208,7 +61273,7 @@ Package Contents
 
 
 
-.. py:class:: RemoteControlConversation(client, deploymentConversationId=None, name=None, deploymentId=None, ownerUserId=None, ownerOrgId=None, createdAt=None, lastEventCreatedAt=None, hasHistory=None, externalSessionId=None, regenerateAttempt=None, externalApplicationId=None, unusedDocumentUploadIds=None, humanizeInstructions=None, conversationWarning=None, conversationType=None, metadata=None, hasAppCheckpoints=None, predictionOverrides=None, llmDisplayName=None, llmBotIcon=None, searchSuggestions=None, chatllmTaskId=None, chatllmProjectId=None, chatllmProjectAccessible=None, verticalType=None, conversationStatus=None, computerStatus=None, filesystemStatus=None, totalEvents=None, ancestorTotalEvents=None, firstVisibleEventIndex=None, contestNames=None, daemonTaskId=None, sourceDaemonTaskId=None, daemonTaskRunNumber=None, botDeleted=None, parentDeploymentConversationId=None, sourceDeploymentConversationId=None, sharedHomeDirectory=None, introMessage=None, previewInfo=None, latestContext=None, shareType=None, isShared=None, isArchived=None, pushNotificationsEnabled=None, platform=None, agentType=None, agentLifecycle=None, orchestratorDeploymentConversationId=None, projectCreditsUsed=None, webAppProjectId=None, personalAgentComputerId=None, scDeployedUrls=None, roleplayCharacter=None, loopType=None, hasOpenArtifactComments=None, pendingTriggerType=None, nextTriggerCheckTime=None, chatShared=None, threadRuns=None, threadMarks=None, remoteControl=None, history={}, hostedArtifacts={}, mobileBuildInfo={})
+.. py:class:: RemoteControlConversation(client, deploymentConversationId=None, name=None, deploymentId=None, ownerUserId=None, ownerOrgId=None, createdAt=None, lastEventCreatedAt=None, hasHistory=None, externalSessionId=None, regenerateAttempt=None, externalApplicationId=None, unusedDocumentUploadIds=None, humanizeInstructions=None, conversationWarning=None, conversationType=None, metadata=None, hasAppCheckpoints=None, predictionOverrides=None, llmDisplayName=None, llmBotIcon=None, searchSuggestions=None, chatllmTaskId=None, chatllmProjectId=None, chatllmProjectAccessible=None, verticalType=None, conversationStatus=None, computerStatus=None, filesystemStatus=None, totalEvents=None, ancestorTotalEvents=None, firstVisibleEventIndex=None, contestNames=None, daemonTaskId=None, sourceDaemonTaskId=None, daemonTaskRunNumber=None, botDeleted=None, parentDeploymentConversationId=None, sourceDeploymentConversationId=None, sourceDeploymentConversationName=None, isParallelFork=None, sharedHomeDirectory=None, introMessage=None, introMessagePending=None, previewInfo=None, latestContext=None, shareType=None, isShared=None, isArchived=None, pushNotificationsEnabled=None, platform=None, agentType=None, agentLifecycle=None, orchestratorDeploymentConversationId=None, projectCreditsUsed=None, webAppProjectId=None, personalAgentComputerId=None, scDeployedUrls=None, roleplayCharacter=None, loopType=None, hasOpenArtifactComments=None, pendingTriggerType=None, nextTriggerCheckTime=None, chatShared=None, threadRuns=None, threadMarks=None, remoteControl=None, history={}, hostedArtifacts={}, mobileBuildInfo={})
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -60293,10 +61358,16 @@ Package Contents
    :type parentDeploymentConversationId: str
    :param sourceDeploymentConversationId: The conversation this one was forked from; also set for parallel/workspace copies, which have no parent conversation.
    :type sourceDeploymentConversationId: str
+   :param sourceDeploymentConversationName: The name of the conversation this one was forked from.
+   :type sourceDeploymentConversationName: str
+   :param isParallelFork: Whether this conversation was forked to run alongside its source ("work in parallel").
+   :type isParallelFork: bool
    :param sharedHomeDirectory: Whether this conversation is part of a shared-home-directory group — true if it has a parent conversation or at least one child conversation.
    :type sharedHomeDirectory: bool
    :param introMessage: The intro message for the deployment conversation.
    :type introMessage: str
+   :param introMessagePending: Whether a forked conversation's intro message is still being written; re-read the conversation until it is false.
+   :type introMessagePending: bool
    :param previewInfo: App preview info.
    :type previewInfo: dict
    :param latestContext: dict containing a list of important segments for pagination in deepagent.
@@ -60541,12 +61612,27 @@ Package Contents
 
 
 
+   .. py:attribute:: source_deployment_conversation_name
+      :value: None
+
+
+
+   .. py:attribute:: is_parallel_fork
+      :value: None
+
+
+
    .. py:attribute:: shared_home_directory
       :value: None
 
 
 
    .. py:attribute:: intro_message
+      :value: None
+
+
+
+   .. py:attribute:: intro_message_pending
       :value: None
 
 
@@ -61455,7 +62541,7 @@ Package Contents
 
 
 
-.. py:class:: SharedAudioListenerSession(client, name=None, ownerName=None, createdAt=None, lastLineAt=None, isLive=None, summary=None, transcripts=None, speakers=None, language=None, chat=None, summaryShared=None, transcriptShared=None, chatShared=None, shareParts=None, editedAt=None)
+.. py:class:: SharedAudioListenerSession(client, name=None, ownerName=None, isOwner=None, createdAt=None, lastLineAt=None, isLive=None, summary=None, transcripts=None, speakers=None, language=None, chat=None, summaryShared=None, transcriptShared=None, chatShared=None, shareParts=None, editedAt=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -61468,6 +62554,8 @@ Package Contents
    :type name: str
    :param ownerName: The name of the person who recorded it, as snapshotted when the link was made; only on the public link path.
    :type ownerName: str
+   :param isOwner: Whether the signed-in viewer recorded the session; only on the signed-in path (never on a public link).
+   :type isOwner: bool
    :param createdAt: When the session was created.
    :type createdAt: str
    :param lastLineAt: When the last line of speech was recorded.
@@ -61502,6 +62590,11 @@ Package Contents
 
 
    .. py:attribute:: owner_name
+      :value: None
+
+
+
+   .. py:attribute:: is_owner
       :value: None
 
 
@@ -63832,7 +64925,7 @@ Package Contents
 
 
 
-.. py:class:: VideoGenSettings(client, videoType=None, modelsByType=None, imageFieldsByModel=None, mediaCapabilities=None, settings=None, warnings=None, highCostModels=None, descriptions=None, audioModes=None, chineseModelsDisabled=None, studioMaxMode=None, model={})
+.. py:class:: VideoGenSettings(client, videoType=None, modelsByType=None, imageFieldsByModel=None, freeOfferModel=None, mediaCapabilities=None, settings=None, warnings=None, highCostModels=None, descriptions=None, audioModes=None, chineseModelsDisabled=None, studioMaxMode=None, lockedModels=None, model={})
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -63847,6 +64940,8 @@ Package Contents
    :type modelsByType: dict
    :param imageFieldsByModel: Maps each model to the list of image input field names.
    :type imageFieldsByModel: dict
+   :param freeOfferModel: The model key the caller's one free video from a Studio landing's offer is made on, until it is made.
+   :type freeOfferModel: str
    :param mediaCapabilities: Maps each model to its accepted media types and input slots (derived from settings).
    :type mediaCapabilities: dict
    :param settings: The settings for each model.
@@ -63863,6 +64958,8 @@ Package Contents
    :type chineseModelsDisabled: bool
    :param studioMaxMode: Whether the session is the internal max-quality Studio, which routes Auto through the max-mode table.
    :type studioMaxMode: bool
+   :param lockedModels: Model keys the caller's plan cannot use, shown locked with an upgrade (the Studio free tier).
+   :type lockedModels: list
    :param model: Dropdown for models available for video generation.
    :type model: VideoGenModel
 
@@ -63878,6 +64975,11 @@ Package Contents
 
 
    .. py:attribute:: image_fields_by_model
+      :value: None
+
+
+
+   .. py:attribute:: free_offer_model
       :value: None
 
 
@@ -63918,6 +65020,11 @@ Package Contents
 
 
    .. py:attribute:: studio_max_mode
+      :value: None
+
+
+
+   .. py:attribute:: locked_models
       :value: None
 
 
@@ -64001,7 +65108,7 @@ Package Contents
 
 
 
-.. py:class:: VoiceAgentListItem(client, name=None, externalApplicationId=None, deploymentId=None, description=None, logo=None, theme=None, userGroupIds=None, useCase=None, isAgent=None, createdAt=None, status=None, deploymentConversationRetentionHours=None, managedUserService=None, predictionOverrides=None, isSystemCreated=None, isVirtualModel=None, isCustomizable=None, browserAgentTiers=None, browserAgentUnavailableMessage=None, browserAgentActionSafetyAvailable=None, isDeprecated=None, isVisible=None, hasThinkingOption=None, hasFastMode=None, hasEffortOption=None, availableEffortLevels=None, onlyImageGenEnabled=None, projectId=None, isCodellmChatmodeSupported=None, urlPath=None, deepagentEffortModes=None, defaultDeepagentEffortMode=None, deepagentDefaultFromGroup=None, channelHandle=None, voiceIcon=None)
+.. py:class:: VoiceAgentListItem(client, name=None, externalApplicationId=None, deploymentId=None, description=None, logo=None, theme=None, userGroupIds=None, useCase=None, isAgent=None, createdAt=None, status=None, deploymentConversationRetentionHours=None, managedUserService=None, predictionOverrides=None, isSystemCreated=None, isVirtualModel=None, isCustomizable=None, browserAgentTiers=None, browserAgentUnavailableMessage=None, browserAgentActionSafetyAvailable=None, isDeprecated=None, isVisible=None, hasThinkingOption=None, hasFastMode=None, hasEffortOption=None, availableEffortLevels=None, onlyImageGenEnabled=None, projectId=None, isCodellmChatmodeSupported=None, urlPath=None, deepagentEffortModes=None, defaultDeepagentEffortMode=None, deepagentDefaultFromGroup=None, channelHandle=None, voiceIcon=None, voiceWebSites=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -64080,6 +65187,8 @@ Package Contents
    :type channelHandle: str
    :param voiceIcon: How the Voice screens draw the agent ({tone}); null draws the default.
    :type voiceIcon: dict
+   :param voiceWebSites: The websites the agent answers visitors on; null when it is on none.
+   :type voiceWebSites: list
 
 
    .. py:attribute:: name
@@ -64253,6 +65362,11 @@ Package Contents
 
 
    .. py:attribute:: voice_icon
+      :value: None
+
+
+
+   .. py:attribute:: voice_web_sites
       :value: None
 
 
@@ -65634,13 +66748,13 @@ Package Contents
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
 
-   WhatsApp invites the AbacusAI Bot desktop app recorded for the invite milestone
+   WhatsApp invites the AbacusAI Bot desktop app recorded
 
    :param client: An authenticated API Client instance
    :type client: ApiClient
    :param newInvites: Recipients not invited by this user before.
    :type newInvites: int
-   :param invitesSent: The user's total invites on record, every channel.
+   :param invitesSent: Invites counted toward the milestone: emails sent and friends who joined through the user's link.
    :type invitesSent: int
    :param milestoneCreditsGranted: Credits granted by this call when it crossed the milestone, else 0.
    :type milestoneCreditsGranted: int
@@ -65819,6 +66933,6 @@ Package Contents
 
 
 .. py:data:: __version__
-   :value: '1.4.126'
+   :value: '1.4.127'
 
 

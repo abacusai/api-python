@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: BotTemplateCatalog(client, templates=None, categories=None, taskIdeas=None, taskIdeaThemes=None, serviceConnectors=None)
+.. py:class:: BotTemplateCatalog(client, templates=None, categories=None, taskIdeas=None, taskIdeaThemes=None, serviceConnectors=None, checkInTime=None)
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -34,6 +34,8 @@ Module Contents
    :type taskIdeaThemes: list
    :param serviceConnectors: Per service type (MAIL / CALENDAR), the connectors the org allows ([{service, scopes}]), so a typed task can be matched to them.
    :type serviceConnectors: dict
+   :param checkInTime: The time (HH:MM) the create form starts the daily check-in at.
+   :type checkInTime: str
 
 
    .. py:attribute:: templates
@@ -57,6 +59,11 @@ Module Contents
 
 
    .. py:attribute:: service_connectors
+      :value: None
+
+
+
+   .. py:attribute:: check_in_time
       :value: None
 
 

@@ -15,7 +15,7 @@ Classes
 Module Contents
 ---------------
 
-.. py:class:: VideoGenSettings(client, videoType=None, modelsByType=None, imageFieldsByModel=None, mediaCapabilities=None, settings=None, warnings=None, highCostModels=None, descriptions=None, audioModes=None, chineseModelsDisabled=None, studioMaxMode=None, model={})
+.. py:class:: VideoGenSettings(client, videoType=None, modelsByType=None, imageFieldsByModel=None, freeOfferModel=None, mediaCapabilities=None, settings=None, warnings=None, highCostModels=None, descriptions=None, audioModes=None, chineseModelsDisabled=None, studioMaxMode=None, lockedModels=None, model={})
 
    Bases: :py:obj:`abacusai.return_class.AbstractApiClass`
 
@@ -30,6 +30,8 @@ Module Contents
    :type modelsByType: dict
    :param imageFieldsByModel: Maps each model to the list of image input field names.
    :type imageFieldsByModel: dict
+   :param freeOfferModel: The model key the caller's one free video from a Studio landing's offer is made on, until it is made.
+   :type freeOfferModel: str
    :param mediaCapabilities: Maps each model to its accepted media types and input slots (derived from settings).
    :type mediaCapabilities: dict
    :param settings: The settings for each model.
@@ -46,6 +48,8 @@ Module Contents
    :type chineseModelsDisabled: bool
    :param studioMaxMode: Whether the session is the internal max-quality Studio, which routes Auto through the max-mode table.
    :type studioMaxMode: bool
+   :param lockedModels: Model keys the caller's plan cannot use, shown locked with an upgrade (the Studio free tier).
+   :type lockedModels: list
    :param model: Dropdown for models available for video generation.
    :type model: VideoGenModel
 
@@ -61,6 +65,11 @@ Module Contents
 
 
    .. py:attribute:: image_fields_by_model
+      :value: None
+
+
+
+   .. py:attribute:: free_offer_model
       :value: None
 
 
@@ -101,6 +110,11 @@ Module Contents
 
 
    .. py:attribute:: studio_max_mode
+      :value: None
+
+
+
+   .. py:attribute:: locked_models
       :value: None
 
 

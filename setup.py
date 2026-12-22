@@ -3,7 +3,7 @@ import os
 from setuptools import find_packages, setup
 
 
-__version__ = '1.4.126'
+__version__ = '1.4.127'
 
 # requirements.txt carries the same list for the api-python repo; keep the two in step.
 # Floors are the oldest versions sdk-test.yml has exercised. requests is split by python
